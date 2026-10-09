@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://l3wkc3qab7n2"]
+
+[ext_resource type="PackedScene" uid="uid://ixi4v50rn6ih" path="res://player.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://357g8xr5pn8w" path="res://Assets/Naturaleza/Pinos.glb" id="2_lquwl"]
+[ext_resource type="PackedScene" uid="uid://eik7xowfxsd8" path="res://Assets/Naturaleza/Arboles y rocas.glb" id="3_7mycd"]
+[ext_resource type="PackedScene" uid="uid://du042s38jqnmw" path="res://Assets/Estructuras/Casa.glb" id="4_272bh"]
+[ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://bat.tscn" id="6_7mycd"]
+[ext_resource type="Resource" uid="uid://csu8p77al8qtk" path="res://Items/item_bat.tres" id="7_272bh"]
+[ext_resource type="PackedScene" uid="uid://bphi34k7hu820" path="res://Assets/Animales/T-Rex.glb" id="8_5vw27"]
+[ext_resource type="PackedScene" uid="uid://dmxcywcu85vuv" path="res://tienda.tscn" id="8_kek77"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pffs1"]
+albedo_color = Color(3.4774469e-06, 0.48971814, 0.034885168, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_pffs1"]
+material = SubResource("StandardMaterial3D_pffs1")
+size = Vector2(100, 100)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7lf3c"]
+size = Vector3(100, 0.01, 100)
+
+[node name="main" type="StaticBody3D" unique_id=310212148]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=841530535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031749606, -0.009014249, -0.0001308918)
+mesh = SubResource("PlaneMesh_pffs1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2064692256]
+shape = SubResource("BoxShape3D_7lf3c")
+
+[node name="Player" parent="." unique_id=1702347163 instance=ExtResource("1_ig7tw")]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=693258930]
+transform = Transform3D(1, 0, 0, 0, 0.8525998, 0.5225644, 0, -0.5225644, 0.8525998, 0, 8.494347, 19.629906)
+
+[node name="Pinos" parent="." unique_id=1169630474 instance=ExtResource("2_lquwl")]
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, -28.825106, -9.536743e-07, 26.129124)
+
+[node name="Arboles y rocas" parent="." unique_id=585186905 instance=ExtResource("3_7mycd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.151838, 0, -20.82214)
+
+[node name="Root Scene" parent="." unique_id=2116013075 instance=ExtResource("4_272bh")]
+transform = Transform3D(-4.7650747, 0, -8.791704, 0, 10, 0, 8.791704, 0, -4.7650747, 30.260775, 0, 28.242043)
+
+[node name="Bat" parent="." unique_id=2096302621 instance=ExtResource("6_7mycd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25701165, 1.0895579, -2.096109)
+datos_item = ExtResource("7_272bh")
+
+[node name="Willy" parent="." unique_id=1272365422 instance=ExtResource("8_5vw27")]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 6.055233, 0, -10.465781)
+
+[node name="Tienda" parent="." unique_id=1130871554 instance=ExtResource("8_kek77")]
+transform = Transform3D(-0.73770934, 0, -0.67511845, 0, 1, 0, 0.67511845, 0, -0.73770934, 27.985163, 0, -16.111824)

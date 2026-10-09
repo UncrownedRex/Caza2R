@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://csu8p77al8qtk"]
+
+[ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://bat.tscn" id="1_51jhf"]
+[ext_resource type="Script" uid="uid://ciqfi7gcfpf4w" path="res://ItemData.gd" id="1_j4x38"]
+[ext_resource type="Texture2D" uid="uid://devof6ptw0ox6" path="res://IMG/Bat_Icono.png" id="2_mkuuv"]
+
+[resource]
+script = ExtResource("1_j4x38")
+nombre = "Bat"
+icono = ExtResource("2_mkuuv")
+escena_mundo = ExtResource("1_51jhf")
+metadata/_custom_type_script = "uid://ciqfi7gcfpf4w"
