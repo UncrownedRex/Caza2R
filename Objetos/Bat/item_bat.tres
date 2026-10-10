@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ArmaBlancaData" format=3 uid="uid://csu8p77al8qtk"]
+
+[ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://Objetos/Bat/bat.tscn" id="1_51jhf"]
+[ext_resource type="Script" uid="uid://cknrniirueskm" path="res://Objetos/ArmaBlancaData.gd" id="1_j4x38"]
+[ext_resource type="Texture2D" uid="uid://devof6ptw0ox6" path="res://Objetos/Bat/Bat_Icono.png" id="2_mkuuv"]
+
+[resource]
+script = ExtResource("1_j4x38")
+id_item = &"bat"
+nombre = "Bat"
+descripcion = "Bate resistente para defenderse a corta distancia."
+categoria = 1
+peso = 2.0
+precio = 25
+icono = ExtResource("2_mkuuv")
+escena_mundo = ExtResource("1_51jhf")
+costo_stamina = 15.0
+posicion_mano = Vector3(-0.005, 0.001, -0.0001)
+rotacion_mano_grados = Vector3(0, 0, 90)
+escala_mano = Vector3(0.01, 0.01, 0.01)

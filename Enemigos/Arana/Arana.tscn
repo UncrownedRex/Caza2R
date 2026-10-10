@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://doa7oa3yd4a1a"]
+
+[ext_resource type="PackedScene" uid="uid://f34clro68ngp" path="res://Assets/Enemigos/EnemigoArana.glb" id="1_8b0k6"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 0.88378906
+height = 1.8613281
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l7hni"]
+radius = 0.80126953
+height = 1.6025391
+
+[node name="Arana" type="CharacterBody3D" unique_id=747844899]
+
+[node name="Arana" parent="." unique_id=2096376874 instance=ExtResource("1_8b0k6")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1670540132]
+transform = Transform3D(1, 0, 0, 0, 0.043586228, -0.99904966, 0, 0.99904966, 0.043586228, 0, 0.86771166, -1.5057089)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=622799305]
+transform = Transform3D(1, 0, 0, 0, -0.06701347, -0.9977521, 0, 0.9977521, -0.06701347, 0, 0.7594315, -0.09207771)
+shape = SubResource("CapsuleShape3D_l7hni")

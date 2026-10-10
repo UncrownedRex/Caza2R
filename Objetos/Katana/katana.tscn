@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://6d3t7vxph1mk"]
+
+[ext_resource type="PackedScene" uid="uid://4058n0j2pvgb" path="res://Assets/Armas/Katana.glb" id="1_xg82d"]
+[ext_resource type="Script" uid="uid://itp83qjmunnv" path="res://Objetos/ArmaBlanca.gd" id="2_arma_blanca"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_v0ik2"]
+height = 1.2286133
+radius = 0.04
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_v0ik2"]
+radius = 1.0
+
+[node name="Katana" type="RigidBody3D" unique_id=585933533]
+script = ExtResource("2_arma_blanca")
+
+[node name="Katana" parent="." unique_id=731462968 instance=ExtResource("1_xg82d")]
+transform = Transform3D(0.26307994, -0.060736783, 0, 0.042947393, 0.1860256, -0.19091883, 0.042947393, 0.1860256, 0.19091883, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1710291851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07514644, 0)
+shape = SubResource("CylinderShape3D_v0ik2")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=506790813]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=2007500936]
+shape = SubResource("SphereShape3D_v0ik2")

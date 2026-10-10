@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ArmaBlancaData" format=3]
+
+[ext_resource type="PackedScene" path="res://Objetos/Katana/katana.tscn" id="1_katana"]
+[ext_resource type="Script" path="res://Objetos/ArmaBlancaData.gd" id="2_datos"]
+[ext_resource type="Texture2D" path="res://Objetos/Katana/Katana_Icono.png" id="3_icono"]
+
+[resource]
+script = ExtResource("2_datos")
+id_item = &"katana"
+nombre = "Katana"
+descripcion = "Katana equilibrada para golpes rápidos a corta distancia."
+categoria = 1
+peso = 1.5
+precio = 100
+maximo_pila = 1
+icono = ExtResource("3_icono")
+escena_mundo = ExtResource("1_katana")
+costo_stamina = 15.0
+danio = 50.0
+alcance = 2.0
+ancho_golpe = 1.2
+alto_golpe = 1.6
+fraccion_impacto = 0.35
+tiempo_entre_golpes = 1.0
+posicion_mano = Vector3(-0.005, 0.001, -0.0001)
+rotacion_mano_grados = Vector3(0, 0, 90)
+escala_mano = Vector3(0.01, 0.01, 0.01)

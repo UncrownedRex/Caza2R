@@ -5,6 +5,7 @@ extends RigidBody3D
 
 var jugador_en_rango: Node3D = null
 var esta_equipado: bool = false # Bandera para saber si está en la mano o en el suelo
+var portador: Node3D = null
 
 func _ready() -> void:
 	$Area3D.body_entered.connect(_on_body_entered)
@@ -20,29 +21,37 @@ func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("Jugador"):
 		jugador_en_rango = body
 		print("¡Presiona E para recoger: ", datos_item.nombre, "!")
+		if jugador_en_rango.has_method("mostrar_mensaje"):
+			jugador_en_rango.mostrar_mensaje("Presiona E para recoger: %s" % datos_item.nombre, _clave_mensaje_recogida(), true)
 
 func _on_body_exited(body: Node3D) -> void:
 	if body.is_in_group("Jugador"):
+		if body.has_method("ocultar_mensaje"):
+			body.ocultar_mensaje(_clave_mensaje_recogida())
 		jugador_en_rango = null
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Si está equipado en la mano, el input de recoger (E) no debe hacer nada aquí
 	if esta_equipado:
 		return
+	if jugador_en_rango == null or is_queued_for_deletion():
+		return
+	if not jugador_en_rango.controles_juego_habilitados():
+		return
 
 	if jugador_en_rango and event.is_action_pressed("ui_accionar"):
 		if datos_item != null and jugador_en_rango.has_method("agregar_item"):
 			var exito = jugador_en_rango.agregar_item(datos_item)
 			if exito:
+				if jugador_en_rango.has_method("ocultar_mensaje"):
+					jugador_en_rango.ocultar_mensaje(_clave_mensaje_recogida())
+				get_viewport().set_input_as_handled()
 				queue_free()
 
-# --- ACCIÓN EXCLUSIVA CUANDO ESTÁ EQUIPADO EN LA MANO ---
+
+func _clave_mensaje_recogida() -> StringName:
+	return StringName("recoger_%s" % get_instance_id())
+
+# Las categorías de objetos sobrescriben este método con su acción concreta.
 func ejecutar_accion() -> void:
-	print("¡Bam! Usando la acción exclusiva de: ", datos_item.nombre if datos_item else "Objeto")
-	
-	# AQUÍ PROGRAMAS LO QUE HACE EL BATE:
-	# 1. Reproducir una animación de golpe si tienes un AnimationPlayer en la escena del bate:
-	# if has_node("AnimationPlayer"):
-	#     $AnimationPlayer.play("golpe")
-	
-	# 2. Reproducir un sonido de impacto, etc.
+	print("El objeto no tiene una acción de uso: ", datos_item.nombre if datos_item else "Objeto")

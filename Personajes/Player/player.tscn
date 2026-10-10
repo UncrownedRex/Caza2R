@@ -1,0 +1,335 @@
+[gd_scene format=3 uid="uid://ixi4v50rn6ih"]
+
+[ext_resource type="Script" uid="uid://b7vxhtady12n8" path="res://Personajes/Player/player.gd" id="1_onrkg"]
+[ext_resource type="PackedScene" uid="uid://jxwr64byi74i" path="res://Assets/Personaje/PersonajeMasculino.glb" id="2_i3pqv"]
+[ext_resource type="Script" uid="uid://c77ei5bl3sdd6" path="res://Personajes/EstadisticasVitales.gd" id="3_estadisticas"]
+[ext_resource type="Script" uid="uid://udry5n6iaimo" path="res://Personajes/Player/hud_jugador.gd" id="4_hud"]
+[ext_resource type="Script" path="res://Personajes/Inventario.gd" id="5_inventario"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra_fondo"]
+bg_color = Color(0.08, 0.1, 0.12, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vida"]
+bg_color = Color(0.85, 0.2, 0.25, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stamina"]
+bg_color = Color(0.2, 0.8, 0.45, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pffs1"]
+radius = 0.3
+height = 1.7
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_onrkg"]
+animation = &"CharacterArmature|Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i3pqv"]
+animation = &"CharacterArmature|Run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hqtel"]
+animation = &"CharacterArmature|Walk"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_golpe"]
+animation = &"CharacterArmature|Sword_Slash"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_muerte"]
+animation = &"CharacterArmature|Death"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_onrkg"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i3pqv"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_sweqy"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_hqtel"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_2hs0m"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_pnm2c"]
+allow_transition_to_self = true
+states/CharacterArmature|Idle/node = SubResource("AnimationNodeAnimation_onrkg")
+states/CharacterArmature|Idle/position = Vector2(252.24, 81.504)
+states/CharacterArmature|Run/node = SubResource("AnimationNodeAnimation_i3pqv")
+states/CharacterArmature|Run/position = Vector2(709.2001, 81.043205)
+states/CharacterArmature|Walk/node = SubResource("AnimationNodeAnimation_hqtel")
+states/CharacterArmature|Walk/position = Vector2(488.39996, 81.37421)
+states/CharacterArmature|Sword_Slash/node = SubResource("AnimationNodeAnimation_golpe")
+states/CharacterArmature|Sword_Slash/position = Vector2(490, 220)
+states/CharacterArmature|Death/node = SubResource("AnimationNodeAnimation_muerte")
+states/CharacterArmature|Death/position = Vector2(710, 220)
+states/End/position = Vector2(887.2, 80.0832)
+states/Start/position = Vector2(73.6, 81.6)
+transitions = ["Start", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Idle", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_i3pqv"), "CharacterArmature|Walk", "CharacterArmature|Run", SubResource("AnimationNodeStateMachineTransition_sweqy"), "CharacterArmature|Run", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_hqtel"), "CharacterArmature|Walk", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_2hs0m")]
+
+[node name="Player" type="CharacterBody3D" unique_id=1702347163]
+script = ExtResource("1_onrkg")
+
+[node name="EstadisticasVitales" type="Node" parent="."]
+script = ExtResource("3_estadisticas")
+
+[node name="Inventario" type="Node" parent="."]
+script = ExtResource("5_inventario")
+
+[node name="Personaje" parent="." unique_id=718422875 instance=ExtResource("2_i3pqv")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="BoneAttachment3D" type="BoneAttachment3D" parent="Personaje/RootNode/CharacterArmature/Skeleton3D" parent_id_path=PackedInt32Array(718422875, 2111222285) index="22" unique_id=527340907]
+transform = Transform3D(-0.30056342, -0.090431005, -0.94946474, 0.90893626, -0.32875755, -0.25642148, -0.2889555, -0.94007427, 0.18100885, -0.0022574905, -0.0015450194, 0.010106176)
+bone_name = "Middle1.R"
+bone_idx = 39
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1688366877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8431072, 0)
+shape = SubResource("CapsuleShape3D_pffs1")
+
+[node name="CameraCabeza" type="BoneAttachment3D" parent="Personaje/RootNode/CharacterArmature/Skeleton3D" parent_id_path=PackedInt32Array(718422875, 2111222285)]
+bone_name = "Head"
+
+[node name="ObjetivoCamara" type="Node3D" parent="Personaje/RootNode/CharacterArmature/Skeleton3D/CameraCabeza" parent_id_path=PackedInt32Array(718422875, 2111222285)]
+transform = Transform3D(-0.01, 0.000024, 0.000049, 0.000019, 0.00995, -0.000999, -0.000052, -0.000999, -0.00995, -0.000024, 0.001464, 0.002343)
+
+[node name="SoporteCamara" type="Node3D" parent="."]
+
+[node name="PivoteCamara" type="Node3D" parent="SoporteCamara"]
+
+[node name="Camera3D" type="Camera3D" parent="SoporteCamara/PivoteCamara" unique_id=2137702707]
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1661386060]
+callback_mode_process = 0
+root_node = NodePath("../Personaje")
+tree_root = SubResource("AnimationNodeStateMachine_pnm2c")
+anim_player = NodePath("../Personaje/AnimationPlayer")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1321349408]
+
+[node name="HUD" type="Control" parent="CanvasLayer" unique_id=98713786]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_hud")
+
+[node name="Estadisticas" type="VBoxContainer" parent="CanvasLayer/HUD"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -160.0
+offset_right = 260.0
+offset_bottom = -20.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="TextoVida" type="Label" parent="CanvasLayer/HUD/Estadisticas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "Vida: 100 / 100"
+
+[node name="BarraVida" type="ProgressBar" parent="CanvasLayer/HUD/Estadisticas"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_barra_fondo")
+theme_override_styles/fill = SubResource("StyleBoxFlat_vida")
+step = 0.01
+value = 100.0
+show_percentage = false
+
+[node name="TextoStamina" type="Label" parent="CanvasLayer/HUD/Estadisticas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "Stamina: 100 / 100"
+
+[node name="BarraStamina" type="ProgressBar" parent="CanvasLayer/HUD/Estadisticas"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_barra_fondo")
+theme_override_styles/fill = SubResource("StyleBoxFlat_stamina")
+step = 0.01
+value = 100.0
+show_percentage = false
+
+[node name="Dinero" type="Label" parent="CanvasLayer/HUD/Estadisticas"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "Dinero: $100"
+
+[node name="Mensajes" type="VBoxContainer" parent="CanvasLayer/HUD"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 24.0
+offset_right = 300.0
+offset_bottom = 420.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/HUD" unique_id=510373208]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -84.0
+offset_right = 100.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+alignment = 1
+
+[node name="Slot1" type="Panel" parent="CanvasLayer/HUD/HBoxContainer" unique_id=428316358]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer/HUD/HBoxContainer/Slot1" unique_id=852540175]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Slot2" type="Panel" parent="CanvasLayer/HUD/HBoxContainer" unique_id=893770013]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer/HUD/HBoxContainer/Slot2" unique_id=1268776250]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Slot3" type="Panel" parent="CanvasLayer/HUD/HBoxContainer" unique_id=384042933]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer/HUD/HBoxContainer/Slot3" unique_id=1236920396]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MenuJuego" type="Control" parent="CanvasLayer" unique_id=1852155368]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Fondo" type="ColorRect" parent="CanvasLayer/MenuJuego" unique_id=1550713618]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Panel" type="Panel" parent="CanvasLayer/MenuJuego" unique_id=2025435902]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -80.0
+offset_right = 160.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/MenuJuego/Panel" unique_id=1010752180]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Titulo" type="Label" parent="CanvasLayer/MenuJuego/Panel/VBoxContainer" unique_id=1208543881]
+layout_mode = 2
+text = "Caza2R"
+horizontal_alignment = 1
+
+[node name="Continuar" type="Button" parent="CanvasLayer/MenuJuego/Panel/VBoxContainer" unique_id=70709534]
+layout_mode = 2
+text = "Volver al juego"
+
+[editable path="Personaje"]

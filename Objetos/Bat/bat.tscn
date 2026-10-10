@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b2tuo7empqduh"]
 
 [ext_resource type="PackedScene" uid="uid://qybcqn1dlate" path="res://Assets/Armas/Bat.glb" id="1_pb2o4"]
-[ext_resource type="Script" uid="uid://cmj7iuypu7h17" path="res://ItemMundo.gd" id="1_tofr1"]
+[ext_resource type="Script" uid="uid://itp83qjmunnv" path="res://Objetos/ArmaBlanca.gd" id="1_tofr1"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_onrkg"]
 height = 0.99
@@ -20,7 +20,6 @@ transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0
 shape = SubResource("CylinderShape3D_onrkg")
 
 [node name="Area3D" type="Area3D" parent="." unique_id=329997756]
-visible = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=330247177]
 shape = SubResource("SphereShape3D_pffs1")

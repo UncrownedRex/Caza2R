@@ -1,13 +1,15 @@
 [gd_scene format=3 uid="uid://l3wkc3qab7n2"]
 
-[ext_resource type="PackedScene" uid="uid://ixi4v50rn6ih" path="res://player.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://ixi4v50rn6ih" path="res://Personajes/Player/player.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://357g8xr5pn8w" path="res://Assets/Naturaleza/Pinos.glb" id="2_lquwl"]
 [ext_resource type="PackedScene" uid="uid://eik7xowfxsd8" path="res://Assets/Naturaleza/Arboles y rocas.glb" id="3_7mycd"]
 [ext_resource type="PackedScene" uid="uid://du042s38jqnmw" path="res://Assets/Estructuras/Casa.glb" id="4_272bh"]
-[ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://bat.tscn" id="6_7mycd"]
-[ext_resource type="Resource" uid="uid://csu8p77al8qtk" path="res://Items/item_bat.tres" id="7_272bh"]
+[ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://Objetos/Bat/bat.tscn" id="6_7mycd"]
+[ext_resource type="Resource" uid="uid://csu8p77al8qtk" path="res://Objetos/Bat/item_bat.tres" id="7_272bh"]
 [ext_resource type="PackedScene" uid="uid://bphi34k7hu820" path="res://Assets/Animales/T-Rex.glb" id="8_5vw27"]
-[ext_resource type="PackedScene" uid="uid://dmxcywcu85vuv" path="res://tienda.tscn" id="8_kek77"]
+[ext_resource type="PackedScene" uid="uid://dmxcywcu85vuv" path="res://Estructuras/Tienda/tienda.tscn" id="8_kek77"]
+[ext_resource type="PackedScene" uid="uid://6d3t7vxph1mk" path="res://Objetos/Katana/katana.tscn" id="9_rcyh0"]
+[ext_resource type="Resource" path="res://Objetos/Katana/item_katana.tres" id="10_katana"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pffs1"]
 albedo_color = Color(3.4774469e-06, 0.48971814, 0.034885168, 1)
@@ -51,3 +53,7 @@ transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 6.055233, 0, -10.465
 
 [node name="Tienda" parent="." unique_id=1130871554 instance=ExtResource("8_kek77")]
 transform = Transform3D(-0.73770934, 0, -0.67511845, 0, 1, 0, 0.67511845, 0, -0.73770934, 27.985163, 0, -16.111824)
+
+[node name="Katana" parent="." unique_id=585933533 instance=ExtResource("9_rcyh0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.90426826, 1.1785307, -2.1191888)
+datos_item = ExtResource("10_katana")
