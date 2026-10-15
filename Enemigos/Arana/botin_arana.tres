@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TablaBotin" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Objetos/TablaBotin.gd" id="1_tabla"]
+[ext_resource type="Script" path="res://Objetos/BotinOpcion.gd" id="2_opcion"]
+
+[sub_resource type="Resource" id="Resource_oro"]
+script = ExtResource("2_opcion")
+tipo = 3
+peso = 1.0
+
+[resource]
+script = ExtResource("1_tabla")
+cantidad_total = 1
+opciones = Array[ExtResource("2_opcion")]([SubResource("Resource_oro")])

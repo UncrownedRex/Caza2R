@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://krv71ofn2cnn"]
+
+[ext_resource type="PackedScene" uid="uid://cm1etvy15resw" path="res://Assets/Armas/Pistola.glb" id="1_ki5eg"]
+[ext_resource type="Script" path="res://Objetos/ArmaFuego.gd" id="2_arma_fuego"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v0ik2"]
+size = Vector3(0.1, 0.1, 0.37214357)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l7hni"]
+size = Vector3(0.1, 0.2, 0.1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_recogida"]
+radius = 1.0
+
+[node name="Pistola" type="RigidBody3D" unique_id=1585409557]
+script = ExtResource("2_arma_fuego")
+
+[node name="Pistola" parent="." unique_id=1901002817 instance=ExtResource("1_ki5eg")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1155754581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015825152, -0.0038537085)
+shape = SubResource("BoxShape3D_v0ik2")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1801452025]
+transform = Transform3D(1, 0, 0, 0, 0.9647682, 0.2631014, 0, -0.2631014, 0.9647682, 0, -0.11648147, 0.11525266)
+shape = SubResource("BoxShape3D_l7hni")
+
+[node name="Area3D" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+shape = SubResource("SphereShape3D_recogida")
+
+[node name="BocaCanon" type="Marker3D" parent="."]
+position = Vector3(0, 0, -0.2)

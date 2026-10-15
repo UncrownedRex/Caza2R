@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://yhn0m7ll8u5a"]
+
+[ext_resource type="PackedScene" uid="uid://bq4m8f35qoyxr" path="res://Assets/Objetos/Carne.glb" id="1_h21u5"]
+[ext_resource type="Script" path="res://Objetos/Recursos/RecursoMundo.gd" id="2_recurso"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w5qyv"]
+size = Vector3(0.275177, 0.05657959, 0.5093422)
+
+[node name="Carne" type="RigidBody3D" unique_id=1246878167]
+script = ExtResource("2_recurso")
+
+[node name="Carne" parent="." unique_id=1463074245 instance=ExtResource("1_h21u5")]
+transform = Transform3D(0.19639163, 0, -0.037819706, 0, 0.2, 0, 0.037819706, 0, 0.19639163, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=321687658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008773804, 0.0011291504, 0.026758194)
+shape = SubResource("BoxShape3D_w5qyv")

@@ -129,7 +129,7 @@ func _run() -> void:
 	comprobar(jugador.global_transform.is_equal_approx(jugador.transform_inicial) and is_equal_approx(jugador.pivote_camara.rotation.x, jugador.inclinacion_camara_inicial), "Debe volver a la posición y orientación iniciales.")
 	comprobar(jugador.velocity == Vector3.ZERO and not jugador.salto_solicitado, "No debe conservar la velocidad de caída ni un salto pendiente.")
 	comprobar(estadisticas.vida_actual == 100 and estadisticas.stamina_actual == 100 and hud.barra_stamina.value == 100, "Reaparecer debe llenar vida, stamina y barras.")
-	comprobar(jugador.barra_herramientas[0] == datos and jugador.objeto_equipado_actual != null, "La muerte debe conservar inventario y equipamiento.")
+	comprobar(jugador.barra_herramientas[0] == null and jugador.objeto_equipado_actual == null, "La muerte debe vaciar el espacio de arma y reaparecer sin equipamiento.")
 
 	jugador.dinero = 0
 	jugador.global_position.y = jugador.transform_inicial.origin.y - jugador.profundidad_vacio + 0.5

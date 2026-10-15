@@ -1,0 +1,89 @@
+[gd_scene load_steps=9 format=3 uid="uid://co2cskeu5i6v"]
+
+[ext_resource type="PackedScene" uid="uid://bphi34k7hu820" path="res://Assets/Animales/T-Rex.glb" id="1_wdww3"]
+[ext_resource type="Script" path="res://Dinosaurios/Carnivoros/Rex/rex.gd" id="2_rex"]
+[ext_resource type="Resource" path="res://Dinosaurios/Carnivoros/Rex/botin_rex.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 1.1362305
+height = 6.2075195
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l7hni"]
+radius = 2.2426758
+height = 13.294312
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xs5yd"]
+radius = 2.0048828
+height = 6.8431396
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pnm2c"]
+radius = 1.2929688
+height = 5.8203125
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_deteccion"]
+radius = 40.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_suelo"]
+size = Vector3(6.2, 0.2, 4.0)
+
+[node name="Rex" type="CharacterBody3D" unique_id=916735756]
+script = ExtResource("2_rex")
+tabla_botin = ExtResource("3_botin")
+radio_botin = 5.0
+vida_maxima = 650.0
+color_barra_vida = Color(0.95, 0.8, 0.1, 1)
+distancia_vision = 40.0
+distancia_oido = 28.0
+velocidad_caminar = 3.5
+velocidad_correr = 9.0
+radio_deambulacion = 40.0
+limite_persecucion = 80.0
+dano_ataque = 55.0
+alcance_ataque = 7.5
+posicion_barra_vida = Vector3(0, 15, 0)
+ruta_animador = NodePath("Malla/AnimationPlayer")
+
+[node name="Malla" parent="." unique_id=1272365422 instance=ExtResource("1_wdww3")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1928552454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5205119, 6.79902, -0.05998075)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1748006059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5205119, 6.79902, -1.3259048)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1914908494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5089843, 6.79902, -0.05998075)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=2004267876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5089843, 6.79902, -1.3259048)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=588160161]
+transform = Transform3D(1, 0, 0, 0, 0.33771804, -0.9412474, 0, 0.9412474, 0.33771804, 0, 9.029379, 1.3661869)
+shape = SubResource("CapsuleShape3D_l7hni")
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=486023026]
+transform = Transform3D(1, 0, 0, 0, 0.45149118, -0.8922756, 0, 0.8922756, 0.45149118, 0, 12.048039, 8.62605)
+shape = SubResource("CapsuleShape3D_xs5yd")
+
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="." unique_id=1719405129]
+transform = Transform3D(1, 0, 0, 0, 0.13060768, 0.99143416, 0, -0.99143416, 0.13060768, 0, 12.497041, 10.694983)
+shape = SubResource("CapsuleShape3D_pnm2c")
+
+[node name="ColisionSuelo" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, -2.1)
+shape = SubResource("BoxShape3D_suelo")
+
+[node name="AreaDeteccion" type="Area3D" parent="."]
+monitorable = false
+
+[node name="CollisionShapeDeteccion" type="CollisionShape3D" parent="AreaDeteccion"]
+position = Vector3(0, 7, 0)
+shape = SubResource("SphereShape3D_deteccion")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 1.5
+target_desired_distance = 2.0

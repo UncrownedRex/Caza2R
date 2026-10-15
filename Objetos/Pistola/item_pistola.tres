@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ArmaFuegoData" format=3 uid="uid://3s50auw2x11h"]
+
+[ext_resource type="PackedScene" uid="uid://krv71ofn2cnn" path="res://Objetos/Pistola/Pistola.tscn" id="1_pistola"]
+[ext_resource type="Script" uid="uid://ccwrtmmbdepl" path="res://Objetos/ArmaFuegoData.gd" id="2_datos"]
+[ext_resource type="Texture2D" uid="uid://dyrx5if4wxok1" path="res://Objetos/Pistola/Pistola_Icono.png" id="3_icono"]
+
+[resource]
+script = ExtResource("2_datos")
+punto_empunadura = Vector3(0, -0.116, 0.115)
+id_item = &"pistola"
+nombre = "Pistola"
+descripcion = "Pistola de disparo inmediato con ocho cartuchos."
+categoria = 2
+peso = 1.0
+precio = 150
+icono = ExtResource("3_icono")
+escena_mundo = ExtResource("1_pistola")
+posicion_mano = Vector3(-0.00138, -0.000712, 0.000505)
+rotacion_mano_grados = Vector3(19.19339, 105.7544, 174.5053)
+escala_mano = Vector3(0.01, 0.01, 0.01)

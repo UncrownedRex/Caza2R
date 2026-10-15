@@ -1,0 +1,27 @@
+class_name GeneradorObjetos
+extends RefCounted
+
+
+static func crear(escena: PackedScene, contenedor: Node, posicion: Vector3, impulso: Vector3 = Vector3.ZERO, datos_item: ItemData = null) -> RigidBody3D:
+	if escena == null or contenedor == null:
+		return null
+	var objeto := escena.instantiate() as RigidBody3D
+	if objeto == null:
+		push_warning("La escena soltada debe tener RigidBody3D como raíz.")
+		return null
+	if objeto is ItemMundo and datos_item != null:
+		(objeto as ItemMundo).datos_item = datos_item
+	contenedor.add_child(objeto)
+	objeto.global_position = posicion
+	if impulso != Vector3.ZERO:
+		# Un cuerpo recién añadido puede entrar en Jolt al final del paso de física.
+		objeto.call_deferred("apply_central_impulse", impulso)
+	return objeto
+
+
+static func dispersar(escena: PackedScene, contenedor: Node, origen: Vector3, radio: float, altura: float, fuerza: float, indice: int = 0, total: int = 1, datos_item: ItemData = null) -> RigidBody3D:
+	var angulo := TAU * (float(indice) + randf_range(-0.18, 0.18)) / float(maxi(total, 1))
+	var direccion := Vector3(cos(angulo), 0.0, sin(angulo))
+	var posicion := origen + direccion * maxf(radio + randf_range(-0.1, 0.2), 0.0) + Vector3.UP * altura
+	var impulso := direccion * randf_range(fuerza * 0.65, fuerza) + Vector3.UP * randf_range(fuerza * 0.7, fuerza * 1.1)
+	return crear(escena, contenedor, posicion, impulso, datos_item)

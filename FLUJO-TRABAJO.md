@@ -40,13 +40,14 @@ La barra de tres espacios puede referenciar objetos de la mochila. Cada objeto d
 
 ### Sprint 2 · 15–21 de octubre — combate y enemigos
 
-- Crear enemigo base con estados: inactivo/patrulla, persecución, ataque, regreso y muerto. Incorporar navegación y límite de persecución.
-- Integrar un animal, un monstruo y un dinosaurio mediante recursos y escenas que reutilicen la base. Ajustar colisiones y distancias al tamaño.
-- Implementar ataques cuerpo a cuerpo y un ataque de proyectil enemigo.
-- Añadir pistola y arco reutilizando la operación común de uso: disparo inmediato y proyectil, respectivamente; munición sencilla y tiempos entre usos.
-- Generar botín una sola vez al morir y añadir señales visuales o sonoras básicas de daño y muerte.
+- [x] Crear enemigo base con estados: inactivo/patrulla, persecución, ataque, regreso y muerto. Incorporar navegación y límite de persecución.
+- [ ] Integrar un animal, un monstruo y un dinosaurio mediante escenas que reutilicen la base. Las cuatro criaturas cargan y tienen colisiones y distancias propias; falta resolver las rutas entre las jaulas del mapa y los objetivos exteriores.
+- [x] Implementar ataques cuerpo a cuerpo y un ataque de proyectil enemigo. La araña usa un proyectil a distancia y conserva el golpe cercano.
+- [x] Añadir la pistola mediante `ArmaFuego` y `ArmaFuegoData`: disparo inmediato, bala visual compartida, cargador de 8 por ejemplar y recarga automática o con R de 1.2 segundos. Las armas nuevas empiezan descargadas; las reservas limitadas están separadas por categoría y se rellenan con cuatro cajas del spawn. El cañón sigue la mira y el HUD muestra cargador y reserva solo con arma de fuego equipada. Los impactos conservan el aviso de daño; `tests/pistola.gd` pasa 49 comprobaciones.
+- [x] Generar botín físico una sola vez al morir, eliminar cadáveres tras 10 segundos y conservar señales visuales básicas de daño y muerte. Las cantidades por criatura y la dispersión se verifican en `tests/sprint2_cierre.gd`.
+- [x] Soltar armas, dinero perdido y mochila visual al morir el jugador. La mochila aún no permite recuperar contenido, conforme al alcance de este sprint.
 
-**Entrega verificable:** las tres armas matan enemigos, los enemigos dañan al jugador y una criatura lanza proyectiles; no atacan después de morir ni duplican botín.
+**Entrega verificable:** pasan las pruebas sin ventana de botín, pistola, combate, vida y proyectil. `tests/criaturas_fisica.gd` conserva cuatro fallos de persecución a través de recintos; la integración de navegación del mapa y la revisión visual en partida siguen pendientes. El estado detallado se registra en `PROGRESO.md`.
 
 ### Sprint 3 · 22–28 de octubre — mochila y economía
 

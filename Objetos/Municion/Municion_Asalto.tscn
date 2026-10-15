@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://vltsrbjvjpij"]
+
+[ext_resource type="PackedScene" uid="uid://va6cykcmrb4y" path="res://Assets/Objetos/Municion_Asalto.glb" id="1_3ewoh"]
+[ext_resource type="Script" path="res://Objetos/Municion/CajaMunicion.gd" id="2_caja"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(0.27563477, 0.16564941, 0.14807129)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interaccion"]
+radius = 1.2
+
+[node name="MunicionAsalto" type="StaticBody3D" unique_id=472550174]
+script = ExtResource("2_caja")
+categoria = 1
+
+[node name="Municion_Asalto" parent="." unique_id=1453602258 instance=ExtResource("1_3ewoh")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1627305898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.006225586, -0.007873535, 0.019226074)
+shape = SubResource("BoxShape3D_pffs1")
+
+[node name="Area3D" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("SphereShape3D_interaccion")

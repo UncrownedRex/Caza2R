@@ -21,6 +21,7 @@ extends CharacterBody3D
 
 const ACCIONES_SLOTS: Array[StringName] = [&"ui_slot1", &"ui_slot2", &"ui_slot3"]
 const ANIMACION_MUERTE: StringName = &"CharacterArmature|Death"
+const ESCENA_MOCHILA := preload("res://Objetos/Mochila/Mochila.tscn")
 
 @onready var objetivo_camara: Node3D = $Personaje/RootNode/CharacterArmature/Skeleton3D/CameraCabeza/ObjetivoCamara
 @onready var soporte_camara: Node3D = $SoporteCamara
@@ -32,6 +33,7 @@ const ANIMACION_MUERTE: StringName = &"CharacterArmature|Death"
 @onready var menu_juego: Control = $CanvasLayer/MenuJuego
 @onready var estadisticas: EstadisticasVitales = $EstadisticasVitales
 @onready var inventario: Node = $Inventario
+@onready var municion: MunicionJugador = $MunicionJugador
 @onready var hud: Control = $CanvasLayer/HUD
 
 # Referencias visuales a los 3 slots del HUD
@@ -65,6 +67,7 @@ var salto_solicitado: bool = false
 var esta_muerto: bool = false
 var carrera_agotada: bool = false
 var transform_inicial: Transform3D
+var ultima_posicion_suelo: Vector3
 var inclinacion_camara: float = 0.0
 var inclinacion_camara_inicial: float = 0.0
 var transform_base_camara: Transform3D
@@ -76,6 +79,10 @@ var _tiempo_golpe: float = 0.0
 var _instante_impacto: float = 0.0
 var _impacto_aplicado: bool = false
 var _espera_entre_golpes: float = 0.0
+var disparo_en_curso: bool = false
+var _tiempo_disparo: float = 0.0
+var _duracion_disparo: float = 0.0
+var _espera_ruido: float = 0.0
 var dinero: int = 0:
 	set(valor):
 		dinero = maxi(valor, 0)
@@ -86,6 +93,7 @@ var dinero: int = 0:
 func _ready() -> void:
 	add_to_group("Jugador")
 	transform_inicial = global_transform
+	ultima_posicion_suelo = global_position
 	inclinacion_camara = pivote_camara.rotation.x
 	inclinacion_camara_inicial = inclinacion_camara
 	transform_base_camara = global_transform.affine_inverse() * objetivo_camara.global_transform
@@ -94,12 +102,14 @@ func _ready() -> void:
 	estadisticas.murio.connect(_al_morir)
 	inventario.contenido_cambiado.connect(actualizar_ui)
 	inventario.slot_activo_cambiado.connect(_al_cambiar_slot_inventario)
+	municion.reserva_cambiada.connect(_al_cambiar_reserva)
 	hud.vincular_estadisticas(estadisticas)
 	hud.actualizar_dinero(dinero)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 	$CanvasLayer/MenuJuego/Panel/VBoxContainer/Continuar.pressed.connect(cerrar_interfaz)
 	actualizar_ui()
+	actualizar_hud_municion()
 
 
 func _input(event: InputEvent) -> void:
@@ -122,6 +132,10 @@ func mostrar_mensaje(texto: String, clave: StringName = &"", persistente: bool =
 	hud.mostrar_mensaje(texto, clave, persistente)
 
 
+func mostrar_numero_danio(dano_confirmado: float) -> void:
+	hud.mostrar_numero_danio(dano_confirmado)
+
+
 func ocultar_mensaje(clave: StringName) -> void:
 	hud.ocultar_mensaje(clave)
 
@@ -129,6 +143,10 @@ func ocultar_mensaje(clave: StringName) -> void:
 func _al_cambiar_slot_inventario(_nuevo_slot: int) -> void:
 	actualizar_ui()
 	equipar_item_actual()
+
+
+func _al_cambiar_reserva(_categoria: int, _cantidad: int) -> void:
+	actualizar_hud_municion()
 
 
 # Inventario y tiendas podrán abrir sus propios Control mediante este método.
@@ -139,6 +157,7 @@ func abrir_interfaz(interfaz: Control) -> void:
 		cerrar_interfaz()
 	interfaz_activa = interfaz
 	_cancelar_golpe()
+	_cancelar_disparo()
 	interfaz.show()
 	interfaz.visibility_changed.connect(_al_cambiar_visibilidad_interfaz)
 	interfaz.tree_exiting.connect(cerrar_interfaz)
@@ -186,6 +205,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	# --- TIRAR OBJETO AL SUELO CON LA TECLA Q (ui_tirar) ---
 	if event.is_action_pressed("ui_tirar"):
 		tirar_objeto_activo()
+		return
+
+	if event.is_action_pressed("ui_recargar"):
+		if objeto_equipado_actual is ArmaFuego:
+			(objeto_equipado_actual as ArmaFuego).recargar()
+		get_viewport().set_input_as_handled()
+		return
 		
 	# --- USAR EL OBJETO EQUIPADO EN LA MANO (ej. con el clic izquierdo o acción de atacar) ---
 	if event.is_action_pressed("ui_atacar"): # O la acción que tengas mapeada para usar ítems
@@ -221,7 +247,13 @@ func _physics_process(delta: float) -> void:
 		morir()
 		return
 	_espera_entre_golpes = maxf(_espera_entre_golpes - delta, 0.0)
+	_espera_ruido = maxf(_espera_ruido - delta, 0.0)
 	_actualizar_golpe(delta)
+	_actualizar_disparo(delta)
+	if objeto_equipado_actual is ArmaFuego:
+		var datos_arma := (objeto_equipado_actual as ArmaFuego).datos_item as ArmaFuegoData
+		if datos_arma != null and datos_arma.actualizar_recarga():
+			actualizar_hud_municion()
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -251,7 +283,7 @@ func _physics_process(delta: float) -> void:
 			carrera_agotada = true
 	estadisticas.actualizar(delta, not is_running)
 
-	var target_anim := "CharacterArmature|Idle"
+	var target_anim := _animacion_reposo()
 
 	if direction:
 		velocity.x = direction.x * current_speed
@@ -261,18 +293,70 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, current_speed)
 		velocity.z = move_toward(velocity.z, 0, current_speed)
 
-	if not golpe_en_curso and current_anim != target_anim:
+	if not golpe_en_curso and not disparo_en_curso and current_anim != target_anim:
 		current_anim = target_anim
 		state_machine.travel(current_anim)
 
 	move_and_slide()
+	if is_on_floor():
+		ultima_posicion_suelo = global_position
+	_emitir_ruido_movimiento(is_running)
 	if global_position.y < transform_inicial.origin.y - profundidad_vacio:
 		morir()
 
 
+func _emitir_ruido_movimiento(corriendo: bool) -> void:
+	if _espera_ruido > 0.0 or Vector2(velocity.x, velocity.z).length() < 0.1:
+		return
+	# Correr se oye más lejos; el pulso evita emitir un evento por cada frame.
+	SistemaRuido.emitir(self, 16.0 if corriendo else 8.0)
+	_espera_ruido = 0.3
+
+
+func _animacion_reposo() -> String:
+	if objeto_equipado_actual is ArmaBlanca:
+		return "CharacterArmature|Idle_Sword"
+	if objeto_equipado_actual is ArmaFuego:
+		return "CharacterArmature|Idle_Gun_Pointing"
+	return "CharacterArmature|Idle"
+
+
+func puede_iniciar_disparo(datos: ArmaFuegoData) -> bool:
+	var estados := animation_tree.tree_root as AnimationNodeStateMachine
+	return controles_juego_habilitados() and not golpe_en_curso and animation_player.has_animation(datos.animacion_disparo) and estados.has_node(datos.animacion_disparo)
+
+
+func iniciar_disparo(arma: ArmaFuego, datos: ArmaFuegoData) -> bool:
+	if arma != objeto_equipado_actual or not puede_iniciar_disparo(datos):
+		return false
+	_duracion_disparo = animation_player.get_animation(datos.animacion_disparo).length
+	_tiempo_disparo = 0.0
+	disparo_en_curso = true
+	current_anim = datos.animacion_disparo
+	state_machine.start(current_anim, true)
+	return true
+
+
+func _actualizar_disparo(delta: float) -> void:
+	if not disparo_en_curso:
+		return
+	_tiempo_disparo += delta
+	if _tiempo_disparo >= _duracion_disparo:
+		_cancelar_disparo()
+
+
+func _cancelar_disparo() -> void:
+	if not disparo_en_curso:
+		return
+	disparo_en_curso = false
+	if not esta_muerto:
+		current_anim = _animacion_reposo()
+		state_machine.start(current_anim, true)
+
+
 func puede_iniciar_golpe(datos: ArmaBlancaData) -> bool:
 	var estados := animation_tree.tree_root as AnimationNodeStateMachine
-	return controles_juego_habilitados() and not golpe_en_curso and _espera_entre_golpes <= 0.0 and animation_player.has_animation(datos.animacion_golpe) and estados.has_node(datos.animacion_golpe)
+	return controles_juego_habilitados() and not golpe_en_curso and not disparo_en_curso and _espera_entre_golpes <= 0.0 and animation_player.has_animation(datos.animacion_golpe) and estados.has_node(datos.animacion_golpe)
 
 
 func iniciar_golpe(arma: ArmaBlanca, datos: ArmaBlancaData) -> void:
@@ -309,7 +393,7 @@ func _cancelar_golpe() -> void:
 	golpe_en_curso = false
 	_arma_golpe = null
 	if not esta_muerto:
-		current_anim = "CharacterArmature|Idle"
+		current_anim = _animacion_reposo()
 		state_machine.start(current_anim, true)
 
 
@@ -327,6 +411,7 @@ func _al_morir() -> void:
 		return
 	esta_muerto = true
 	_cancelar_golpe()
+	_cancelar_disparo()
 	_tiempo_reaparicion = maxf(demora_reaparicion, animation_player.get_animation(ANIMACION_MUERTE).length)
 	velocity = Vector3.ZERO
 	salto_solicitado = false
@@ -334,9 +419,42 @@ func _al_morir() -> void:
 	cerrar_interfaz()
 	var perdida := mini(dinero, ceili(dinero * clampf(porcentaje_perdida_dinero, 0.0, 1.0)))
 	dinero -= perdida
+	_soltar_pertenencias(perdida)
 	mostrar_mensaje("Has muerto. Perdiste $%d. Reapareciendo..." % perdida)
 	current_anim = ANIMACION_MUERTE
 	state_machine.start(current_anim, true)
+
+
+func _soltar_pertenencias(perdida: int) -> void:
+	var contenedor: Node = get_tree().current_scene
+	if contenedor == null:
+		contenedor = get_parent()
+	# Si la muerte fue por caída al vacío, usar el último suelo para que el botín sea recuperable.
+	var origen := ultima_posicion_suelo if global_position.y < transform_inicial.origin.y - profundidad_vacio else global_position
+	var mochila := ESCENA_MOCHILA.instantiate() as MochilaMuerte
+	mochila.guardar_contenido({})
+	contenedor.add_child(mochila)
+	mochila.global_position = _posicion_mochila_en_suelo(origen)
+	_limpiar_mano()
+	for indice in range(inventario.items.size()):
+		var item: ItemData = inventario.obtener_item(indice)
+		if item == null or item.escena_mundo == null or not (item is ArmaBlancaData or item is ArmaFuegoData):
+			continue
+		var arma := GeneradorObjetos.dispersar(item.escena_mundo, contenedor, origen, 0.8, 0.9, 1.5, indice, inventario.items.size(), item)
+		if arma != null:
+			inventario.quitar_item(indice)
+	if perdida > 0:
+		var dinero_suelto := GeneradorObjetos.dispersar(CatalogoRecursos.escena(CatalogoRecursos.Tipo.DINERO), contenedor, origen, 0.5, 0.7, 1.2) as RecursoMundo
+		if dinero_suelto != null:
+			dinero_suelto.cantidad = perdida
+	actualizar_hud_municion()
+
+
+func _posicion_mochila_en_suelo(origen: Vector3) -> Vector3:
+	var consulta := PhysicsRayQueryParameters3D.create(origen + Vector3.UP * 2.0, origen - Vector3.UP * 8.0)
+	consulta.exclude = [get_rid()]
+	var impacto := get_world_3d().direct_space_state.intersect_ray(consulta)
+	return (impacto.position if not impacto.is_empty() else origen) + Vector3.UP * 0.15
 
 
 func _reaparecer() -> void:
@@ -348,13 +466,15 @@ func _reaparecer() -> void:
 	salto_solicitado = false
 	carrera_agotada = false
 	estadisticas.restaurar()
+	ultima_posicion_suelo = global_position
 	esta_muerto = false
 	_espera_entre_golpes = 0.0
-	current_anim = "CharacterArmature|Idle"
+	current_anim = _animacion_reposo()
 	state_machine.start(current_anim, true)
 	reset_physics_interpolation()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	mostrar_mensaje("Volviste al punto inicial.")
+	actualizar_hud_municion()
 
 
 # --- FUNCIONES DE INVENTARIO ---
@@ -396,9 +516,17 @@ func cambiar_slot_activo(nuevo_slot: int) -> void:
 
 func _limpiar_mano() -> void:
 	_cancelar_golpe()
+	_cancelar_disparo()
 	if objeto_equipado_actual != null:
 		objeto_equipado_actual.queue_free()
 		objeto_equipado_actual = null
+
+
+func actualizar_hud_municion() -> void:
+	var datos := inventario.obtener_item_activo() as ArmaFuegoData
+	if datos != null:
+		datos.actualizar_recarga()
+	hud.actualizar_municion(datos, municion.obtener(datos.categoria_municion) if datos != null else 0)
 
 
 func equipar_item_actual() -> void:
@@ -407,6 +535,7 @@ func equipar_item_actual() -> void:
 	# 2. Revisamos si hay algo en el slot activo actual
 	var item: ItemData = inventario.obtener_item_activo()
 	if item == null:
+		actualizar_hud_municion()
 		return
 		
 	# 3. Si tiene escena de mundo, la instanciamos en la mano
@@ -437,6 +566,10 @@ func equipar_item_actual() -> void:
 		objeto_equipado_actual.position = item.posicion_mano
 		objeto_equipado_actual.rotation_degrees = item.rotacion_mano_grados
 		objeto_equipado_actual.scale = item.escala_mano
+	if not golpe_en_curso and not disparo_en_curso and Vector2(velocity.x, velocity.z).length() < 0.1:
+		current_anim = _animacion_reposo()
+		state_machine.travel(current_anim)
+	actualizar_hud_municion()
 
 
 func tirar_objeto_activo() -> void:
@@ -447,30 +580,18 @@ func tirar_objeto_activo() -> void:
 		print("El slot activo está vacío o no tiene escena de mundo.")
 		return
 
-	var objeto_instancia := item_a_tirar.escena_mundo.instantiate() as RigidBody3D
+	var posicion := global_position + (-global_transform.basis.z * 1.5) + Vector3(0, 1, 0)
+	var impulso := -global_transform.basis.z * 5.0 + Vector3(0, 2, 0)
+	var objeto_instancia := GeneradorObjetos.crear(item_a_tirar.escena_mundo, get_tree().current_scene, posicion, impulso, item_a_tirar)
 	if objeto_instancia == null:
 		push_warning("La escena de '%s' debe tener un RigidBody3D como nodo raíz." % item_a_tirar.nombre)
 		return
 
 	_limpiar_mano()
-
-	# Le devolvemos el recurso de datos al objeto tirado
-	if "datos_item" in objeto_instancia:
-		objeto_instancia.datos_item = item_a_tirar
-	if objeto_instancia is ItemMundo:
-		objeto_instancia.esta_equipado = false
-
-	# Lo posicionamos enfrente del jugador y lo agregamos al mundo
-	get_tree().current_scene.add_child(objeto_instancia)
-	objeto_instancia.global_position = global_position + (-global_transform.basis.z * 1.5) + Vector3(0, 1, 0)
-
-	# Impulso hacia adelante
-	var direccion_lanzamiento := -global_transform.basis.z * 5.0 + Vector3(0, 2, 0)
-	objeto_instancia.apply_impulse(direccion_lanzamiento)
-
 	inventario.quitar_item_activo()
 	print("Has tirado: ", item_a_tirar.nombre)
 	actualizar_ui()
+	actualizar_hud_municion()
 
 
 func actualizar_ui() -> void:

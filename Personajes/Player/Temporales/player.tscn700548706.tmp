@@ -1,0 +1,105 @@
+[gd_scene format=3 uid="uid://ixi4v50rn6ih"]
+
+[ext_resource type="Script" uid="uid://b7vxhtady12n8" path="res://Personajes/Player/player.gd" id="1_onrkg"]
+[ext_resource type="PackedScene" uid="uid://jxwr64byi74i" path="res://Assets/Personaje/PersonajeMasculino.glb" id="2_i3pqv"]
+[ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://Objetos/Bat/bat.tscn" id="3_i3pqv"]
+[ext_resource type="Script" uid="uid://da3g8852vwei7" path="res://bat.gd" id="4_hqtel"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pffs1"]
+radius = 0.3
+height = 1.7
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_onrkg"]
+animation = &"CharacterArmature|Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i3pqv"]
+animation = &"CharacterArmature|Run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hqtel"]
+animation = &"CharacterArmature|Walk"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_onrkg"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i3pqv"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_sweqy"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_hqtel"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_2hs0m"]
+xfade_time = 0.2
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_pnm2c"]
+allow_transition_to_self = true
+states/CharacterArmature|Idle/node = SubResource("AnimationNodeAnimation_onrkg")
+states/CharacterArmature|Idle/position = Vector2(252.24, 81.504)
+states/CharacterArmature|Run/node = SubResource("AnimationNodeAnimation_i3pqv")
+states/CharacterArmature|Run/position = Vector2(709.2001, 81.043205)
+states/CharacterArmature|Walk/node = SubResource("AnimationNodeAnimation_hqtel")
+states/CharacterArmature|Walk/position = Vector2(488.39996, 81.37421)
+states/End/position = Vector2(887.2, 80.0832)
+states/Start/position = Vector2(73.6, 81.6)
+transitions = ["Start", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Idle", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_i3pqv"), "CharacterArmature|Walk", "CharacterArmature|Run", SubResource("AnimationNodeStateMachineTransition_sweqy"), "CharacterArmature|Run", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_hqtel"), "CharacterArmature|Walk", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_2hs0m")]
+
+[node name="Player" type="CharacterBody3D" unique_id=1702347163]
+script = ExtResource("1_onrkg")
+
+[node name="Personaje" parent="." unique_id=718422875 instance=ExtResource("2_i3pqv")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="BoneAttachment3D" type="BoneAttachment3D" parent="Personaje/RootNode/CharacterArmature/Skeleton3D" parent_id_path=PackedInt32Array(718422875, 2111222285) index="22" unique_id=527340907]
+transform = Transform3D(-0.30056342, -0.090431005, -0.94946474, 0.90893626, -0.32875755, -0.25642148, -0.2889555, -0.94007427, 0.18100885, -0.0022574905, -0.0015450194, 0.010106176)
+bone_name = "Middle1.R"
+bone_idx = 39
+
+[node name="Bat" parent="Personaje/RootNode/CharacterArmature/Skeleton3D/BoneAttachment3D" unique_id=1274350383 instance=ExtResource("3_i3pqv")]
+transform = Transform3D(-0.008373394, 0.002626491, 0.004794571, -0.0037669155, -0.009127942, -0.0015783325, 0.003961907, -0.0031276722, 0.008632554, 0.00052917213, 0.0011396753, -0.00027606217)
+script = ExtResource("4_hqtel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1688366877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8431072, 0)
+shape = SubResource("CapsuleShape3D_pffs1")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=2137702707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6777731, -0.33634657)
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1661386060]
+root_node = NodePath("../Personaje")
+tree_root = SubResource("AnimationNodeStateMachine_pnm2c")
+anim_player = NodePath("../Personaje/AnimationPlayer")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1321349408]
+
+[node name="HUD" type="Control" parent="CanvasLayer" unique_id=98713786]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/HUD" unique_id=510373208]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, -100)
+alignment = 1
+
+[node name="Slot1" type="Panel" parent="CanvasLayer/HUD/HBoxContainer" unique_id=428316358]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+
+[node name="Slot2" type="Panel" parent="CanvasLayer/HUD/HBoxContainer" unique_id=893770013]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+
+[node name="Slot3" type="Panel" parent="CanvasLayer/HUD/HBoxContainer" unique_id=384042933]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+
+[editable path="Personaje"]

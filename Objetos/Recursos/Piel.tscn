@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://cmsofyuylct1t"]
+
+[ext_resource type="PackedScene" uid="uid://dvo52y7vfnlbo" path="res://Assets/Objetos/Piel.glb" id="1_v2bd6"]
+[ext_resource type="Script" path="res://Objetos/Recursos/RecursoMundo.gd" id="2_recurso"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(0.41918945, 0.054382324, 0.5857544)
+
+[node name="Piel" type="RigidBody3D" unique_id=143684808]
+script = ExtResource("2_recurso")
+tipo = 2
+
+[node name="Piel" parent="." unique_id=860246791 instance=ExtResource("1_v2bd6")]
+transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1877776443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0020751953, 0.011016846, -0.003692627)
+shape = SubResource("BoxShape3D_pffs1")

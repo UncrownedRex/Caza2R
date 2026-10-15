@@ -1,0 +1,66 @@
+[gd_scene load_steps=8 format=3 uid="uid://btv1gtmdooh1x"]
+
+[ext_resource type="PackedScene" uid="uid://dgon4ji14h4hd" path="res://Assets/Animales/Venado.glb" id="1_wau3i"]
+[ext_resource type="Script" path="res://Animales/Venado/venado.gd" id="2_venado"]
+[ext_resource type="Resource" path="res://Animales/Venado/botin_venado.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+height = 2.9821777
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l7hni"]
+radius = 0.21142578
+height = 1.0825195
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xs5yd"]
+radius = 0.27148438
+height = 1.2783203
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_deteccion"]
+radius = 16.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_suelo"]
+size = Vector3(1.0, 0.2, 3.2)
+
+[node name="Venado" type="CharacterBody3D" unique_id=520245678]
+script = ExtResource("2_venado")
+tabla_botin = ExtResource("3_botin")
+radio_botin = 1.6
+vida_maxima = 80.0
+color_barra_vida = Color(0.1, 0.75, 0.2, 1)
+distancia_vision = 10.0
+distancia_oido = 16.0
+velocidad_caminar = 2.2
+velocidad_huida = 8.0
+radio_deambulacion = 18.0
+limite_persecucion = 40.0
+posicion_barra_vida = Vector3(0, 4.8, 0)
+ruta_animador = NodePath("Root Scene/AnimationPlayer")
+
+[node name="Root Scene" parent="." unique_id=1658249682 instance=ExtResource("1_wau3i")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=239194681]
+transform = Transform3D(1, 0, 0, 0, -0.007937272, -0.9999685, 0, 0.9999685, -0.007937272, 0, 2.4666464, 0.12800953)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=732833417]
+transform = Transform3D(1, 0, 0, 0, -0.29006585, -0.9570068, 0, 0.9570068, -0.29006585, 0, 3.8356588, 2.1543958)
+shape = SubResource("CapsuleShape3D_l7hni")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=2127197643]
+transform = Transform3D(1, 0, 0, 0, 0.93631935, -0.3511496, 0, 0.3511496, 0.93631935, 0, 3.2288272, 1.6293101)
+shape = SubResource("CapsuleShape3D_xs5yd")
+
+[node name="ColisionSuelo" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, -0.2)
+shape = SubResource("BoxShape3D_suelo")
+
+[node name="AreaDeteccion" type="Area3D" parent="."]
+monitorable = false
+
+[node name="CollisionShapeDeteccion" type="CollisionShape3D" parent="AreaDeteccion"]
+position = Vector3(0, 2, 0)
+shape = SubResource("SphereShape3D_deteccion")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8

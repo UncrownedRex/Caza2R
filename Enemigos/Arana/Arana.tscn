@@ -1,6 +1,8 @@
-[gd_scene format=3 uid="uid://doa7oa3yd4a1a"]
+[gd_scene load_steps=6 format=3 uid="uid://doa7oa3yd4a1a"]
 
 [ext_resource type="PackedScene" uid="uid://f34clro68ngp" path="res://Assets/Enemigos/EnemigoArana.glb" id="1_8b0k6"]
+[ext_resource type="Script" path="res://Enemigos/Arana/arana.gd" id="2_arana"]
+[ext_resource type="Resource" path="res://Enemigos/Arana/botin_arana.tres" id="3_botin"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
 radius = 0.88378906
@@ -10,7 +12,26 @@ height = 1.8613281
 radius = 0.80126953
 height = 1.6025391
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_deteccion"]
+radius = 12.0
+
 [node name="Arana" type="CharacterBody3D" unique_id=747844899]
+script = ExtResource("2_arana")
+tabla_botin = ExtResource("3_botin")
+radio_botin = 1.9
+vida_maxima = 500.0
+distancia_vision = 30.0
+distancia_oido = 17.5
+velocidad_caminar = 2.5
+velocidad_giro_grados = 110.0
+aceleracion_movimiento = 8.0
+radio_deambulacion = 35.0
+limite_persecucion = 45.0
+dano_ataque = 15.0
+alcance_ataque = 1.8
+espera_ataque = 1.0
+ruta_animador = NodePath("Arana/AnimationPlayer")
+posicion_barra_vida = Vector3(0, 2.3, 0)
 
 [node name="Arana" parent="." unique_id=2096376874 instance=ExtResource("1_8b0k6")]
 
@@ -21,3 +42,14 @@ shape = SubResource("CapsuleShape3D_v0ik2")
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=622799305]
 transform = Transform3D(1, 0, 0, 0, -0.06701347, -0.9977521, 0, 0.9977521, -0.06701347, 0, 0.7594315, -0.09207771)
 shape = SubResource("CapsuleShape3D_l7hni")
+
+[node name="AreaDeteccion" type="Area3D" parent="."]
+monitorable = false
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.4
+target_desired_distance = 0.6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AreaDeteccion"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("SphereShape3D_deteccion")

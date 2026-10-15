@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://bhkt1r1bweg5l"]
+
+[ext_resource type="PackedScene" uid="uid://dq1ueqb2h8r8w" path="res://Assets/Objetos/Municion_Escopeta.glb" id="1_8k3db"]
+[ext_resource type="Script" path="res://Objetos/Municion/CajaMunicion.gd" id="2_caja"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(0.26843262, 0.12649536, 0.1307373)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interaccion"]
+radius = 1.2
+
+[node name="MunicionEscopeta" type="StaticBody3D" unique_id=1800870728]
+script = ExtResource("2_caja")
+categoria = 2
+
+[node name="Root Scene" parent="." unique_id=830770218 instance=ExtResource("1_8k3db")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.04569179)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1126039820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06561279, -0.022903442, -0.016052246)
+shape = SubResource("BoxShape3D_pffs1")
+
+[node name="Area3D" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("SphereShape3D_interaccion")

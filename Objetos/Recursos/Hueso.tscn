@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://b4sw7cgeg0bov"]
+
+[ext_resource type="PackedScene" uid="uid://bt2nhjcfd1m7j" path="res://Assets/Objetos/Hueso.glb" id="1_3lsx0"]
+[ext_resource type="Script" path="res://Objetos/Recursos/RecursoMundo.gd" id="2_recurso"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(0.7821655, 0.26123047, 0.123168945)
+
+[node name="Hueso" type="RigidBody3D" unique_id=1840131510]
+script = ExtResource("2_recurso")
+tipo = 1
+
+[node name="Root Scene" parent="." unique_id=1459353494 instance=ExtResource("1_3lsx0")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=750077986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002532959, 0.00024414063, 0.0048217773)
+shape = SubResource("BoxShape3D_pffs1")

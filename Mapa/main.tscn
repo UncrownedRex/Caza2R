@@ -6,20 +6,34 @@
 [ext_resource type="PackedScene" uid="uid://du042s38jqnmw" path="res://Assets/Estructuras/Casa.glb" id="4_272bh"]
 [ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://Objetos/Bat/bat.tscn" id="6_7mycd"]
 [ext_resource type="Resource" uid="uid://csu8p77al8qtk" path="res://Objetos/Bat/item_bat.tres" id="7_272bh"]
-[ext_resource type="PackedScene" uid="uid://bphi34k7hu820" path="res://Assets/Animales/T-Rex.glb" id="8_5vw27"]
 [ext_resource type="PackedScene" uid="uid://dmxcywcu85vuv" path="res://Estructuras/Tienda/tienda.tscn" id="8_kek77"]
 [ext_resource type="PackedScene" uid="uid://6d3t7vxph1mk" path="res://Objetos/Katana/katana.tscn" id="9_rcyh0"]
 [ext_resource type="Resource" path="res://Objetos/Katana/item_katana.tres" id="10_katana"]
+[ext_resource type="PackedScene" uid="uid://doa7oa3yd4a1a" path="res://Enemigos/Arana/Arana.tscn" id="11_sm886"]
+[ext_resource type="PackedScene" uid="uid://btv1gtmdooh1x" path="res://Animales/Venado/Venado.tscn" id="12_venado"]
+[ext_resource type="PackedScene" uid="uid://bgfq1ftxvpxu6" path="res://Dinosaurios/Herviboros/Triceratops/Triceratops.tscn" id="13_triceratops"]
+[ext_resource type="PackedScene" uid="uid://co2p28y7rscog" path="res://Estructuras/Jaula improvizada/Jaula.tscn" id="14_mi28v"]
+[ext_resource type="PackedScene" uid="uid://co2cskeu5i6v" path="res://Dinosaurios/Carnivoros/Rex/Rex.tscn" id="14_rex"]
+[ext_resource type="PackedScene" uid="uid://krv71ofn2cnn" path="res://Objetos/Pistola/Pistola.tscn" id="15_pistola"]
+[ext_resource type="Resource" uid="uid://3s50auw2x11h" path="res://Objetos/Pistola/item_pistola.tres" id="16_datos_pistola"]
+[ext_resource type="PackedScene" path="res://Objetos/Municion/Municion_Tirador.tscn" id="17_municion_tirador"]
+[ext_resource type="PackedScene" path="res://Objetos/Municion/Municion_Asalto.tscn" id="18_municion_asalto"]
+[ext_resource type="PackedScene" path="res://Objetos/Municion/Municion_Escopeta.tscn" id="19_municion_escopeta"]
+[ext_resource type="PackedScene" path="res://Objetos/Municion/Municion_Pistola.tscn" id="20_municion_pistola"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pffs1"]
 albedo_color = Color(3.4774469e-06, 0.48971814, 0.034885168, 1)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_pffs1"]
 material = SubResource("StandardMaterial3D_pffs1")
-size = Vector2(100, 100)
+size = Vector2(1000, 1000)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7lf3c"]
-size = Vector3(100, 0.01, 100)
+size = Vector3(1000, 0.01, 1000)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_pradera"]
+vertices = PackedVector3Array(-500, 0, -500, 500, 0, -500, 500, 0, 500, -500, 0, 500)
+polygons = [PackedInt32Array(0, 1, 2, 3)]
 
 [node name="main" type="StaticBody3D" unique_id=310212148]
 
@@ -30,30 +44,72 @@ mesh = SubResource("PlaneMesh_pffs1")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2064692256]
 shape = SubResource("BoxShape3D_7lf3c")
 
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=104000758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1025033, -4.7683716e-07, 0.0015237331)
+navigation_mesh = SubResource("NavigationMesh_pradera")
+
 [node name="Player" parent="." unique_id=1702347163 instance=ExtResource("1_ig7tw")]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=693258930]
 transform = Transform3D(1, 0, 0, 0, 0.8525998, 0.5225644, 0, -0.5225644, 0.8525998, 0, 8.494347, 19.629906)
 
 [node name="Pinos" parent="." unique_id=1169630474 instance=ExtResource("2_lquwl")]
-transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, -28.825106, -9.536743e-07, 26.129124)
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, -169.35306, -8.583069e-06, 99.67363)
 
 [node name="Arboles y rocas" parent="." unique_id=585186905 instance=ExtResource("3_7mycd")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.151838, 0, -20.82214)
+transform = Transform3D(0.6925823, 0, 0.72133887, 0, 1, 0, -0.72133887, 0, 0.6925823, -81.791306, 0, -13.558857)
 
 [node name="Root Scene" parent="." unique_id=2116013075 instance=ExtResource("4_272bh")]
-transform = Transform3D(-4.7650747, 0, -8.791704, 0, 10, 0, 8.791704, 0, -4.7650747, 30.260775, 0, 28.242043)
+transform = Transform3D(-4.7650747, 0, -8.791704, 0, 10, 0, 8.791704, 0, -4.7650747, 50.92399, 0, 31.680801)
 
 [node name="Bat" parent="." unique_id=2096302621 instance=ExtResource("6_7mycd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25701165, 1.0895579, -2.096109)
 datos_item = ExtResource("7_272bh")
 
-[node name="Willy" parent="." unique_id=1272365422 instance=ExtResource("8_5vw27")]
-transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 6.055233, 0, -10.465781)
-
 [node name="Tienda" parent="." unique_id=1130871554 instance=ExtResource("8_kek77")]
-transform = Transform3D(-0.73770934, 0, -0.67511845, 0, 1, 0, 0.67511845, 0, -0.73770934, 27.985163, 0, -16.111824)
+transform = Transform3D(-0.99291146, 0, 0.11885625, 0, 1, 0, -0.11885625, 0, -0.99291146, 59.209057, -9.536743e-07, 16.899616)
 
 [node name="Katana" parent="." unique_id=585933533 instance=ExtResource("9_rcyh0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.90426826, 1.1785307, -2.1191888)
 datos_item = ExtResource("10_katana")
+
+[node name="Pistola" parent="." unique_id=1028057963 instance=ExtResource("15_pistola")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.1, -2.1)
+datos_item = ExtResource("16_datos_pistola")
+
+[node name="MunicionTirador" parent="." instance=ExtResource("17_municion_tirador")]
+position = Vector3(-4.5, 0.2, 3)
+
+[node name="MunicionAsalto" parent="." instance=ExtResource("18_municion_asalto")]
+position = Vector3(-1.5, 0.2, 3)
+
+[node name="MunicionEscopeta" parent="." instance=ExtResource("19_municion_escopeta")]
+position = Vector3(1.5, 0.2, 3)
+
+[node name="MunicionPistola" parent="." instance=ExtResource("20_municion_pistola")]
+position = Vector3(4.5, 0.2, 3)
+
+[node name="Arana" parent="." unique_id=747844899 instance=ExtResource("11_sm886")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.092754, 0.6078639, -14.1435175)
+
+[node name="Venado" parent="." unique_id=579621616 instance=ExtResource("12_venado")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -6.6190996, 0.63692, -14.834309)
+
+[node name="Triceratops" parent="." unique_id=124927418 instance=ExtResource("13_triceratops")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 8.89291, 1.1812558, -12.732897)
+
+[node name="Rex" parent="." unique_id=757629384 instance=ExtResource("14_rex")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.827805, 0.7442112, -14.193865)
+dano_ataque = 99.0
+
+[node name="Jaula" parent="." unique_id=1658146762 instance=ExtResource("14_mi28v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.589857, 0, -13.561773)
+
+[node name="Jaula2" parent="." unique_id=667424836 instance=ExtResource("14_mi28v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.926609, 0, -13.561773)
+
+[node name="Jaula3" parent="." unique_id=275613238 instance=ExtResource("14_mi28v")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 8.7638855, 0, -13.561773)
+
+[node name="Jaula4" parent="." unique_id=184848486 instance=ExtResource("14_mi28v")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 36.51816, 0, -13.561773)

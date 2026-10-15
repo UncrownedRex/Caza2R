@@ -4,9 +4,39 @@
 
 Este archivo reúne el contexto técnico del proyecto para futuros trabajos en este repositorio. Aplica a la carpeta raíz y sus subcarpetas. La sección final queda reservada para las reglas de código que añadirá personalmente el propietario.
 
-Análisis inicial: 8 de octubre de 2026. Actualizado tras implementar vida, stamina y reaparición en el sprint 1 y organizar las carpetas por categoría y entidad. La información describe los archivos disponibles y la implementación observada; no constituye una especificación completa del diseño del juego. Se validaron escenas y comportamiento mediante Godot sin ventana; no se inspeccionó visualmente cada modelo 3D.
+Análisis inicial: 8 de octubre de 2026. Actualizado el 15 de octubre de 2026 tras integrar botín, munición limitada, cajas, pérdida de pertenencias y proyectil de araña. La información describe los archivos disponibles y la implementación observada; no constituye una especificación completa del diseño del juego. La validación más reciente se realizó con Godot sin ventana; los cambios del 15 de octubre aún requieren revisión visual en una partida.
 
 ## Resumen del proyecto
+
+### Actualización: sprint 2 — criaturas
+
+- Las criaturas reutilizan `Enemigo.gd` para vida, percepción, navegación, deambulación, persecución, regreso al origen, combate y barra 3D. La araña sigue siendo el enemigo base; se incorporaron el venado pasivo, el Triceratops neutral y el Rex carnívoro.
+- `Personajes/SistemaRuido.gd` es un autoload de señal. El jugador emite un pulso de ruido cada 0.3 segundos mientras se mueve: radio 8 al caminar y 16 al correr.
+- `Animales/AnimalPasivo.gd` añade grupos `CriaturaPasiva` y `Presa`, huida ante ruido o daño, movimiento aleatorio y pausas aleatorias para comer. `Animales/Venado/venado.gd` configura las animaciones `AnimalArmature|Idle`, `Walk`, `Gallop`, `Eating` y `Death`.
+- El Triceratops pertenece a `DinosaurioNeutral`: solo se vuelve hostil al recibir daño, alerta a los neutrales cercanos y deja de perseguir al perder o alejarse del objetivo. Usa `Armature|Triceratops_` con Idle, Walk, Run, Attack y Death.
+- El Rex pertenece a `DinosaurioCarnivoro`: es hostil al jugador y busca también objetivos vivos del grupo `Presa`, de modo que caza venados y Triceratops. Usa `Armature|TRex_` con Idle, Walk, Run, Attack y Death.
+- Cada escena ajusta sus colisiones, `NavigationAgent3D`, área de detección, alcance y altura de barra a su tamaño. Colores de barra: enemigos rojo, animales verde, herbívoros azul y carnívoros amarillo.
+- La navegación del mapa cubre el suelo de 1000 × 1000 unidades, incluidos los puntos de aparición del venado y el Rex. Los tres personajes tienen una colisión fina a la altura de sus patas que mantiene su raíz cerca de `y = 0` al caminar.
+- La base `Enemigo` elige una sola animación de movimiento por fotograma; los dinosaurios usan Walk para deambular y Run para perseguir. Idle, Walk y Run del Triceratops se repiten. El Rex selecciona el objetivo vivo más cercano que puede detectar y alcanzar, descartando presas muertas.
+
+### Actualización: sprint 2 — pistola
+
+- `ArmaFuego.gd` extiende `ItemMundo` y reutiliza interacción, equipamiento, entrada de ataque y lanzamiento. El disparo consulta el espacio físico desde `Camera3D`, excluye al jugador y al arma, y daña al primer cuerpo compatible. Instancia `Objetos/Bala.tscn` desde `BocaCanon` hasta el punto de impacto como efecto visual; la bala no aplica daño ni colisiona. El cañón sigue la dirección de la cámara mientras `punto_empunadura` permanece sobre la mano.
+- `ArmaFuegoData.gd` extiende `ItemData`; configura daño, alcance, capacidad, categoría, espera entre disparos, tiempo de recarga, animación y máscara. Cada pistola nueva empieza con cargador vacío. La recarga automática al agotar el cargador y la manual con R usan la reserva de pistola del jugador; solo empiezan si queda munición. El cargador sigue siendo de 8 balas y la recarga de 1.2 segundos.
+- `Inventario.agregar_item()` duplica los datos de armas de fuego; cada instancia del suelo también duplica sus datos al iniciar. Cambiar de espacio o tirar y recoger la pistola conserva balas y tiempos pendientes. La recarga continúa mientras el arma está en otro espacio.
+- La pistola inicial está en `Mapa/main.tscn` cerca del bate y la katana. La escena conserva el modelo y las colisiones creadas por el propietario; se añadieron el script, el `Area3D` de recogida y `BocaCanon`. El inventario usa `Pistola_Icono.png`, añadido por el propietario. La escala equipada es `0.01`; `punto_empunadura` fija el mango en `Middle1.R` mientras el cañón sigue la mira, incluso al inclinar la cámara.
+- `HUD/PanelMunicion` muestra cargador, reserva y el estado «Recargando» solo mientras hay un arma de fuego equipada. Desaparece al cambiar a un arma blanca, un espacio vacío o al soltar la pistola. `HUD/Mira` es una cruz pequeña centrada que deja pasar el ratón. Las armas blancas y de fuego reutilizan `ItemMundo.mostrar_numero_danio()` para mostrar el daño confirmado junto a la mira.
+- El jugador usa `Idle_Gun_Pointing` con la pistola quieta y `Idle_Gun_Shoot` al disparar; con bate o katana quietos usa `Idle_Sword`. Sin arma usa `Idle` original. Los dos nuevos reposos se repiten desde `AnimationTree`, sin cambiar los recursos importados; Walk, Run, Sword_Slash y Death conservan su comportamiento.
+
+### Actualización: sprint 2 — botín, munición y muerte
+
+- `Objetos/Recursos/` conserva las escenas físicas originales de carne, hueso, piel, oro y dinero. `RecursoMundo` identifica el tipo y, para dinero, su valor; no permite recogerlos todavía. `CatalogoRecursos` relaciona tipos y escenas.
+- `TablaBotin` y `BotinOpcion` configuran cantidad total y pesos por tipo. `Enemigo._morir()` genera el botín una sola vez: araña 1 oro; venado 2, Triceratops 6 y Rex 12 unidades animales. Cada unidad es un cuerpo físico independiente. `GeneradorObjetos` crea cuerpos y aplica dispersión, también para armas y dinero del jugador.
+- Los cadáveres mantienen su animación de muerte y se eliminan tras 10 segundos; los recursos se agregan a la escena principal y permanecen. El punto de origen de la criatura se ajusta a la altura del suelo al apoyarse por primera vez.
+- `MunicionJugador` almacena cuatro reservas independientes, inicialmente vacías: tirador 10, asalto 120, escopeta 30 y pistola 40. Las cuatro escenas de `Objetos/Municion/` son cajas reutilizables con E en el spawn: rellenan solo la reserva correspondiente y nunca se consumen. La recarga aparta los cartuchos al iniciarse y los añade al cargador al terminar; ese estado queda en el ejemplar del arma aunque se guarde o se tire.
+- Al morir, el jugador suelta todas sus armas, una instancia física de dinero con el importe exacto perdido y la mochila visual existente. La mochila conserva un diccionario de contenido preparado para el inventario futuro, vacío por ahora. Al caer al vacío, se usa el último suelo pisado para dejar pertenencias recuperables. La reserva de munición permanece en el jugador porque aún no existe un objeto de munición transportable.
+- La araña conserva el golpe cercano e incorpora una esfera visual de proyectil para objetivos entre su alcance cuerpo a cuerpo y `alcance_proyectil`; el proyectil comprueba colisiones mediante un rayo en cada paso de física. Las barras, números de daño, animaciones de muerte y mensajes siguen proporcionando señales visuales básicas.
+- Validación sin ventana: `tests/sprint2_cierre.gd` pasa 66 comprobaciones de botín, cadáver, cajas, munición, proyectil y muerte; `tests/pistola.gd` pasa 49. `tests/criaturas_fisica.gd` sigue fallando en cuatro persecuciones entre recintos y objetivos externos: la malla de navegación plana no representa las paredes y puertas de las jaulas. No se ha verificado visualmente el aspecto final del botín, las cajas, la mochila ni el proyectil.
 
 - Nombre configurado: **Caza2R**.
 - Juego 3D en etapa de prototipo, con control de cámara mediante ratón, movimiento, salto, animaciones e inventario de tres espacios.
@@ -16,9 +46,9 @@ Análisis inicial: 8 de octubre de 2026. Actualizado tras implementar vida, stam
 - Controlador de renderizado configurado para Windows: `d3d12`.
 - Escena principal configurada: `res://Mapa/main.tscn`; la escena conserva el UID `uid://l3wkc3qab7n2`.
 - Existe una sección `[dotnet]` con `project/assembly_name="Caza2R"`, pero no se encontraron scripts C#, soluciones ni proyectos .NET.
-- No hay autoloads declarados ni complementos en una carpeta `addons`.
+- `SistemaRuido` es el único autoload declarado; no hay complementos en una carpeta `addons`.
 
-El nombre y los recursos sugieren una temática de caza, pero todavía no hay un sistema de caza implementado en los scripts revisados.
+Ya existe botín físico al matar criaturas; todavía faltan recogida, almacenamiento, comercio y un ciclo de caza completo.
 
 ## Organización de archivos
 
@@ -35,15 +65,28 @@ El nombre y los recursos sugieren una temática de caza, pero todavía no hay un
 | `Objetos/ItemMundo.gd` | Clase de objeto físico que permite recogerlo y ejecutar una acción. |
 | `Objetos/ArmaBlancaData.gd` | Datos reutilizables de daño, alcance, espera y animación de armas blancas; extiende `ItemData`. |
 | `Objetos/ArmaBlanca.gd` | Objeto cuerpo a cuerpo con recogida/equipamiento y aplicación de daño; extiende `ItemMundo`. |
+| `Objetos/ArmaFuegoData.gd` | Datos reutilizables de daño, cargador, munición, alcance y espera de disparo. |
+| `Objetos/ArmaFuego.gd` | Conducta reutilizable de disparo inmediato desde la cámara; extiende `ItemMundo`. |
+| `Personajes/MunicionJugador.gd` | Reservas de munición por categoría y límites configurables. |
+| `Objetos/GeneradorObjetos.gd`, `TablaBotin.gd`, `BotinOpcion.gd` | Aparición física compartida y selección ponderada de botín. |
+| `Objetos/Recursos/`, `Objetos/Municion/`, `Objetos/Mochila/` | Recursos físicos sin recogida, cajas ilimitadas y mochila de muerte. |
+| `Enemigos/ProyectilEnemigo.gd`, `.tscn` | Proyectil visual y dañino de la araña. |
+| `Objetos/Bala.tscn`, `Objetos/Bala.gd` | Bala luminosa compartida como trayectoria visual temporal de armas de fuego. |
 | `Objetos/Bat/bat.tscn` | Bate físico con modelo, colisión y área de recogida. |
-| `Objetos/Bat/item_bat.tres` | Único recurso de objeto configurado: nombre, icono y escena del bate. |
+| `Objetos/Bat/item_bat.tres` | Datos del bate: nombre, icono y escena del mundo. |
 | `Objetos/Katana/katana.tscn` | Katana física con el comportamiento reutilizable de armas blancas. |
 | `Objetos/Katana/item_katana.tres` | Datos de la katana: daño 50, stamina 15 e icono propio. |
+| `Objetos/Pistola/Pistola.tscn`, `item_pistola.tres`, `Pistola_Icono.png` | Escena física, datos e icono de la pistola. |
 | `Estructuras/Tienda/tienda.tscn` | Modelo de tienda con cuerpo estático y colisiones. |
 | `Objetos/Bat/Bat_Icono.png` | Icono del bate para el inventario. |
 | `tests/sprint1.gd` | Comprobaciones de equipamiento, iconos, acciones de entrada y bloqueo de interfaces. |
 | `tests/vitales.gd` | Comprobaciones de regeneración, consumo, agotamiento, muerte, penalización y vacío. |
 | `tests/combate.gd` | Receptores temporales para comprobar daño, alcance, obstáculos y animaciones de golpe/muerte. |
+| `tests/pistola.gd` | Comprueba recogida, empuñadura, disparo, bala visual, recarga, HUD, lanzamiento y reposos por arma. |
+| `tests/enemigos.gd` | Comprobaciones de la araña, navegación, daño y barra de vida. |
+| `tests/criaturas.gd` | Comprobaciones de carga, animaciones, barras, ruido, huida y agresión de venado, Triceratops y Rex. |
+| `tests/criaturas_fisica.gd` | Simulación real de apoyo en suelo, navegación, animaciones continuas, ruido del jugador, huida, defensa y caza entre especies. |
+| `tests/sprint2_cierre.gd` | Verifica botín, persistencia de objetos, cajas, reservas, proyectiles y muerte del jugador. |
 | `Assets/` | Modelos 3D y texturas, organizados por categoría. |
 | `icon.svg` | Icono de la aplicación. |
 | `*.gd.uid` | Identificadores de los scripts gestionados por Godot. |
@@ -55,7 +98,7 @@ El nombre y los recursos sugieren una temática de caza, pero todavía no hay un
 
 ### `Mapa/main.tscn`
 
-La raíz es un `StaticBody3D`. Incluye un suelo verde de 100 × 100 unidades mediante `PlaneMesh`, una colisión `BoxShape3D` y una luz direccional.
+La raíz es un `StaticBody3D`. Incluye un suelo verde de 1000 × 1000 unidades mediante `PlaneMesh`, una colisión `BoxShape3D`, una región de navegación del mismo tamaño y una luz direccional.
 
 Instancia los siguientes elementos:
 
@@ -65,10 +108,12 @@ Instancia los siguientes elementos:
 - `Root Scene`: `Assets/Estructuras/Casa.glb`.
 - `Bat`: `Objetos/Bat/bat.tscn`, con `datos_item` asignado a `Objetos/Bat/item_bat.tres` desde esta escena.
 - `Katana`: `Objetos/Katana/katana.tscn`, con `datos_item` asignado a `Objetos/Katana/item_katana.tres` desde esta escena.
-- `Willy`: modelo `Assets/Animales/T-Rex.glb`.
+- `Pistola`: `Objetos/Pistola/Pistola.tscn`, con `datos_item` asignado a `Objetos/Pistola/item_pistola.tres` desde esta escena.
+- `Arana`: instancia hostil reutilizable de `Enemigos/Arana/Arana.tscn`.
+- `Venado`, `Triceratops` y `Rex`: instancias de las escenas de criatura del sprint 2; sustituyen al antiguo modelo decorativo `Willy`.
 - `Tienda`: `Estructuras/Tienda/tienda.tscn`.
 
-No hay un script propio para la escena principal ni lógica de IA asociada al T-Rex en los archivos de código revisados.
+La escena principal no tiene script propio. La IA del Rex está en `Dinosaurios/Carnivoros/Rex/rex.gd` y reutiliza `Enemigos/Enemigo.gd`.
 
 ### `Personajes/Player/player.tscn`
 
@@ -78,7 +123,7 @@ No hay un script propio para la escena principal ni lógica de IA asociada al T-
 - `Camera3D` sigue el hueso `Head` mediante `CameraCabeza`; el soporte suaviza al 25 % los movimientos de animación y el pivote limita la inclinación vertical a ±80 grados.
 - `AnimationTree` con máquina de estados y enlace al `AnimationPlayer` del modelo.
 - `BoneAttachment3D` dentro del esqueleto, unido al hueso `Middle1.R`, índice 39.
-- HUD en `CanvasLayer/HUD/HBoxContainer`, anclado abajo al centro, con `Slot1`, `Slot2` y `Slot3`; cada espacio es un `Panel` de tamaño mínimo 64 × 64 con un `TextureRect` para su icono. El HUD deja pasar los eventos del ratón.
+- HUD en `CanvasLayer/HUD/HBoxContainer`, anclado abajo al centro, con `Slot1`, `Slot2` y `Slot3`; cada espacio es un `Panel` de tamaño mínimo 64 × 64 con un `TextureRect` para su icono. `HUD/PanelMunicion` está abajo a la derecha y solo aparece con un arma de fuego equipada. `HUD/Mira` ocupa 16 × 16 píxeles en el centro. El HUD deja pasar los eventos del ratón.
 - `CanvasLayer/MenuJuego`: panel básico abierto con Escape, con botón para volver al juego.
 - `EstadisticasVitales`: componente de vida/stamina; `HUD/Estadisticas` contiene sus barras y el saldo. `HUD/Mensajes` lista hasta diez avisos temporales o persistentes desde la parte superior de la pantalla.
 
@@ -93,7 +138,7 @@ CanvasLayer/HUD/HBoxContainer/Slot3
 Personaje/RootNode/CharacterArmature/Skeleton3D/BoneAttachment3D
 ```
 
-Cambiar la jerarquía afecta a estas referencias. Los estados de locomoción se llaman exactamente `CharacterArmature|Idle`, `CharacterArmature|Walk` y `CharacterArmature|Run`; sus transiciones usan fundidos de 0.2 segundos. `CharacterArmature|Sword_Slash` y `CharacterArmature|Death` son estados de acción que el controlador inicia directamente. `AnimationTree` se procesa en física para acompañar el instante de impacto.
+Cambiar la jerarquía afecta a estas referencias. Los estados de locomoción se llaman exactamente `CharacterArmature|Idle`, `CharacterArmature|Walk` y `CharacterArmature|Run`; sus transiciones usan fundidos de 0.2 segundos. El reposo alterna entre Idle, `Idle_Sword` e `Idle_Gun_Pointing` según el arma. `CharacterArmature|Sword_Slash`, `CharacterArmature|Idle_Gun_Shoot` y `CharacterArmature|Death` son estados de acción que el controlador inicia directamente. `AnimationTree` se procesa en física para acompañar el instante de impacto.
 
 ### `Objetos/Bat/bat.tscn` y `Estructuras/Tienda/tienda.tscn`
 
@@ -110,7 +155,7 @@ La tienda tiene raíz `StaticBody3D`, un modelo importado y cinco formas de coli
 - En `_ready()`, añade al jugador al grupo `Jugador`, captura el ratón y actualiza el HUD.
 - El ratón gira el cuerpo horizontalmente y la cámara verticalmente; el ángulo vertical está limitado a ±80 grados.
 - Procesa movimiento relativo a la orientación del cuerpo y aplica `move_and_slide()`.
-- Selecciona Idle, Walk o Run según movimiento y carrera. No implementa un estado específico de salto.
+- Selecciona Idle según el arma equipada, o Walk/Run según movimiento y carrera. No implementa un estado específico de salto.
 - `Inventario` conserva los tres espacios y el espacio activo. `player` mantiene atajos de compatibilidad para `barra_herramientas` y `slot_activo`, pero ya no almacena ese estado.
 - `agregar_item()` ocupa el primer espacio libre y devuelve éxito o fracaso. Si llena el espacio activo, equipa el objeto.
 - `cambiar_slot_activo()` actualiza el HUD y el objeto visible en la mano.
@@ -134,7 +179,7 @@ La tienda tiene raíz `StaticBody3D`, un modelo importado y cinco formas de coli
 - `player.recibir_danio(cantidad)` es la entrada de daño para futuros enemigos. El componente también ofrece `curar(cantidad)` y `restaurar()`. La curación/regeneración normal no revive ni supera los máximos.
 - Dinero provisional inicial: 100. Al morir pierde el 20 % del saldo, redondeado hacia arriba y sin quedar negativo. El valor se muestra en el HUD; todavía no hay comercio ni guardado.
 - Muerte: cierra interfaces, cancela el golpe, bloquea controles, detiene el cuerpo e inicia `CharacterArmature|Death` (1.042 segundos, sin bucle). Reaparece después del mayor valor entre la demora configurada (1.5 segundos por defecto) y la duración de Death. La penalización se aplica una sola vez aunque reciba más daño mientras está muerto.
-- Por ahora la casa es la posición y orientación globales guardadas al iniciar el personaje. Reaparecer restaura ambas, la cámara, la vida y la stamina; conserva inventario y equipamiento y elimina la velocidad de caída.
+- Por ahora la casa es la posición y orientación globales guardadas al iniciar el personaje. Reaparecer restaura ambas, la cámara, la vida y la stamina; deja las armas y el dinero perdido en el mundo y elimina la velocidad de caída.
 - Caer más de 25 unidades por debajo de la altura inicial usa el mismo proceso de muerte, incluso con una interfaz abierta.
 - Máximos y regeneración se ajustan en `EstadisticasVitales`; consumo de carrera, umbral de recuperación, dinero inicial, porcentaje de pérdida, demora y profundidad del vacío se ajustan en `Player`.
 
@@ -204,6 +249,7 @@ Objetos/Bat/item_bat.tres (ItemData)
 | Acción predeterminada de cancelar (Escape) | `ui_cancel` | Abrir el panel de juego o cerrar la interfaz activa; no redefinida en `project.godot`. |
 | E | `ui_accionar` | Recoger un objeto cercano. |
 | Q | `ui_tirar` | Tirar el objeto del espacio activo. |
+| R | `ui_recargar` | Recargar el arma de fuego equipada si el cargador no está lleno. |
 | 1 / 2 / 3 | `ui_slot1`, `ui_slot2`, `ui_slot3` | Selección de espacios mediante acciones remapeables. |
 | Clic izquierdo | `ui_atacar` | Ejecutar la acción del objeto equipado. |
 
@@ -264,6 +310,27 @@ Prueba de combate y animaciones:
 
 Usa cuerpos de prueba que solo existen durante la prueba, sin añadir enemigos al mapa. Comprueba daño de 20, impacto único, alcance, paredes, espera, consumo, cambios reales en la pose de la mano y reproducción/restauración de Sword_Slash y Death.
 
+Prueba de pistola y reposos por arma:
+
+```powershell
+& 'RUTA/AL/Godot_console.exe' --headless --path . --script res://tests/pistola.gd --log-file .godot/pistola-tests.log
+```
+
+Comprueba recogida mediante `Area3D`, empuñadura y cañón al inclinar la cámara, mira centrada, números de daño, HUD, bala visual, disparo inmediato, pared, espera, consumo y agotamiento de munición, recarga automática y manual, bloqueo durante la recarga, conservación de estado al cambiar de espacio y al soltarla, e Idle según el arma.
+
+Pruebas de criaturas del sprint 2:
+
+```powershell
+& 'RUTA/AL/Godot_console.exe' --headless --path . --script res://tests/enemigos.gd
+& 'RUTA/AL/Godot_console.exe' --headless --path . --script res://tests/criaturas.gd
+& 'RUTA/AL/Godot_console.exe' --headless --path . --script res://tests/criaturas_fisica.gd
+& 'RUTA/AL/Godot_console.exe' --headless --path . --quit-after 600
+```
+
+En la validación del 13 de octubre de 2026 se usó `C:/Program Files/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe`: 48 comprobaciones del sprint 1, 43 de vitales, 38 de combate, 23 de enemigos, 42 de criaturas y 27 de física de criaturas sin fallos. La prueba física se repitió para comprobar la deambulación aleatoria; el mapa arrancó durante 600 fotogramas sin errores.
+
+En la validación del 14 de octubre de 2026, `tests/pistola.gd` pasó 45 comprobaciones de disparo, HUD, recarga, bala visual, mira, número de daño y orientación hacia la cámara; `tests/combate.gd` 38 y `tests/sprint1.gd` 48 sin fallos tras estos cambios. En la validación anterior, `tests/vitales.gd` pasó 43, `tests/enemigos.gd` 23 y `tests/criaturas.gd` 42; el editor cargó las escenas y el mapa arrancó 600 fotogramas sin errores en modo sin ventana. Se capturó una vista de juego temporal para revisar la cruz y el arma equipada. `tests/criaturas_fisica.gd` falló en 7 de 27 comprobaciones en la validación anterior; una ejecución diagnóstica temporal sin las jaulas del mapa redujo los fallos a 4, principalmente navegación y persecución del Triceratops. Esta prueba depende del estado actual del mapa y de las escenas de criaturas.
+
 Comprobaciones manuales útiles para futuros cambios:
 
 1. Abrir el proyecto y comprobar errores de importación, scripts y referencias.
@@ -281,8 +348,10 @@ Estas comprobaciones manuales siguen siendo una guía para revisión visual; la 
 ## Hallazgos y limitaciones actuales
 
 - `Objetos/Bat/bat.tscn` no asigna `datos_item` por sí misma. `Mapa/main.tscn` lo asigna en la instancia inicial y el jugador lo asigna al equipar o tirar. Nuevas instancias sueltas deben recibir sus datos.
-- El bate tiene daño y animación de golpe; siguen pendientes enemigos jugables y sonido del impacto.
-- Están pendientes IA, misiones, guardado, comercio y multijugador; el saldo actual solo permite probar la penalización por muerte.
+- `Objetos/Pistola/Pistola.tscn` sigue el mismo patrón para evitar una referencia circular entre escena y recurso. Sus instancias del mundo deben recibir `datos_item`.
+- Se revisó una captura visual de la pistola equipada y la mira; conviene comprobar en una partida el movimiento del arma y la trayectoria de la bala mientras se apunta y se camina.
+- El bate tiene daño y animación de golpe; sigue pendiente el sonido del impacto.
+- Hay IA básica de criaturas, pero siguen pendientes misiones, guardado, comercio y multijugador; el saldo actual solo permite probar la penalización por muerte.
 - Los dos archivos `.tmp` del jugador están versionados y no aparecen en `.gitignore`.
 
 Resueltos: los puntos del sprint 1, incluido el componente de inventario, los datos ampliados de objetos, el golpe del bate y las animaciones de golpe/muerte.
@@ -328,13 +397,25 @@ Raíz/
 │       ├── player.tscn
 │       ├── hud_jugador.gd
 │       └── Temporales/            # Copias históricas conservadas
-├── Enemigos/                     # Preparada para futuras entidades
+├── Enemigos/                     # Base común, araña y barras de vida 3D
+├── Animales/
+│   ├── AnimalPasivo.gd           # Base de criaturas que huyen
+│   └── Venado/
+│       ├── Venado.tscn
+│       └── venado.gd
+├── Dinosaurios/
+│   ├── Herviboros/Triceratops/
+│   │   ├── Triceratops.tscn
+│   │   └── triceratops.gd
+│   └── Carnivoros/Rex/
+│       ├── Rex.tscn
+│       └── rex.gd
 └── tests/
 ```
 
-- `Personajes/`, `Estructuras/`, `Objetos/` y `Enemigos/` contienen directamente los scripts base o componentes reutilizables de su categoría.
+- `Personajes/`, `Estructuras/`, `Objetos/`, `Enemigos/` y `Animales/` contienen directamente los scripts base o componentes reutilizables de su categoría. `Dinosaurios/` se divide en las categorías de dieta y luego por entidad.
 - Cada entidad nueva tiene su propia subcarpeta dentro de la categoría correspondiente. Allí se guardan sus escenas, scripts específicos, recursos de datos y archivos exclusivos de esa entidad.
-- Ejemplos futuros: `Objetos/Pistola/`, `Enemigos/Lobo/` y `Estructuras/Casa/`. La lógica común permanece en la carpeta de categoría; no se duplica en cada entidad.
+- Ejemplos futuros: `Objetos/Rifle/`, `Enemigos/Lobo/` y `Estructuras/Casa/`. La lógica común permanece en la carpeta de categoría; no se duplica en cada entidad.
 - Las escenas y la lógica propias del mapa se guardan en `Mapa/`. `Assets/` conserva su organización actual para recursos gráficos generales.
 - Mover cada script junto con su `.gd.uid`, y cada imagen importada junto con su `.import`; actualizar las rutas `res://`, pruebas y documentación sin cambiar los UID de las entidades existentes.
 - Para mover escenas con Godot abierto, usar el panel de archivos del editor; para moverlas desde fuera, guardar y cerrar primero el editor. Actualizar sus rutas de escenas abiertas e historial y regenerar la caché de recursos cuando sea necesario, para que no vuelva a guardar copias en las ubicaciones antiguas.

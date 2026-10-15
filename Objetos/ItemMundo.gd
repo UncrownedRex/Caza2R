@@ -55,3 +55,8 @@ func _clave_mensaje_recogida() -> StringName:
 # Las categorías de objetos sobrescriben este método con su acción concreta.
 func ejecutar_accion() -> void:
 	print("El objeto no tiene una acción de uso: ", datos_item.nombre if datos_item else "Objeto")
+
+
+func mostrar_numero_danio(dano_confirmado: float) -> void:
+	if dano_confirmado > 0.0 and is_instance_valid(portador) and portador.has_method("mostrar_numero_danio"):
+		portador.mostrar_numero_danio(dano_confirmado)

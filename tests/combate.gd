@@ -5,9 +5,10 @@ class ReceptorPrueba extends StaticBody3D:
 	var vida: float = 100.0
 	var impactos: int = 0
 
-	func recibir_danio(cantidad: float) -> void:
+	func recibir_danio(cantidad: float) -> float:
 		vida -= cantidad
 		impactos += 1
+		return cantidad
 
 
 var comprobaciones: int = 0
@@ -91,13 +92,15 @@ func _run() -> void:
 	comprobar(cercano.vida == 100, "El daño no debe aplicarse antes del instante de impacto.")
 	jugador._physics_process(0.2)
 	comprobar(cercano.vida == 80 and cercano.impactos == 1, "Un golpe debe quitar exactamente 20 de vida una sola vez por cuerpo.")
+	var numeros_danio: Array[Node] = jugador.hud.numeros_danio.get_children()
+	comprobar(numeros_danio.size() == 1 and (numeros_danio[0] as Label).text == "20", "El golpe del bate debe mostrar 20 de daño en el HUD.")
 	comprobar(lejano.vida == 100 and detras.vida == 100 and lateral.vida == 100, "El golpe solo debe alcanzar cuerpos cercanos delante del jugador.")
 	comprobar(jugador.estadisticas.vida_actual == 100, "El jugador no debe golpearse a sí mismo.")
 	jugador._physics_process(0.2)
 	comprobar(cercano.vida == 80 and cercano.impactos == 1, "Mantener la animación activa no debe repetir daño.")
 	jugador._physics_process(0.5)
 	jugador.animation_tree.advance(0)
-	comprobar(not jugador.golpe_en_curso and jugador.state_machine.get_current_node() == &"CharacterArmature|Idle", "Terminar el golpe debe devolver a la animación de reposo.")
+	comprobar(not jugador.golpe_en_curso and jugador.state_machine.get_current_node() == &"CharacterArmature|Idle_Sword", "Terminar el golpe debe devolver al reposo de arma blanca.")
 
 	# Un obstáculo físico debe impedir golpear a través de paredes.
 	var pared := StaticBody3D.new()
@@ -155,8 +158,10 @@ func _run() -> void:
 	jugador._physics_process(0.5)
 	comprobar(jugador.esta_muerto and cercano.vida == 80, "La muerte debe impedir el impacto pendiente y esperar antes de revivir.")
 	jugador._physics_process(duracion_muerte)
+	comprobar(jugador.barra_herramientas[0] == null, "Morir debe soltar el bate antes de reaparecer.")
+	jugador.agregar_item(datos)
 	jugador.animation_tree.advance(0)
-	comprobar(not jugador.esta_muerto and jugador.state_machine.get_current_node() == &"CharacterArmature|Idle", "Reaparecer debe restaurar la animación de reposo.")
+	comprobar(not jugador.esta_muerto and jugador.state_machine.get_current_node() == &"CharacterArmature|Idle_Sword", "Recoger otra vez el bate debe restaurar el reposo de arma blanca.")
 	comprobar(jugador.global_position.is_equal_approx(jugador.transform_inicial.origin), "La animación de muerte no debe alterar el punto de reaparición.")
 	jugador.usar_item_equipado()
 	comprobar(jugador.golpe_en_curso, "Reaparecer debe permitir volver a golpear.")
@@ -169,6 +174,7 @@ func _run() -> void:
 	jugador.usar_item_equipado()
 	jugador._physics_process(0.4)
 	comprobar(cercano.vida == 30 and cercano.impactos == 2, "Un golpe de katana debe causar exactamente 50 de daño una sola vez.")
+	comprobar(jugador.hud.numeros_danio.get_child_count() > 0 and (jugador.hud.numeros_danio.get_child(jugador.hud.numeros_danio.get_child_count() - 1) as Label).text == "50", "La katana debe mostrar 50 de daño en el HUD.")
 
 	mundo.queue_free()
 	await process_frame

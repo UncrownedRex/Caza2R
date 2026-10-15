@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://c77ei5bl3sdd6" path="res://Personajes/EstadisticasVitales.gd" id="3_estadisticas"]
 [ext_resource type="Script" uid="uid://udry5n6iaimo" path="res://Personajes/Player/hud_jugador.gd" id="4_hud"]
 [ext_resource type="Script" path="res://Personajes/Inventario.gd" id="5_inventario"]
+[ext_resource type="Script" path="res://Personajes/MunicionJugador.gd" id="6_municion"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra_fondo"]
 bg_color = Color(0.08, 0.1, 0.12, 0.9)
@@ -40,6 +41,17 @@ animation = &"CharacterArmature|Run"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hqtel"]
 animation = &"CharacterArmature|Walk"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_idle_sword"]
+animation = &"CharacterArmature|Idle_Sword"
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_idle_gun"]
+animation = &"CharacterArmature|Idle_Gun_Pointing"
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gun_shoot"]
+animation = &"CharacterArmature|Idle_Gun_Shoot"
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_golpe"]
 animation = &"CharacterArmature|Sword_Slash"
 
@@ -69,13 +81,19 @@ states/CharacterArmature|Run/node = SubResource("AnimationNodeAnimation_i3pqv")
 states/CharacterArmature|Run/position = Vector2(709.2001, 81.043205)
 states/CharacterArmature|Walk/node = SubResource("AnimationNodeAnimation_hqtel")
 states/CharacterArmature|Walk/position = Vector2(488.39996, 81.37421)
+states/CharacterArmature|Idle_Sword/node = SubResource("AnimationNodeAnimation_idle_sword")
+states/CharacterArmature|Idle_Sword/position = Vector2(248, -100)
+states/CharacterArmature|Idle_Gun_Pointing/node = SubResource("AnimationNodeAnimation_idle_gun")
+states/CharacterArmature|Idle_Gun_Pointing/position = Vector2(490, -100)
+states/CharacterArmature|Idle_Gun_Shoot/node = SubResource("AnimationNodeAnimation_gun_shoot")
+states/CharacterArmature|Idle_Gun_Shoot/position = Vector2(705, -100)
 states/CharacterArmature|Sword_Slash/node = SubResource("AnimationNodeAnimation_golpe")
 states/CharacterArmature|Sword_Slash/position = Vector2(490, 220)
 states/CharacterArmature|Death/node = SubResource("AnimationNodeAnimation_muerte")
 states/CharacterArmature|Death/position = Vector2(710, 220)
 states/End/position = Vector2(887.2, 80.0832)
 states/Start/position = Vector2(73.6, 81.6)
-transitions = ["Start", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Idle", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_i3pqv"), "CharacterArmature|Walk", "CharacterArmature|Run", SubResource("AnimationNodeStateMachineTransition_sweqy"), "CharacterArmature|Run", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_hqtel"), "CharacterArmature|Walk", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_2hs0m")]
+transitions = ["Start", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Idle", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_i3pqv"), "CharacterArmature|Walk", "CharacterArmature|Run", SubResource("AnimationNodeStateMachineTransition_sweqy"), "CharacterArmature|Run", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_hqtel"), "CharacterArmature|Walk", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_2hs0m"), "CharacterArmature|Idle", "CharacterArmature|Idle_Sword", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Idle_Sword", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Idle", "CharacterArmature|Idle_Gun_Pointing", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Idle_Gun_Pointing", "CharacterArmature|Idle", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Idle_Sword", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Walk", "CharacterArmature|Idle_Sword", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Idle_Gun_Pointing", "CharacterArmature|Walk", SubResource("AnimationNodeStateMachineTransition_onrkg"), "CharacterArmature|Walk", "CharacterArmature|Idle_Gun_Pointing", SubResource("AnimationNodeStateMachineTransition_onrkg")]
 
 [node name="Player" type="CharacterBody3D" unique_id=1702347163]
 script = ExtResource("1_onrkg")
@@ -85,6 +103,9 @@ script = ExtResource("3_estadisticas")
 
 [node name="Inventario" type="Node" parent="."]
 script = ExtResource("5_inventario")
+
+[node name="MunicionJugador" type="Node" parent="."]
+script = ExtResource("6_municion")
 
 [node name="Personaje" parent="." unique_id=718422875 instance=ExtResource("2_i3pqv")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
@@ -126,6 +147,67 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_hud")
+
+[node name="Mira" type="Control" parent="CanvasLayer/HUD"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BordeHorizontal" type="ColorRect" parent="CanvasLayer/HUD/Mira"]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 16.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="BordeVertical" type="ColorRect" parent="CanvasLayer/HUD/Mira"]
+layout_mode = 0
+offset_left = 6.0
+offset_right = 10.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Horizontal" type="ColorRect" parent="CanvasLayer/HUD/Mira"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 7.0
+offset_right = 14.0
+offset_bottom = 9.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Vertical" type="ColorRect" parent="CanvasLayer/HUD/Mira"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 2.0
+offset_right = 9.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="NumerosDanio" type="Control" parent="CanvasLayer/HUD"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 24.0
+offset_top = -18.0
+offset_right = 160.0
+offset_bottom = 100.0
+mouse_filter = 2
 
 [node name="Estadisticas" type="VBoxContainer" parent="CanvasLayer/HUD"]
 layout_mode = 1
@@ -183,6 +265,35 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 text = "Dinero: $100"
+
+[node name="PanelMunicion" type="Panel" parent="CanvasLayer/HUD"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -370.0
+offset_top = -85.0
+offset_right = -20.0
+offset_bottom = -30.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_barra_fondo")
+
+[node name="TextoMunicion" type="Label" parent="CanvasLayer/HUD/PanelMunicion"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "Balas: 8 / 8"
 
 [node name="Mensajes" type="VBoxContainer" parent="CanvasLayer/HUD"]
 layout_mode = 1

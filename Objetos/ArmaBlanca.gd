@@ -1,7 +1,6 @@
 class_name ArmaBlanca
 extends ItemMundo
 
-
 func puede_ejecutar_accion() -> bool:
 	return esta_equipado and not is_queued_for_deletion() and is_instance_valid(portador) and datos_item is ArmaBlancaData and portador.puede_iniciar_golpe(datos_item)
 
@@ -41,4 +40,6 @@ func aplicar_danio() -> void:
 		if not obstaculo.is_empty() and obstaculo.collider != objetivo:
 			continue
 		objetivos_golpeados[identificador] = true
-		objetivo.recibir_danio(datos.danio)
+		var dano_realizado: Variant = objetivo.recibir_danio_desde(datos.danio, portador) if objetivo.has_method("recibir_danio_desde") else objetivo.recibir_danio(datos.danio)
+		if dano_realizado is float or dano_realizado is int:
+			mostrar_numero_danio(float(dano_realizado))

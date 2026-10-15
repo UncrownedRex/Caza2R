@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://kegfklvl8yk0"]
+
+[ext_resource type="PackedScene" uid="uid://cjl21ts1k1yp3" path="res://Assets/Objetos/Dinero.glb" id="1_d411u"]
+[ext_resource type="Script" path="res://Objetos/Recursos/RecursoMundo.gd" id="2_recurso"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(0.052368164, 0.0071868896, 0.12527466)
+
+[node name="Dinero" type="RigidBody3D" unique_id=1072651209]
+script = ExtResource("2_recurso")
+tipo = 4
+
+[node name="Root Scene" parent="." unique_id=1330585264 instance=ExtResource("1_d411u")]
+transform = Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=259259868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1035156e-05, 8.392334e-05, -1.5258789e-05)
+shape = SubResource("BoxShape3D_pffs1")

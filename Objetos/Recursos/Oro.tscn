@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://di530t080ay7f"]
+
+[ext_resource type="PackedScene" uid="uid://dw8c26lt3lpxt" path="res://Assets/Objetos/Oro.glb" id="1_thfic"]
+[ext_resource type="Script" path="res://Objetos/Recursos/RecursoMundo.gd" id="2_recurso"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(0.4564476, 0.11242676, 0.19677734)
+
+[node name="Oro" type="RigidBody3D" unique_id=2118232148]
+script = ExtResource("2_recurso")
+tipo = 3
+
+[node name="Oro" parent="." unique_id=763709881 instance=ExtResource("1_thfic")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=725984132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0010890961, -0.039245605, 0.00024414063)
+shape = SubResource("BoxShape3D_pffs1")

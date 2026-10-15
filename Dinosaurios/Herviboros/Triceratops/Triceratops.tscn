@@ -1,0 +1,67 @@
+[gd_scene load_steps=8 format=3 uid="uid://bgfq1ftxvpxu6"]
+
+[ext_resource type="PackedScene" uid="uid://ukn68dr187qy" path="res://Assets/Animales/Triceratops.glb" id="1_pyeqi"]
+[ext_resource type="Script" path="res://Dinosaurios/Herviboros/Triceratops/triceratops.gd" id="2_triceratops"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Triceratops/botin_triceratops.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 2.1201172
+height = 9.138184
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l7hni"]
+radius = 0.9350586
+height = 2.4870605
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_v0ik2"]
+radius = 2.1954465
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_deteccion"]
+radius = 28.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_suelo"]
+size = Vector3(5.0, 0.2, 9.0)
+
+[node name="Triceratops" type="CharacterBody3D" unique_id=390143329]
+script = ExtResource("2_triceratops")
+tabla_botin = ExtResource("3_botin")
+radio_botin = 3.4
+vida_maxima = 350.0
+color_barra_vida = Color(0.15, 0.45, 0.95, 1)
+velocidad_caminar = 2.8
+velocidad_correr = 7.0
+radio_deambulacion = 25.0
+limite_persecucion = 55.0
+memoria_persecucion = 6.0
+dano_ataque = 30.0
+alcance_ataque = 5.5
+posicion_barra_vida = Vector3(0, 9.5, 0)
+ruta_animador = NodePath("Malla/AnimationPlayer")
+
+[node name="Malla" parent="." unique_id=1939274775 instance=ExtResource("1_pyeqi")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=233344221]
+transform = Transform3D(1, 0, 0, 0, 0.049642295, 0.99876714, 0, -0.99876714, 0.049642295, 0, 4.9835644, -1.2062602)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1460020467]
+transform = Transform3D(1, 0, 0, 0, 0.054559145, -0.99851054, 0, 0.99851054, 0.054559145, 0, 4.8011584, 7.3643484)
+shape = SubResource("CapsuleShape3D_l7hni")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1674309180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.183608, 4.5701604)
+shape = SubResource("SphereShape3D_v0ik2")
+
+[node name="ColisionSuelo" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, -1.4)
+shape = SubResource("BoxShape3D_suelo")
+
+[node name="AreaDeteccion" type="Area3D" parent="."]
+monitorable = false
+
+[node name="CollisionShapeDeteccion" type="CollisionShape3D" parent="AreaDeteccion"]
+position = Vector3(0, 5, 0)
+shape = SubResource("SphereShape3D_deteccion")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 1.0
+target_desired_distance = 1.5

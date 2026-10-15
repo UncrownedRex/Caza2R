@@ -21,7 +21,8 @@ func agregar_item(item: ItemData) -> int:
 		return -1
 	for indice in range(items.size()):
 		if items[indice] == null:
-			items[indice] = item
+			# Las armas de fuego guardan munición por ejemplar, no en el recurso compartido.
+			items[indice] = item.duplicate(true) if item is ArmaFuegoData else item
 			contenido_cambiado.emit()
 			return indice
 	return -1
@@ -38,9 +39,13 @@ func obtener_item_activo() -> ItemData:
 
 
 func quitar_item_activo() -> ItemData:
-	var item := obtener_item_activo()
+	return quitar_item(slot_activo)
+
+
+func quitar_item(indice: int) -> ItemData:
+	var item := obtener_item(indice)
 	if item != null:
-		items[slot_activo] = null
+		items[indice] = null
 		contenido_cambiado.emit()
 	return item
 

@@ -7,6 +7,9 @@ const MAXIMO_MENSAJES: int = 10
 @onready var texto_vida: Label = $Estadisticas/TextoVida
 @onready var texto_stamina: Label = $Estadisticas/TextoStamina
 @onready var texto_dinero: Label = $Estadisticas/Dinero
+@onready var panel_municion: Panel = $PanelMunicion
+@onready var texto_municion: Label = $PanelMunicion/TextoMunicion
+@onready var numeros_danio: Control = $NumerosDanio
 @onready var mensajes: VBoxContainer = $Mensajes
 
 var _mensajes_por_clave: Dictionary = {}
@@ -33,6 +36,33 @@ func _actualizar_stamina(actual: float, maxima: float) -> void:
 
 func actualizar_dinero(cantidad: int) -> void:
 	texto_dinero.text = "Dinero: $%d" % cantidad
+
+
+func actualizar_municion(datos: ArmaFuegoData, reserva: int) -> void:
+	panel_municion.visible = datos != null
+	if datos == null:
+		return
+	texto_municion.text = "Recargando... %d / %d | Reserva: %d" % [datos.municion_actual, datos.capacidad_cargador, reserva] if datos.esta_recargando() else "Balas: %d / %d | Reserva: %d" % [datos.municion_actual, datos.capacidad_cargador, reserva]
+
+
+func mostrar_numero_danio(dano_confirmado: float) -> void:
+	if dano_confirmado <= 0.0:
+		return
+	var etiqueta := Label.new()
+	etiqueta.text = str(roundi(dano_confirmado))
+	etiqueta.position = Vector2(0, mini(numeros_danio.get_child_count(), 3) * 24)
+	etiqueta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	etiqueta.add_theme_font_size_override("font_size", 24)
+	etiqueta.add_theme_color_override("font_color", Color.WHITE)
+	etiqueta.add_theme_color_override("font_outline_color", Color(0.25, 0.0, 0.0))
+	etiqueta.add_theme_constant_override("outline_size", 5)
+	etiqueta.set_meta("dano", dano_confirmado)
+	etiqueta.add_to_group(&"NumerosDanio")
+	numeros_danio.add_child(etiqueta)
+	var animacion := create_tween()
+	animacion.tween_property(etiqueta, "position", etiqueta.position + Vector2(0, -18), 0.85)
+	animacion.parallel().tween_property(etiqueta, "modulate:a", 0.0, 0.85)
+	animacion.tween_callback(etiqueta.queue_free)
 
 
 func mostrar_mensaje(texto: String, clave: StringName = &"", persistente: bool = false) -> void:
