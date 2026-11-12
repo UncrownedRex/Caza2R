@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://580a7mmk6g2j"]
+
+[ext_resource type="PackedScene" uid="uid://nrh8mtsnn1oa" path="res://Assets/Naturaleza/Pasto2.glb" id="1_2tm44"]
+
+[node name="Pasto2" type="Node3D" unique_id=1539607224]
+
+[node name="Pasto2" parent="." unique_id=1294283547 instance=ExtResource("1_2tm44")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19281411, 0)

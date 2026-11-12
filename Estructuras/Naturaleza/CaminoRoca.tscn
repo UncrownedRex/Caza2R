@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dhog5f4hwqv2x"]
+
+[ext_resource type="PackedScene" uid="uid://dmpfjdaec03tn" path="res://Assets/Naturaleza/CaminoRoca.glb" id="1_ihf24"]
+
+[node name="CaminoRoca" type="Node3D" unique_id=887266526]
+
+[node name="Root Scene" parent="." unique_id=1782353934 instance=ExtResource("1_ihf24")]

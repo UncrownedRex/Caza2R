@@ -170,7 +170,7 @@ func _run() -> void:
 	comprobar(jugador.agregar_item(datos_katana), "La katana debe poder recogerse en un espacio libre.")
 	jugador.cambiar_slot_activo(1)
 	var katana_equipada := jugador.objeto_equipado_actual as ArmaBlanca
-	comprobar(katana_equipada != null and katana_equipada.datos_item == datos_katana, "La katana recogida debe equiparse como arma blanca.")
+	comprobar(katana_equipada != null and katana_equipada.datos_item == jugador.inventario.obtener_item_activo() and katana_equipada.datos_item.id_item == datos_katana.id_item, "La katana recogida debe equiparse usando los datos de su ejemplar.")
 	jugador.usar_item_equipado()
 	jugador._physics_process(0.4)
 	comprobar(cercano.vida == 30 and cercano.impactos == 2, "Un golpe de katana debe causar exactamente 50 de daño una sola vez.")

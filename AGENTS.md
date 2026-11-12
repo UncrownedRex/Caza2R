@@ -4,9 +4,23 @@
 
 Este archivo reúne el contexto técnico del proyecto para futuros trabajos en este repositorio. Aplica a la carpeta raíz y sus subcarpetas. La sección final queda reservada para las reglas de código que añadirá personalmente el propietario.
 
-Análisis inicial: 8 de octubre de 2026. Actualizado el 15 de octubre de 2026 tras integrar botín, munición limitada, cajas, pérdida de pertenencias y proyectil de araña. La información describe los archivos disponibles y la implementación observada; no constituye una especificación completa del diseño del juego. La validación más reciente se realizó con Godot sin ventana; los cambios del 15 de octubre aún requieren revisión visual en una partida.
+Análisis inicial: 8 de octubre de 2026. Actualizado el 16 de octubre de 2026 tras integrar inventario, peso, recogida de recursos y recuperación de la mochila de muerte. La información describe la implementación observada; no constituye una especificación completa del juego. Se verificaron lógica y físicas sin ventana y controles de ratón con una ventana de Godot. La captura de la interfaz se revisó; queda una partida manual completa en el mapa.
 
 ## Resumen del proyecto
+
+### Actualización: sprint 3 — inventario y mochila recuperable
+
+- `Inventario` es la única implementación de almacenamiento. `_items` contiene 23 posiciones: 0–2 para la barra y 3–22 para la mochila. `items` y `player.barra_herramientas` devuelven vistas copiadas para lectura; modificar contenido mediante `agregar_item`, `quitar_item`, `mover_item` o `transferir_item`.
+- Una unidad ocupa una casilla. Las armas usan primero la barra y después la mochila; los recursos solo usan las veinte posiciones de mochila. La inserción valida espacio compatible y capacidad antes de cambiar el contenido. No hay apilamiento.
+- `ItemData.peso` es la propiedad común, configurable y sin valores negativos: carne 1, huesos 0.5, piel 0.5, oro 1, Bat 2, Katana 2.5 y Pistola 1 kg. Cada unidad recogida duplica sus datos; movimientos y transferencias conservan el ejemplar. Equipar solo crea su representación visual.
+- `Inventario.peso_total` suma el contenido; `peso_cambiado` alimenta la barra amarilla del HUD. Capacidad predeterminada: 30 kg. El factor de movimiento es 1 hasta 24 kg y baja linealmente hasta 0 a 30 kg. Se conservan caminar/correr, gravedad, cámara, inventario y lanzamiento; no se puede iniciar salto ni gastar stamina corriendo inmóvil a carga máxima.
+- La acción `ui_inventario` con I ya existía, pero no una escena de interfaz. Se añadió `Personajes/Player/ui_inventario.tscn` como `CanvasLayer/UIInventario`, integrado mediante `abrir_interfaz`/`cerrar_interfaz`. Clic en origen y destino mueve o intercambia objetos; Q sobre una casilla propia ocupada suelta una unidad. I, Escape y el botón cierran.
+- `InteraccionRecursos.gd` consulta un rayo desde la cámara de hasta 2 m, que respeta el primer cuerpo y las paredes. E recoge el recurso apuntado o abre una mochila de muerte; consume ese intento antes de la recogida por proximidad de armas/cajas. No elimina el cuerpo hasta aceptar la inserción.
+- `RecursoMundo` conserva las escenas físicas originales y obtiene sus datos de `CatalogoRecursos.datos()` y los cuatro `item_*.tres`. `GeneradorObjetos` asigna los datos al soltar y limita el impulso del recurso; el frenado y la fricción mantienen una dispersión moderada. La prueba en suelo plano verifica aproximadamente 4 m; pendientes y golpes externos pueden desplazarlo más.
+- Por la ampliación solicitada durante el sprint, al morir **todas las pertenencias de las 23 casillas, incluidas armas, oro y huecos**, pasan a `MochilaMuerte/Inventario` conservando sus posiciones. Las armas ya no aparecen sueltas por muerte. La pérdida de dinero conserva su objeto físico y cálculo previo. Las reservas siguen en el jugador y no ocupan casillas ni pesan.
+- E sobre la mochila abre dos cuadrículas; clic en una pertenencia del cofre la recupera si cabe por espacio y peso. Se intenta su posición original y luego otra compatible. El cofre mantiene el resto, permanece aunque se vacíe y cierra su interfaz si deja de estar al alcance o desaparece. La muerte en el vacío usa el último suelo pisado.
+- La recarga y el cargador se conservan al guardar, equipar, tirar, morir y recuperar. Las capacidades de reservas 10/120/30/40 y las armas existentes no se ampliaron. Comercio, consumibles, pilas y guardado siguen pendientes; el contenido del cofre persiste durante la sesión, sin guardado en disco todavía.
+- Evidencia y resultados actuales: `tests/inventario.gd`, `PROGRESO.md` y `FLUJO-TRABAJO.md`. Continúan los cuatro fallos conocidos de navegación entre jaulas de `tests/criaturas_fisica.gd`.
 
 ### Actualización: sprint 2 — criaturas
 
@@ -23,23 +37,23 @@ Análisis inicial: 8 de octubre de 2026. Actualizado el 15 de octubre de 2026 tr
 
 - `ArmaFuego.gd` extiende `ItemMundo` y reutiliza interacción, equipamiento, entrada de ataque y lanzamiento. El disparo consulta el espacio físico desde `Camera3D`, excluye al jugador y al arma, y daña al primer cuerpo compatible. Instancia `Objetos/Bala.tscn` desde `BocaCanon` hasta el punto de impacto como efecto visual; la bala no aplica daño ni colisiona. El cañón sigue la dirección de la cámara mientras `punto_empunadura` permanece sobre la mano.
 - `ArmaFuegoData.gd` extiende `ItemData`; configura daño, alcance, capacidad, categoría, espera entre disparos, tiempo de recarga, animación y máscara. Cada pistola nueva empieza con cargador vacío. La recarga automática al agotar el cargador y la manual con R usan la reserva de pistola del jugador; solo empiezan si queda munición. El cargador sigue siendo de 8 balas y la recarga de 1.2 segundos.
-- `Inventario.agregar_item()` duplica los datos de armas de fuego; cada instancia del suelo también duplica sus datos al iniciar. Cambiar de espacio o tirar y recoger la pistola conserva balas y tiempos pendientes. La recarga continúa mientras el arma está en otro espacio.
+- `Inventario.agregar_item()` duplica los datos de cada unidad; cada arma de fuego del suelo también duplica sus datos al iniciar. Cambiar de espacio, guardar en mochila o tirar y recoger la pistola conserva balas y tiempos pendientes. La recarga continúa mientras el arma está guardada.
 - La pistola inicial está en `Mapa/main.tscn` cerca del bate y la katana. La escena conserva el modelo y las colisiones creadas por el propietario; se añadieron el script, el `Area3D` de recogida y `BocaCanon`. El inventario usa `Pistola_Icono.png`, añadido por el propietario. La escala equipada es `0.01`; `punto_empunadura` fija el mango en `Middle1.R` mientras el cañón sigue la mira, incluso al inclinar la cámara.
 - `HUD/PanelMunicion` muestra cargador, reserva y el estado «Recargando» solo mientras hay un arma de fuego equipada. Desaparece al cambiar a un arma blanca, un espacio vacío o al soltar la pistola. `HUD/Mira` es una cruz pequeña centrada que deja pasar el ratón. Las armas blancas y de fuego reutilizan `ItemMundo.mostrar_numero_danio()` para mostrar el daño confirmado junto a la mira.
 - El jugador usa `Idle_Gun_Pointing` con la pistola quieta y `Idle_Gun_Shoot` al disparar; con bate o katana quietos usa `Idle_Sword`. Sin arma usa `Idle` original. Los dos nuevos reposos se repiten desde `AnimationTree`, sin cambiar los recursos importados; Walk, Run, Sword_Slash y Death conservan su comportamiento.
 
 ### Actualización: sprint 2 — botín, munición y muerte
 
-- `Objetos/Recursos/` conserva las escenas físicas originales de carne, hueso, piel, oro y dinero. `RecursoMundo` identifica el tipo y, para dinero, su valor; no permite recogerlos todavía. `CatalogoRecursos` relaciona tipos y escenas.
+- `Objetos/Recursos/` conserva las escenas físicas originales de carne, hueso, piel, oro y dinero. Desde el sprint 3, los cuatro recursos se recogen mediante la mira y E. El dinero físico conserva su valor; su recogida sigue pendiente. `CatalogoRecursos` relaciona tipos, escenas y datos de inventario.
 - `TablaBotin` y `BotinOpcion` configuran cantidad total y pesos por tipo. `Enemigo._morir()` genera el botín una sola vez: araña 1 oro; venado 2, Triceratops 6 y Rex 12 unidades animales. Cada unidad es un cuerpo físico independiente. `GeneradorObjetos` crea cuerpos y aplica dispersión, también para armas y dinero del jugador.
 - Los cadáveres mantienen su animación de muerte y se eliminan tras 10 segundos; los recursos se agregan a la escena principal y permanecen. El punto de origen de la criatura se ajusta a la altura del suelo al apoyarse por primera vez.
 - `MunicionJugador` almacena cuatro reservas independientes, inicialmente vacías: tirador 10, asalto 120, escopeta 30 y pistola 40. Las cuatro escenas de `Objetos/Municion/` son cajas reutilizables con E en el spawn: rellenan solo la reserva correspondiente y nunca se consumen. La recarga aparta los cartuchos al iniciarse y los añade al cargador al terminar; ese estado queda en el ejemplar del arma aunque se guarde o se tire.
-- Al morir, el jugador suelta todas sus armas, una instancia física de dinero con el importe exacto perdido y la mochila visual existente. La mochila conserva un diccionario de contenido preparado para el inventario futuro, vacío por ahora. Al caer al vacío, se usa el último suelo pisado para dejar pertenencias recuperables. La reserva de munición permanece en el jugador porque aún no existe un objeto de munición transportable.
+- Desde el sprint 3, al morir se transfiere el inventario completo a la mochila recuperable y se crea una instancia física de dinero con el importe perdido. Esto reemplaza el lanzamiento individual de armas y el diccionario vacío provisional del sprint 2. Al caer al vacío, se usa el último suelo pisado. La reserva de munición permanece en el jugador.
 - La araña conserva el golpe cercano e incorpora una esfera visual de proyectil para objetivos entre su alcance cuerpo a cuerpo y `alcance_proyectil`; el proyectil comprueba colisiones mediante un rayo en cada paso de física. Las barras, números de daño, animaciones de muerte y mensajes siguen proporcionando señales visuales básicas.
-- Validación sin ventana: `tests/sprint2_cierre.gd` pasa 66 comprobaciones de botín, cadáver, cajas, munición, proyectil y muerte; `tests/pistola.gd` pasa 49. `tests/criaturas_fisica.gd` sigue fallando en cuatro persecuciones entre recintos y objetivos externos: la malla de navegación plana no representa las paredes y puertas de las jaulas. No se ha verificado visualmente el aspecto final del botín, las cajas, la mochila ni el proyectil.
+- Validación del cierre original del sprint 2: 66 comprobaciones de botín, cadáver, cajas, munición, proyectil y muerte; 49 de pistola. El sprint 3 adapta las expectativas de muerte; consultar `PROGRESO.md` para las cifras actuales. La malla de navegación plana sigue sin representar las paredes y puertas de las jaulas.
 
 - Nombre configurado: **Caza2R**.
-- Juego 3D en etapa de prototipo, con control de cámara mediante ratón, movimiento, salto, animaciones e inventario de tres espacios.
+- Juego 3D en etapa de prototipo, con cámara, movimiento, salto, animaciones, tres espacios rápidos y veinte de mochila.
 - Motor: Godot. `project.godot` declara las características `4.7` y `Forward Plus`; esto describe la configuración guardada, sin confirmar la versión instalada.
 - Lenguaje implementado: GDScript, con componentes reutilizables para objetos y estadísticas vitales.
 - Física: `Jolt Physics`.
@@ -48,7 +62,7 @@ Análisis inicial: 8 de octubre de 2026. Actualizado el 15 de octubre de 2026 tr
 - Existe una sección `[dotnet]` con `project/assembly_name="Caza2R"`, pero no se encontraron scripts C#, soluciones ni proyectos .NET.
 - `SistemaRuido` es el único autoload declarado; no hay complementos en una carpeta `addons`.
 
-Ya existe botín físico al matar criaturas; todavía faltan recogida, almacenamiento, comercio y un ciclo de caza completo.
+Ya existe botín físico, recogida de recursos, almacenamiento por casillas/peso y recuperación de pertenencias tras morir. Faltan comercio y el ciclo de caza completo.
 
 ## Organización de archivos
 
@@ -59,7 +73,9 @@ Ya existe botín físico al matar criaturas; todavía faltan recogida, almacenam
 | `Personajes/Player/player.tscn` | Jugador, modelo animado, cámara, colisión, árbol de animación y HUD. |
 | `Personajes/Player/player.gd` | Movimiento, cámara, inventario, equipamiento, lanzamiento y actualización del HUD. |
 | `Personajes/EstadisticasVitales.gd` | Componente reutilizable de vida, stamina, daño, curación y regeneración. |
-| `Personajes/Inventario.gd` | Componente reutilizable de tres espacios, selección y señales de cambio. |
+| `Personajes/Inventario.gd` | Componente único de 23 casillas, validación, peso, movimientos y transferencias. |
+| `Personajes/Player/ui_inventario.gd`, `.tscn` | Cuadrículas del jugador y cofre, selección, traslado y Q bajo el cursor. |
+| `Personajes/Player/InteraccionRecursos.gd` | Mira, rango, línea de visión y mensajes para recursos y mochila de muerte. |
 | `Personajes/Player/hud_jugador.gd` | Barras, valores de estadísticas, dinero y mensajes del jugador, actualizados por señales. |
 | `Objetos/ItemData.gd` | Clase de recurso con los datos de un objeto. |
 | `Objetos/ItemMundo.gd` | Clase de objeto físico que permite recogerlo y ejecutar una acción. |
@@ -69,7 +85,7 @@ Ya existe botín físico al matar criaturas; todavía faltan recogida, almacenam
 | `Objetos/ArmaFuego.gd` | Conducta reutilizable de disparo inmediato desde la cámara; extiende `ItemMundo`. |
 | `Personajes/MunicionJugador.gd` | Reservas de munición por categoría y límites configurables. |
 | `Objetos/GeneradorObjetos.gd`, `TablaBotin.gd`, `BotinOpcion.gd` | Aparición física compartida y selección ponderada de botín. |
-| `Objetos/Recursos/`, `Objetos/Municion/`, `Objetos/Mochila/` | Recursos físicos sin recogida, cajas ilimitadas y mochila de muerte. |
+| `Objetos/Recursos/`, `Objetos/Municion/`, `Objetos/Mochila/` | Recursos recogibles, sus datos e iconos, cajas ilimitadas y mochila recuperable de 23 casillas. |
 | `Enemigos/ProyectilEnemigo.gd`, `.tscn` | Proyectil visual y dañino de la araña. |
 | `Objetos/Bala.tscn`, `Objetos/Bala.gd` | Bala luminosa compartida como trayectoria visual temporal de armas de fuego. |
 | `Objetos/Bat/bat.tscn` | Bate físico con modelo, colisión y área de recogida. |
@@ -87,6 +103,7 @@ Ya existe botín físico al matar criaturas; todavía faltan recogida, almacenam
 | `tests/criaturas.gd` | Comprobaciones de carga, animaciones, barras, ruido, huida y agresión de venado, Triceratops y Rex. |
 | `tests/criaturas_fisica.gd` | Simulación real de apoyo en suelo, navegación, animaciones continuas, ruido del jugador, huida, defensa y caza entre especies. |
 | `tests/sprint2_cierre.gd` | Verifica botín, persistencia de objetos, cajas, reservas, proyectiles y muerte del jugador. |
+| `tests/inventario.gd` | Inventario, peso, límites, físicas, recogida por mira, HUD, recarga guardada y recuperación del cofre. Admite ejecución con y sin ventana. |
 | `Assets/` | Modelos 3D y texturas, organizados por categoría. |
 | `icon.svg` | Icono de la aplicación. |
 | `*.gd.uid` | Identificadores de los scripts gestionados por Godot. |
@@ -156,15 +173,15 @@ La tienda tiene raíz `StaticBody3D`, un modelo importado y cinco formas de coli
 - El ratón gira el cuerpo horizontalmente y la cámara verticalmente; el ángulo vertical está limitado a ±80 grados.
 - Procesa movimiento relativo a la orientación del cuerpo y aplica `move_and_slide()`.
 - Selecciona Idle según el arma equipada, o Walk/Run según movimiento y carrera. No implementa un estado específico de salto.
-- `Inventario` conserva los tres espacios y el espacio activo. `player` mantiene atajos de compatibilidad para `barra_herramientas` y `slot_activo`, pero ya no almacena ese estado.
-- `agregar_item()` ocupa el primer espacio libre y devuelve éxito o fracaso. Si llena el espacio activo, equipa el objeto.
+- `Inventario` conserva los 23 espacios y la selección de la barra rápida. `player.barra_herramientas` ofrece una vista de lectura de los tres primeros; `slot_activo` delega en el componente.
+- `agregar_item()` valida capacidad y tipo de casilla, muestra el motivo de rechazo y devuelve éxito o fracaso. `contenido_cambiado` actualiza la mano solo si cambió el ejemplar activo.
 - `cambiar_slot_activo()` actualiza el HUD y el objeto visible en la mano.
 - `equipar_item_actual()` instancia `escena_mundo`, congela los cuerpos rígidos, desactiva sus colisiones directas y la detección de sus áreas directas, y añade la instancia a la mano.
 - La transformación al equipar procede de `ItemData`: posición, rotación en grados y escala. El recurso del bate conserva posición `(-0.005, 0.001, -0.0001)`, rotación Z de 90 grados y escala `(0.01, 0.01, 0.01)`.
 - Antes de añadir a la mano un `ItemMundo`, le asigna `datos_item` y activa `esta_equipado`. El objeto tirado es una instancia nueva con física y bandera desactivada.
 - `abrir_interfaz(control)` y `cerrar_interfaz()` gestionan un `Control` activo y el ratón. Mientras hay interfaz, bloquean movimiento, carrera, salto, cámara, ataque, selección, recogida y lanzamiento. La gravedad y el mundo siguen activos; no es una pausa global.
 - Ocultar o eliminar la interfaz activa restaura los controles. Las futuras tiendas e inventarios deben abrir sus paneles mediante esta API del jugador.
-- `tirar_objeto_activo()` instancia un `RigidBody3D` en la escena actual, le asigna los datos, lo coloca 1.5 unidades delante y 1 unidad por encima del jugador, y aplica un impulso hacia delante con componente vertical.
+- `tirar_objeto_activo()` delega en `tirar_objeto(indice)`. Busca espacio cercano con rayo y volumen físico para no crear el cuerpo dentro del jugador o de una pared, conserva los datos y aplica un impulso pequeño. Solo retira el objeto del inventario si se generó correctamente.
 - `usar_item_equipado()` invoca `ejecutar_accion()` si el objeto tiene ese método.
 - `actualizar_ui()` resalta el espacio seleccionado y colorea los espacios ocupados de verde y los vacíos de gris; intenta mostrar el icono mediante un hijo llamado `TextureRect`.
 - `mostrar_mensaje()` muestra avisos en la lista superior. Los objetos cercanos añaden un aviso persistente de recogida y lo retiran al alejarse, recogerse o eliminarse; stamina, muerte y reaparición son avisos temporales.
@@ -179,7 +196,7 @@ La tienda tiene raíz `StaticBody3D`, un modelo importado y cinco formas de coli
 - `player.recibir_danio(cantidad)` es la entrada de daño para futuros enemigos. El componente también ofrece `curar(cantidad)` y `restaurar()`. La curación/regeneración normal no revive ni supera los máximos.
 - Dinero provisional inicial: 100. Al morir pierde el 20 % del saldo, redondeado hacia arriba y sin quedar negativo. El valor se muestra en el HUD; todavía no hay comercio ni guardado.
 - Muerte: cierra interfaces, cancela el golpe, bloquea controles, detiene el cuerpo e inicia `CharacterArmature|Death` (1.042 segundos, sin bucle). Reaparece después del mayor valor entre la demora configurada (1.5 segundos por defecto) y la duración de Death. La penalización se aplica una sola vez aunque reciba más daño mientras está muerto.
-- Por ahora la casa es la posición y orientación globales guardadas al iniciar el personaje. Reaparecer restaura ambas, la cámara, la vida y la stamina; deja las armas y el dinero perdido en el mundo y elimina la velocidad de caída.
+- Por ahora la casa es la posición y orientación globales guardadas al iniciar el personaje. Reaparecer restaura ambas, la cámara, la vida y la stamina; deja las pertenencias en la mochila recuperable y el dinero perdido en el mundo, y elimina la velocidad de caída.
 - Caer más de 25 unidades por debajo de la altura inicial usa el mismo proceso de muerte, incluso con una interfaz abierta.
 - Máximos y regeneración se ajustan en `EstadisticasVitales`; consumo de carrera, umbral de recuperación, dinero inicial, porcentaje de pérdida, demora y profundidad del vacío se ajustan en `Player`.
 
@@ -193,9 +210,9 @@ Declara `class_name ItemData`, que extiende `Resource`. Expone:
 | `id_item` | `StringName` | Identificador estable para futuras partidas guardadas. |
 | `descripcion` | `String` | Texto descriptivo del objeto. |
 | `categoria` | `ItemData.Categoria` | General, arma, consumible, recurso o munición. |
-| `peso` | `float` | Peso unitario preparado para la mochila. |
+| `peso` | `float` | Peso unitario en kg; rechaza negativos/no finitos y emite `changed` para actualizar inventario/HUD. |
 | `precio` | `int` | Valor base preparado para comercio. |
-| `maximo_pila` | `int` | Límite de unidades por pila, preparado para el sprint 3. |
+| `maximo_pila` | `int` | Preparación para pilas futuras; en este sprint cada unidad ocupa una casilla. |
 | `icono` | `Texture2D` | Imagen del inventario. |
 | `escena_mundo` | `PackedScene` | Escena que se instancia para equipar o tirar el objeto. |
 | `costo_stamina` | `float` | Costo de ejecutar la acción del objeto; por defecto cero. |
@@ -247,8 +264,9 @@ Objetos/Bat/item_bat.tres (ItemData)
 | Acción predeterminada de aceptación | `ui_accept` | Saltar cuando está en el suelo; no redefinida en `project.godot`. |
 | Movimiento del ratón | `InputEventMouseMotion` | Girar cuerpo y cámara con el ratón capturado. |
 | Acción predeterminada de cancelar (Escape) | `ui_cancel` | Abrir el panel de juego o cerrar la interfaz activa; no redefinida en `project.godot`. |
-| E | `ui_accionar` | Recoger un objeto cercano. |
-| Q | `ui_tirar` | Tirar el objeto del espacio activo. |
+| E | `ui_accionar` | Recoger armas cercanas; recoger un recurso o abrir una mochila apuntados a un máximo de 2 m. |
+| I | `ui_inventario` | Abrir/cerrar el inventario. Clic en origen y destino mueve objetos; clic en el cofre recupera una pertenencia. |
+| Q | `ui_tirar` | Tirar el objeto activo durante el juego o el de la casilla propia bajo el cursor con inventario abierto. |
 | R | `ui_recargar` | Recargar el arma de fuego equipada si el cargador no está lleno. |
 | 1 / 2 / 3 | `ui_slot1`, `ui_slot2`, `ui_slot3` | Selección de espacios mediante acciones remapeables. |
 | Clic izquierdo | `ui_atacar` | Ejecutar la acción del objeto equipado. |

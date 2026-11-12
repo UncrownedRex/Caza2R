@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://ci7p8o54vhcyq"]
+
+[ext_resource type="PackedScene" uid="uid://cdglvg2nx66ai" path="res://Assets/Naturaleza/Palmera.glb" id="1_1lt7t"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_l7hni"]
+radius = 0.2
+
+[node name="Palmera" type="StaticBody3D" unique_id=1478224405]
+
+[node name="Root Scene" parent="." unique_id=785021797 instance=ExtResource("1_1lt7t")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1398285802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.060164213, 0.9909382, 0.069916815)
+shape = SubResource("CylinderShape3D_l7hni")

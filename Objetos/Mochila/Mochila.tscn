@@ -2,12 +2,16 @@
 
 [ext_resource type="PackedScene" uid="uid://c28oqtrsvklbm" path="res://Assets/Objetos/Mochila.glb" id="1_msbmi"]
 [ext_resource type="Script" path="res://Objetos/Mochila/MochilaMuerte.gd" id="2_mochila"]
+[ext_resource type="Script" path="res://Personajes/Inventario.gd" id="3_inventario"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
 size = Vector3(0.2348175, 0.29367065, 0.15466309)
 
 [node name="Mochila" type="StaticBody3D" unique_id=229200935]
 script = ExtResource("2_mochila")
+
+[node name="Inventario" type="Node" parent="."]
+script = ExtResource("3_inventario")
 
 [node name="Root Scene" parent="." unique_id=840889075 instance=ExtResource("1_msbmi")]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)

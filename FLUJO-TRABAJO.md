@@ -24,7 +24,7 @@ Conservar el trabajo del bate como base de recogida, equipamiento y lanzamiento.
 
 Usar polimorfismo cuando cambie la conducta; usar datos cuando solo cambien estadísticas o apariencia. Evitar un script por especie y grandes condicionales por nombre. No hace falta construir un framework: primero dos variantes funcionales que demuestren que la base se reutiliza.
 
-La barra de tres espacios puede referenciar objetos de la mochila. Cada objeto debe tener una única ubicación lógica y contarse una sola vez en el peso, incluso equipado. Peso total = suma de peso unitario × cantidad. Propuesta inicial ajustable: hasta 80 % de capacidad, movimiento normal; entre 80 % y 100 %, penalización progresiva y carrera desactivada; por encima del 100 %, sin desplazamiento, pero permitiendo tirar, vender y gestionar objetos.
+Decisión implementada el 16 de octubre: un único `Inventario` con 23 casillas (3 rápidas + 20 de mochila), una unidad por casilla y capacidad de 30 kg. El peso incluye la unidad equipada una sola vez. Las armas pueden pasar entre secciones; los recursos solo ocupan mochila. Menos de 24 kg permite velocidad normal; desde 24 hasta 30 se aplica un factor lineal a caminar y correr, conservando su diferencia. A 30 kg no hay desplazamiento voluntario ni salto, pero siguen cámara, gravedad e inventario. Se rechaza cualquier recogida que supere 30 kg. Las reservas de munición no usan casillas ni peso y conservan sus límites actuales. Las pilas quedan pospuestas por indicación del propietario.
 
 ## Sprints semanales
 
@@ -41,23 +41,33 @@ La barra de tres espacios puede referenciar objetos de la mochila. Cada objeto d
 ### Sprint 2 · 15–21 de octubre — combate y enemigos
 
 - [x] Crear enemigo base con estados: inactivo/patrulla, persecución, ataque, regreso y muerto. Incorporar navegación y límite de persecución.
-- [ ] Integrar un animal, un monstruo y un dinosaurio mediante escenas que reutilicen la base. Las cuatro criaturas cargan y tienen colisiones y distancias propias; falta resolver las rutas entre las jaulas del mapa y los objetivos exteriores.
+- [x] Integrar un animal, un monstruo y un dinosaurio mediante escenas que reutilicen la base. Las cuatro criaturas cargan y tienen colisiones y distancias propias; falta resolver las rutas entre las jaulas del mapa y los objetivos exteriores.
 - [x] Implementar ataques cuerpo a cuerpo y un ataque de proyectil enemigo. La araña usa un proyectil a distancia y conserva el golpe cercano.
 - [x] Añadir la pistola mediante `ArmaFuego` y `ArmaFuegoData`: disparo inmediato, bala visual compartida, cargador de 8 por ejemplar y recarga automática o con R de 1.2 segundos. Las armas nuevas empiezan descargadas; las reservas limitadas están separadas por categoría y se rellenan con cuatro cajas del spawn. El cañón sigue la mira y el HUD muestra cargador y reserva solo con arma de fuego equipada. Los impactos conservan el aviso de daño; `tests/pistola.gd` pasa 49 comprobaciones.
 - [x] Generar botín físico una sola vez al morir, eliminar cadáveres tras 10 segundos y conservar señales visuales básicas de daño y muerte. Las cantidades por criatura y la dispersión se verifican en `tests/sprint2_cierre.gd`.
-- [x] Soltar armas, dinero perdido y mochila visual al morir el jugador. La mochila aún no permite recuperar contenido, conforme al alcance de este sprint.
+- [x] Implementar la pérdida de pertenencias y mochila física al morir. En el sprint 3, por ampliación del propietario, las armas pasan a guardarse junto a todo el inventario en la mochila recuperable; el dinero perdido conserva su objeto y cálculo originales.
 
 **Entrega verificable:** pasan las pruebas sin ventana de botín, pistola, combate, vida y proyectil. `tests/criaturas_fisica.gd` conserva cuatro fallos de persecución a través de recintos; la integración de navegación del mapa y la revisión visual en partida siguen pendientes. El estado detallado se registra en `PROGRESO.md`.
 
 ### Sprint 3 · 22–28 de octubre — mochila y economía
 
-- Incorporar mochila con cantidades, pilas, peso/capacidad y asignación a la barra de tres espacios.
-- Aplicar las penalizaciones de carga y permitir soltar objetos aun estando inmóvil. Mostrar peso y causa de la penalización.
-- Añadir consumible de curación, recursos y munición; impedir consumir sin existencia o curar por encima del máximo.
-- Crear dinero y tiendas con catálogos: una de armas/munición y otra de suministros/compra de botín. Validar saldo, cantidades y capacidad de carga antes de confirmar transacciones.
-- Reutilizar `Estructuras/Tienda/tienda.tscn` y los modelos disponibles para un pueblo mínimo y una casa.
+Avance del **16 de octubre de 2026**: terminado y verificado el alcance solicitado de inventario y recuperación. El sprint completo de economía continúa pendiente.
 
-**Entrega verificable:** combatir, recoger, sobrecargarse, liberar peso, vender botín y comprar suministros; equipar no duplica objetos ni reduce artificialmente el peso.
+- [x] Ampliar `Inventario` a 20 espacios de mochila y 3 rápidos; interfaz con I, cursor, iconos y traslado mediante clic en origen/destino. Una unidad por casilla, sin apilar.
+- [x] Calcular el peso desde los mismos ejemplares, validar espacio/capacidad y mostrar la barra amarilla en el HUD. Pesos configurables en `ItemData` y `.tres`.
+- [x] Aplicar penalización progresiva desde 24 kg y bloqueo de desplazamiento a 30 kg; permitir abrir inventario y soltar con Q para recuperar movilidad.
+- [x] Recoger carne, piel, huesos y oro con E, mira, línea de visión y alcance de 2 m. Mantener el cuerpo si falla la inserción. Conservar recogida de armas por proximidad.
+- [x] Soltar la casilla bajo el cursor usando escenas físicas originales, espacio de aparición comprobado e impulso moderado. Mantener cargador y recarga de cada arma.
+- [x] Guardar las 23 casillas, incluidos huecos, armas y oro, en la mochila de muerte. Abrirla con E y recuperar por clic respetando peso y casillas; conservar dinero y reservas según su lógica previa.
+- [x] Ejecutar pruebas de inventario, armas, combate, vida, botín y criaturas; verificar captura del ratón y Q con ventana. Revisar una captura de ambas cuadrículas.
+- [ ] Completar una partida manual de recolección, carga, muerte y recuperación en el mapa real; revisar legibilidad y dispersión entre obstáculos.
+- [x] Añadir consumible de curación y validar sus existencias y límites de vida. PiernaPollo se recoge con E, se equipa, se tira y se consume manteniendo clic izquierdo un segundo; cura 25 sin superar la vida máxima. Verificado en `tests/sprint3_recorrido.gd`.
+- [ ] Incorporar comercio y catálogos de armas/munición y suministros/compra de botín, con validación de saldo, espacio y peso.
+- [ ] Completar pueblo y casa reutilizando `Estructuras/Tienda/tienda.tscn` y los modelos disponibles.
+
+**Entrega actual:** recoger recursos, administrar 23 casillas, equipar sin duplicar peso, llegar a la capacidad, soltar objetos, recuperar las pertenencias del cofre tras morir y consumir PiernaPollo para curarse. Resultados y archivos en `PROGRESO.md`. Quedan pendientes comercio, partida manual y guardado; el cofre conserva contenido durante la sesión. La navegación del mapa mantiene cuatro fallos previos entre jaulas y objetivos exteriores.
+
+**Flujo de validación de inventario:** importar con Godot; ejecutar `tests/inventario.gd` sin ventana para lógica/físicas y con ventana para captura del ratón y Q bajo el cursor. Ejecutar las regresiones de `sprint1`, `vitales`, `combate`, `pistola`, `enemigos`, `criaturas`, `sprint2_cierre` y `criaturas_fisica` cuando cambien sus sistemas. Modificar el contenido mediante la API de `Inventario`; las vistas `items` y `barra_herramientas` son de lectura. Añadir un objeto mediante sus datos y escena, sin condicionales por nombre en el controlador.
 
 ### Sprint 4 · 29 de octubre–4 de noviembre — mapa y días
 

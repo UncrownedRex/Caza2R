@@ -4,6 +4,9 @@ const MAXIMO_MENSAJES: int = 10
 
 @onready var barra_vida: ProgressBar = $Estadisticas/BarraVida
 @onready var barra_stamina: ProgressBar = $Estadisticas/BarraStamina
+@onready var barra_peso: ProgressBar = $Estadisticas/BarraPeso
+@onready var texto_peso: Label = $Estadisticas/TextoPeso
+@onready var estado_peso: Label = $Estadisticas/EstadoPeso
 @onready var texto_vida: Label = $Estadisticas/TextoVida
 @onready var texto_stamina: Label = $Estadisticas/TextoStamina
 @onready var texto_dinero: Label = $Estadisticas/Dinero
@@ -11,8 +14,36 @@ const MAXIMO_MENSAJES: int = 10
 @onready var texto_municion: Label = $PanelMunicion/TextoMunicion
 @onready var numeros_danio: Control = $NumerosDanio
 @onready var mensajes: VBoxContainer = $Mensajes
+@onready var barra_consumo: ProgressBar = $BarraConsumo
+@onready var texto_accion: Label = $BarraConsumo/TextoAccion
 
 var _mensajes_por_clave: Dictionary = {}
+var _arma_mostrada: ArmaFuegoData
+var _consumo_visible := false
+
+
+func _process(_delta: float) -> void:
+	if _consumo_visible:
+		return
+	if _arma_mostrada != null and _arma_mostrada.recarga_hasta_usec > Time.get_ticks_usec():
+		texto_accion.text = "Recargando..."
+		barra_consumo.value = clampf(1.0 - float(_arma_mostrada.recarga_hasta_usec - Time.get_ticks_usec()) / (_arma_mostrada.tiempo_recarga * 1000000.0), 0.0, 1.0)
+		barra_consumo.show()
+	else:
+		barra_consumo.hide()
+
+
+func actualizar_consumo(progreso: float) -> void:
+	_consumo_visible = true
+	texto_accion.text = "Consumiendo..."
+	barra_consumo.value = clampf(progreso, 0.0, 1.0)
+	barra_consumo.show()
+
+
+func ocultar_consumo() -> void:
+	_consumo_visible = false
+	barra_consumo.hide()
+	barra_consumo.value = 0.0
 
 
 func vincular_estadisticas(estadisticas: EstadisticasVitales) -> void:
@@ -38,7 +69,18 @@ func actualizar_dinero(cantidad: int) -> void:
 	texto_dinero.text = "Dinero: $%d" % cantidad
 
 
+func actualizar_peso(actual: float, maximo: float) -> void:
+	barra_peso.max_value = maximo
+	barra_peso.value = actual
+	texto_peso.text = "Peso: %s / %s kg" % [Inventario.formatear_peso(actual), Inventario.formatear_peso(maximo)]
+	estado_peso.text = "Carga máxima: suelta objetos con I y Q." if actual >= maximo else "Carga pesada: velocidad reducida."
+	estado_peso.visible = actual >= maximo * 0.8
+
+
 func actualizar_municion(datos: ArmaFuegoData, reserva: int) -> void:
+	_arma_mostrada = datos
+	if not _consumo_visible:
+		barra_consumo.hide()
 	panel_municion.visible = datos != null
 	if datos == null:
 		return

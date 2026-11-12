@@ -6,6 +6,15 @@
 [ext_resource type="Script" uid="uid://udry5n6iaimo" path="res://Personajes/Player/hud_jugador.gd" id="4_hud"]
 [ext_resource type="Script" path="res://Personajes/Inventario.gd" id="5_inventario"]
 [ext_resource type="Script" path="res://Personajes/MunicionJugador.gd" id="6_municion"]
+[ext_resource type="PackedScene" path="res://Personajes/Player/ui_inventario.tscn" id="7_ui_inventario"]
+[ext_resource type="Script" path="res://Personajes/Player/InteraccionRecursos.gd" id="8_interaccion"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_peso"]
+bg_color = Color(0.95, 0.78, 0.16, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barra_fondo"]
 bg_color = Color(0.08, 0.1, 0.12, 0.9)
@@ -106,6 +115,9 @@ script = ExtResource("5_inventario")
 
 [node name="MunicionJugador" type="Node" parent="."]
 script = ExtResource("6_municion")
+
+[node name="InteraccionRecursos" type="Node" parent="."]
+script = ExtResource("8_interaccion")
 
 [node name="Personaje" parent="." unique_id=718422875 instance=ExtResource("2_i3pqv")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
@@ -214,7 +226,7 @@ layout_mode = 1
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -160.0
+offset_top = -230.0
 offset_right = 260.0
 offset_bottom = -20.0
 grow_vertical = 0
@@ -257,6 +269,31 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_stamina")
 step = 0.01
 value = 100.0
 show_percentage = false
+
+[node name="TextoPeso" type="Label" parent="CanvasLayer/HUD/Estadisticas"]
+layout_mode = 2
+mouse_filter = 2
+text = "Peso: 0 / 30 kg"
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+
+[node name="BarraPeso" type="ProgressBar" parent="CanvasLayer/HUD/Estadisticas"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_barra_fondo")
+theme_override_styles/fill = SubResource("StyleBoxFlat_peso")
+max_value = 30.0
+step = 0.01
+show_percentage = false
+
+[node name="EstadoPeso" type="Label" parent="CanvasLayer/HUD/Estadisticas"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "Carga pesada: velocidad reducida."
 
 [node name="Dinero" type="Label" parent="CanvasLayer/HUD/Estadisticas"]
 layout_mode = 2
@@ -442,5 +479,38 @@ horizontal_alignment = 1
 [node name="Continuar" type="Button" parent="CanvasLayer/MenuJuego/Panel/VBoxContainer" unique_id=70709534]
 layout_mode = 2
 text = "Volver al juego"
+
+[node name="UIInventario" parent="CanvasLayer" instance=ExtResource("7_ui_inventario")]
+
+[node name="BarraConsumo" type="ProgressBar" parent="CanvasLayer/HUD"]
+visible = false
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -50.0
+offset_top = 28.0
+offset_right = 50.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_barra_fondo")
+theme_override_styles/fill = SubResource("StyleBoxFlat_peso")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="TextoAccion" type="Label" parent="CanvasLayer/HUD/BarraConsumo"]
+layout_mode = 0
+offset_left = -30.0
+offset_top = -25.0
+offset_right = 130.0
+offset_bottom = -3.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "Consumiendo..."
+horizontal_alignment = 1
 
 [editable path="Personaje"]

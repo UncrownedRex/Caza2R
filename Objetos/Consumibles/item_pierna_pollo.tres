@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ConsumibleData" format=3 uid="uid://dwrpg7axgwe2x"]
+
+[ext_resource type="Script" uid="uid://c0cuyl6i45gl" path="res://Objetos/Consumibles/ConsumibleData.gd" id="1_datos"]
+[ext_resource type="PackedScene" uid="uid://bpc8i65w2pva2" path="res://Objetos/Consumibles/PiernaPollo.tscn" id="2_escena"]
+[ext_resource type="Texture2D" uid="uid://cqu0gfw2msqn2" path="res://Objetos/Consumibles/PiernaPollo_Icono.png" id="3_icono"]
+
+[resource]
+script = ExtResource("1_datos")
+id_item = &"pierna_pollo"
+nombre = "Pierna de pollo"
+descripcion = "Recupera 25 puntos de vida tras consumirla durante un segundo."
+categoria = 3
+peso = 0.5
+precio = 10
+icono = ExtResource("3_icono")
+escena_mundo = ExtResource("2_escena")
+posicion_mano = Vector3(0, 0.00165, 0)
+rotacion_mano_grados = Vector3(0, 0, 90)
+escala_mano = Vector3(0.01, 0.01, 0.01)

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://basrxwnwi6uf7"]
+
+[ext_resource type="PackedScene" uid="uid://enb2lhtbyjc5" path="res://Assets/Naturaleza/Tocon.glb" id="1_3mole"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_v0ik2"]
+height = 0.4449463
+radius = 0.4
+
+[node name="Tocon" type="StaticBody3D" unique_id=1892888091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47848922, 0)
+
+[node name="Tocon" parent="." unique_id=990791706 instance=ExtResource("1_3mole")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=936543653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.032173753, -0.112976074, -0.036726236)
+shape = SubResource("CylinderShape3D_v0ik2")

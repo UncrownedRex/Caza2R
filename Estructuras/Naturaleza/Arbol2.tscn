@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cemq066usxs6i"]
+
+[ext_resource type="PackedScene" uid="uid://bdw0gigc0h5c0" path="res://Assets/Naturaleza/Arbol2.glb" id="1_v0ucw"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_l7hni"]
+margin = 0.03
+height = 3.4189453
+radius = 0.4
+
+[node name="Arbol2" type="StaticBody3D" unique_id=79814931]
+
+[node name="Root Scene" parent="." unique_id=859800058 instance=ExtResource("1_v0ucw")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1549007174]
+transform = Transform3D(1, 0, 0, 0, 0.99376005, -0.111539446, 0, 0.111539446, 0.99376005, 0.04011619, 1.529722, 0.20400432)
+shape = SubResource("CylinderShape3D_l7hni")

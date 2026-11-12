@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dleh30t5uxsdc"]
+
+[ext_resource type="PackedScene" uid="uid://cs43novjn2jdc" path="res://Assets/Naturaleza/Planta2.glb" id="1_m628l"]
+
+[node name="Planta2" type="Node3D" unique_id=761663352]
+
+[node name="Root Scene" parent="." unique_id=1135947908 instance=ExtResource("1_m628l")]

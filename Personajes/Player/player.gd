@@ -32,7 +32,9 @@ const ESCENA_MOCHILA := preload("res://Objetos/Mochila/Mochila.tscn")
 @onready var state_machine: AnimationNodeStateMachinePlayback = animation_tree.get("parameters/playback")
 @onready var menu_juego: Control = $CanvasLayer/MenuJuego
 @onready var estadisticas: EstadisticasVitales = $EstadisticasVitales
-@onready var inventario: Node = $Inventario
+@onready var inventario: Inventario = $Inventario
+@onready var ui_inventario: Control = $CanvasLayer/UIInventario
+@onready var interaccion: Node = $InteraccionRecursos
 @onready var municion: MunicionJugador = $MunicionJugador
 @onready var hud: Control = $CanvasLayer/HUD
 
@@ -53,7 +55,7 @@ var current_anim: String = ""
 # Atajos de compatibilidad: el estado pertenece al componente Inventario.
 var barra_herramientas: Array[ItemData]:
 	get:
-		return inventario.items as Array[ItemData]
+		return inventario.items.slice(0, inventario.cantidad_slots)
 
 var slot_activo: int:
 	get:
@@ -100,11 +102,13 @@ func _ready() -> void:
 	_sincronizar_soporte_camara()
 	dinero = dinero_inicial
 	estadisticas.murio.connect(_al_morir)
-	inventario.contenido_cambiado.connect(actualizar_ui)
+	inventario.contenido_cambiado.connect(_al_cambiar_contenido)
+	inventario.peso_cambiado.connect(hud.actualizar_peso)
 	inventario.slot_activo_cambiado.connect(_al_cambiar_slot_inventario)
 	municion.reserva_cambiada.connect(_al_cambiar_reserva)
 	hud.vincular_estadisticas(estadisticas)
 	hud.actualizar_dinero(dinero)
+	hud.actualizar_peso(inventario.peso_total, inventario.capacidad_peso)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 	$CanvasLayer/MenuJuego/Panel/VBoxContainer/Continuar.pressed.connect(cerrar_interfaz)
@@ -113,7 +117,23 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if esta_muerto:
+	if esta_muerto or event.is_echo():
+		return
+	if event.is_action_pressed("ui_inventario"):
+		if interfaz_activa == ui_inventario:
+			cerrar_interfaz()
+		else:
+			cerrar_interfaz()
+			ui_inventario.configurar(self)
+			abrir_interfaz(ui_inventario)
+		get_viewport().set_input_as_handled()
+		return
+	if interfaz_activa == ui_inventario and event.is_action_pressed("ui_tirar"):
+		ui_inventario.tirar_bajo_cursor()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_accionar") and interaccion.interactuar():
+		get_viewport().set_input_as_handled()
 		return
 	# Se procesa antes del GUI para que Escape también cierre interfaces con foco.
 	if event.is_action_pressed("ui_cancel"):
@@ -130,6 +150,8 @@ func controles_juego_habilitados() -> bool:
 
 func mostrar_mensaje(texto: String, clave: StringName = &"", persistente: bool = false) -> void:
 	hud.mostrar_mensaje(texto, clave, persistente)
+	if interfaz_activa == ui_inventario and not persistente:
+		ui_inventario.mostrar_aviso(texto)
 
 
 func mostrar_numero_danio(dano_confirmado: float) -> void:
@@ -149,6 +171,20 @@ func _al_cambiar_reserva(_categoria: int, _cantidad: int) -> void:
 	actualizar_hud_municion()
 
 
+func _al_cambiar_contenido() -> void:
+	actualizar_ui()
+	var activo := inventario.obtener_item_activo()
+	var equipado: ItemData = objeto_equipado_actual.datos_item if objeto_equipado_actual is ItemMundo else null
+	if not esta_muerto and activo != equipado:
+		equipar_item_actual()
+
+
+func abrir_mochila_muerte(mochila: MochilaMuerte) -> void:
+	cerrar_interfaz()
+	ui_inventario.configurar(self, mochila)
+	abrir_interfaz(ui_inventario)
+
+
 # Inventario y tiendas podrán abrir sus propios Control mediante este método.
 func abrir_interfaz(interfaz: Control) -> void:
 	if esta_muerto or interfaz == null or interfaz == interfaz_activa:
@@ -156,6 +192,8 @@ func abrir_interfaz(interfaz: Control) -> void:
 	if interfaz_activa != null:
 		cerrar_interfaz()
 	interfaz_activa = interfaz
+	if objeto_equipado_actual is Consumible:
+		objeto_equipado_actual.cancelar_consumo()
 	_cancelar_golpe()
 	_cancelar_disparo()
 	interfaz.show()
@@ -165,6 +203,7 @@ func abrir_interfaz(interfaz: Control) -> void:
 	salto_solicitado = false
 	velocity.x = 0.0
 	velocity.z = 0.0
+	interaccion.actualizar_mensaje()
 
 
 func cerrar_interfaz() -> void:
@@ -238,6 +277,7 @@ func _obtener_destino_camara() -> Transform3D:
 
 
 func _physics_process(delta: float) -> void:
+	interaccion.actualizar_mensaje()
 	if esta_muerto:
 		_tiempo_reaparicion -= delta
 		if _tiempo_reaparicion <= 0.0:
@@ -259,7 +299,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 
 	var controles_habilitados := controles_juego_habilitados()
-	if controles_habilitados and salto_solicitado and is_on_floor():
+	var factor_peso := inventario.multiplicador_movimiento()
+	if controles_habilitados and factor_peso > 0.0 and salto_solicitado and is_on_floor():
 		velocity.y = jump_velocity
 	salto_solicitado = false
 
@@ -267,7 +308,7 @@ func _physics_process(delta: float) -> void:
 	var is_running := false
 
 	var input_dir := Vector2.ZERO
-	if controles_habilitados:
+	if controles_habilitados and factor_peso > 0.0:
 		input_dir = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	else:
 		velocity.x = 0.0
@@ -282,6 +323,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			carrera_agotada = true
 	estadisticas.actualizar(delta, not is_running)
+	current_speed *= factor_peso
 
 	var target_anim := _animacion_reposo()
 
@@ -316,7 +358,7 @@ func _emitir_ruido_movimiento(corriendo: bool) -> void:
 func _animacion_reposo() -> String:
 	if objeto_equipado_actual is ArmaBlanca:
 		return "CharacterArmature|Idle_Sword"
-	if objeto_equipado_actual is ArmaFuego:
+	if objeto_equipado_actual is ArmaFuego or objeto_equipado_actual is Consumible:
 		return "CharacterArmature|Idle_Gun_Pointing"
 	return "CharacterArmature|Idle"
 
@@ -432,17 +474,10 @@ func _soltar_pertenencias(perdida: int) -> void:
 	# Si la muerte fue por caída al vacío, usar el último suelo para que el botín sea recuperable.
 	var origen := ultima_posicion_suelo if global_position.y < transform_inicial.origin.y - profundidad_vacio else global_position
 	var mochila := ESCENA_MOCHILA.instantiate() as MochilaMuerte
-	mochila.guardar_contenido({})
 	contenedor.add_child(mochila)
 	mochila.global_position = _posicion_mochila_en_suelo(origen)
 	_limpiar_mano()
-	for indice in range(inventario.items.size()):
-		var item: ItemData = inventario.obtener_item(indice)
-		if item == null or item.escena_mundo == null or not (item is ArmaBlancaData or item is ArmaFuegoData):
-			continue
-		var arma := GeneradorObjetos.dispersar(item.escena_mundo, contenedor, origen, 0.8, 0.9, 1.5, indice, inventario.items.size(), item)
-		if arma != null:
-			inventario.quitar_item(indice)
+	mochila.guardar_inventario(inventario)
 	if perdida > 0:
 		var dinero_suelto := GeneradorObjetos.dispersar(CatalogoRecursos.escena(CatalogoRecursos.Tipo.DINERO), contenedor, origen, 0.5, 0.7, 1.2) as RecursoMundo
 		if dinero_suelto != null:
@@ -499,14 +534,25 @@ func usar_item_equipado() -> void:
 	else:
 		print("No tienes nada equipado en la mano para usar.")
 
+
+func consumir_item_equipado(consumible: Consumible) -> bool:
+	if not controles_juego_habilitados() or consumible != objeto_equipado_actual:
+		return false
+	var datos := inventario.obtener_item_activo() as ConsumibleData
+	if datos == null or datos != consumible.datos_item or estadisticas.vida_actual >= estadisticas.vida_maxima:
+		return false
+	var curacion := minf(datos.curacion, estadisticas.vida_maxima - estadisticas.vida_actual)
+	inventario.quitar_item_activo()
+	estadisticas.curar(curacion)
+	mostrar_mensaje("Recuperaste %s puntos de vida." % Inventario.formatear_peso(curacion))
+	return true
+
 func agregar_item(item: ItemData) -> bool:
 	var indice: int = inventario.agregar_item(item)
 	if indice < 0:
-		print("Inventario lleno.")
+		mostrar_mensaje(inventario.mensaje_rechazo(item))
 		return false
 	print("Recogido: ", item.nombre, " en slot ", indice)
-	if indice == inventario.slot_activo:
-		equipar_item_actual()
 	return true
 
 
@@ -515,6 +561,8 @@ func cambiar_slot_activo(nuevo_slot: int) -> void:
 
 
 func _limpiar_mano() -> void:
+	if objeto_equipado_actual is Consumible:
+		objeto_equipado_actual.cancelar_consumo()
 	_cancelar_golpe()
 	_cancelar_disparo()
 	if objeto_equipado_actual != null:
@@ -575,27 +623,56 @@ func equipar_item_actual() -> void:
 func tirar_objeto_activo() -> void:
 	if not controles_juego_habilitados():
 		return
-	var item_a_tirar: ItemData = inventario.obtener_item_activo()
-	if item_a_tirar == null or item_a_tirar.escena_mundo == null:
-		print("El slot activo está vacío o no tiene escena de mundo.")
-		return
+	tirar_objeto(inventario.slot_activo)
 
-	var posicion := global_position + (-global_transform.basis.z * 1.5) + Vector3(0, 1, 0)
-	var impulso := -global_transform.basis.z * 5.0 + Vector3(0, 2, 0)
-	var objeto_instancia := GeneradorObjetos.crear(item_a_tirar.escena_mundo, get_tree().current_scene, posicion, impulso, item_a_tirar)
+
+func tirar_objeto(indice: int) -> bool:
+	if esta_muerto or (interfaz_activa != null and interfaz_activa != ui_inventario):
+		return false
+	var item_a_tirar := inventario.obtener_item(indice)
+	if item_a_tirar == null or item_a_tirar.escena_mundo == null:
+		return false
+
+	var posicion: Variant = _posicion_para_soltar()
+	if posicion == null:
+		mostrar_mensaje("No hay espacio cerca para soltar el objeto.")
+		return false
+	var direccion: Vector3 = (posicion - global_position) * Vector3(1, 0, 1)
+	var impulso := direccion.normalized() * 1.2 + Vector3.UP * 0.8
+	var contenedor: Node = get_tree().current_scene if get_tree().current_scene != null else get_parent()
+	var objeto_instancia := GeneradorObjetos.crear(item_a_tirar.escena_mundo, contenedor, posicion, impulso, item_a_tirar)
 	if objeto_instancia == null:
 		push_warning("La escena de '%s' debe tener un RigidBody3D como nodo raíz." % item_a_tirar.nombre)
-		return
+		return false
 
-	_limpiar_mano()
-	inventario.quitar_item_activo()
+	inventario.quitar_item(indice)
 	print("Has tirado: ", item_a_tirar.nombre)
-	actualizar_ui()
 	actualizar_hud_municion()
+	return true
+
+
+func _posicion_para_soltar() -> Variant:
+	var origen := global_position + Vector3.UP * 1.1
+	var espacio := get_world_3d().direct_space_state
+	var esfera := SphereShape3D.new()
+	esfera.radius = 0.55
+	for direccion in [-global_basis.z, global_basis.x, -global_basis.x, global_basis.z]:
+		var posicion: Vector3 = origen + direccion * 1.3
+		var rayo := PhysicsRayQueryParameters3D.create(origen, posicion)
+		rayo.exclude = [get_rid()]
+		if not espacio.intersect_ray(rayo).is_empty():
+			continue
+		var consulta := PhysicsShapeQueryParameters3D.new()
+		consulta.shape = esfera
+		consulta.transform.origin = posicion
+		consulta.exclude = [get_rid()]
+		if espacio.intersect_shape(consulta, 1).is_empty():
+			return posicion
+	return null
 
 
 func actualizar_ui() -> void:
-	for i in range(inventario.items.size()):
+	for i in range(inventario.cantidad_slots):
 		var slot := slots_ui[i]
 		var icono_rect := slot.get_node_or_null("TextureRect") as TextureRect
 

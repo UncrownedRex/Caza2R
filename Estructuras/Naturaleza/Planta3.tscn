@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://b3u2o1xwyogy0"]
+
+[ext_resource type="PackedScene" uid="uid://dw5pummqr7vj0" path="res://Assets/Naturaleza/Planta3.glb" id="1_o37ij"]
+
+[node name="Planta3" type="Node3D" unique_id=690714767]
+
+[node name="Root Scene" parent="." unique_id=874741585 instance=ExtResource("1_o37ij")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)

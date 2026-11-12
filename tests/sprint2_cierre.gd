@@ -167,7 +167,7 @@ func _ejecutar() -> void:
 		await process_frame
 	comprobar(jugador.objeto_equipado_actual is ArmaFuego and (jugador.objeto_equipado_actual as ArmaFuego).datos_item.municion_actual == 5, "Recoger el mismo ejemplar debe recuperar sus cinco balas.")
 
-	# Muerte única: armas, mochila y valor exacto de la penalización permanecen.
+	# Sprint 3: las armas se transfieren a las mismas casillas de la mochila de muerte.
 	jugador.agregar_item(load("res://Objetos/Bat/item_bat.tres"))
 	jugador.agregar_item(load("res://Objetos/Katana/item_katana.tres"))
 	jugador.global_position = Vector3(10, 0.5, 5)
@@ -175,13 +175,14 @@ func _ejecutar() -> void:
 	var armas_antes := contar_armas(mundo)
 	var dinero_antes := recursos_en(mundo).size()
 	jugador.recibir_danio(100000.0)
-	comprobar(jugador.esta_muerto and jugador.dinero == 80 and contar_armas(mundo) == armas_antes + 3, "Morir debe soltar las tres armas y descontar exactamente 21 de dinero.")
+	comprobar(jugador.esta_muerto and jugador.dinero == 80 and contar_armas(mundo) == armas_antes, "Morir debe guardar las armas en la mochila y descontar exactamente 21 de dinero.")
 	var mochila: MochilaMuerte = null
 	for hijo in mundo.get_children():
 		if hijo is MochilaMuerte:
 			mochila = hijo
 	comprobar(mochila != null and mochila.get_parent() == mundo and Vector2(mochila.global_position.x, mochila.global_position.z).distance_to(Vector2(10, 5)) < 0.01 and absf(mochila.global_position.y - 0.15) < 0.3, "La mochila debe quedar sobre el suelo en el lugar exacto de muerte.")
 	var dinero_suelto: RecursoMundo = null
+	comprobar(mochila.inventario.obtener_item(0) is ArmaFuegoData and mochila.inventario.obtener_item(0).municion_actual == 5 and mochila.inventario.obtener_item(1).id_item == &"bat" and mochila.inventario.obtener_item(2).id_item == &"katana", "La mochila debe conservar las tres armas en sus casillas y las cinco balas.")
 	for recurso in recursos_en(mundo):
 		if recurso.tipo == CatalogoRecursos.Tipo.DINERO:
 			dinero_suelto = recurso
@@ -193,9 +194,9 @@ func _ejecutar() -> void:
 	for hijo in mundo.get_children():
 		if hijo is MochilaMuerte:
 			cantidad_mochilas += 1
-	comprobar(contar_armas(mundo) == armas_antes + 3 and recursos_en(mundo).size() == dinero_antes + 1 and cantidad_mochilas == 1, "Los eventos repetidos de muerte no deben duplicar pertenencias ni mochilas.")
+	comprobar(contar_armas(mundo) == armas_antes and recursos_en(mundo).size() == dinero_antes + 1 and cantidad_mochilas == 1, "Los eventos repetidos de muerte no deben duplicar pertenencias ni mochilas.")
 	jugador._physics_process(jugador.demora_reaparicion + 0.1)
-	comprobar(not jugador.esta_muerto and jugador.barra_herramientas[0] == null and is_instance_valid(mochila) and is_instance_valid(dinero_suelto) and contar_armas(mundo) == armas_antes + 3, "La mochila, las armas y el dinero deben permanecer tras reaparecer.")
+	comprobar(not jugador.esta_muerto and jugador.barra_herramientas[0] == null and is_instance_valid(mochila) and is_instance_valid(dinero_suelto) and contar_armas(mundo) == armas_antes and mochila.inventario.peso_total == 5.5, "La mochila con las armas y el dinero deben permanecer tras reaparecer.")
 
 	mundo.queue_free()
 	await process_frame

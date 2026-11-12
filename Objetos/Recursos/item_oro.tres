@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://Objetos/ItemData.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Objetos/Recursos/Oro.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://Objetos/Recursos/Oro_Icono.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id_item = &"oro"
+nombre = "Barra de oro"
+categoria = 4
+peso = 1.0
+maximo_pila = 1
+escena_mundo = ExtResource("2")
+icono = ExtResource("3")

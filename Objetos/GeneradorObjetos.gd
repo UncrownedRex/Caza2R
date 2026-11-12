@@ -11,9 +11,14 @@ static func crear(escena: PackedScene, contenedor: Node, posicion: Vector3, impu
 		return null
 	if objeto is ItemMundo and datos_item != null:
 		(objeto as ItemMundo).datos_item = datos_item
+	elif objeto is RecursoMundo and datos_item != null:
+		(objeto as RecursoMundo).datos_item = datos_item
 	contenedor.add_child(objeto)
 	objeto.global_position = posicion
 	if impulso != Vector3.ZERO:
+		if objeto is RecursoMundo and objeto.tipo != CatalogoRecursos.Tipo.DINERO:
+			var horizontal := Vector3(impulso.x, 0, impulso.z).limit_length(objeto.velocidad_dispersion * objeto.mass)
+			impulso = horizontal + Vector3.UP * clampf(impulso.y, 0.0, 1.8 * objeto.mass)
 		# Un cuerpo recién añadido puede entrar en Jolt al final del paso de física.
 		objeto.call_deferred("apply_central_impulse", impulso)
 	return objeto

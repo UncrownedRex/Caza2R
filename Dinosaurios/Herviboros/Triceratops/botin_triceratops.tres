@@ -1,22 +1,18 @@
-[gd_resource type="Resource" script_class="TablaBotin" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="TablaBotin" format=3 uid="uid://dncxr4vbjsige"]
 
-[ext_resource type="Script" path="res://Objetos/TablaBotin.gd" id="1_tabla"]
-[ext_resource type="Script" path="res://Objetos/BotinOpcion.gd" id="2_opcion"]
+[ext_resource type="Script" uid="uid://c5l2l802dghrl" path="res://Objetos/TablaBotin.gd" id="1_tabla"]
+[ext_resource type="Script" uid="uid://brmvi22looqgh" path="res://Objetos/BotinOpcion.gd" id="2_opcion"]
 
 [sub_resource type="Resource" id="Resource_carne"]
 script = ExtResource("2_opcion")
-tipo = 0
-peso = 1.0
 
 [sub_resource type="Resource" id="Resource_hueso"]
 script = ExtResource("2_opcion")
 tipo = 1
-peso = 1.0
 
 [sub_resource type="Resource" id="Resource_piel"]
 script = ExtResource("2_opcion")
 tipo = 2
-peso = 1.0
 
 [resource]
 script = ExtResource("1_tabla")

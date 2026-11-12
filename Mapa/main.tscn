@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://l3wkc3qab7n2"]
 
 [ext_resource type="PackedScene" uid="uid://ixi4v50rn6ih" path="res://Personajes/Player/player.tscn" id="1_ig7tw"]
-[ext_resource type="PackedScene" uid="uid://357g8xr5pn8w" path="res://Assets/Naturaleza/Pinos.glb" id="2_lquwl"]
-[ext_resource type="PackedScene" uid="uid://eik7xowfxsd8" path="res://Assets/Naturaleza/Arboles y rocas.glb" id="3_7mycd"]
 [ext_resource type="PackedScene" uid="uid://du042s38jqnmw" path="res://Assets/Estructuras/Casa.glb" id="4_272bh"]
 [ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://Objetos/Bat/bat.tscn" id="6_7mycd"]
 [ext_resource type="Resource" uid="uid://csu8p77al8qtk" path="res://Objetos/Bat/item_bat.tres" id="7_272bh"]
@@ -16,10 +14,13 @@
 [ext_resource type="PackedScene" uid="uid://co2cskeu5i6v" path="res://Dinosaurios/Carnivoros/Rex/Rex.tscn" id="14_rex"]
 [ext_resource type="PackedScene" uid="uid://krv71ofn2cnn" path="res://Objetos/Pistola/Pistola.tscn" id="15_pistola"]
 [ext_resource type="Resource" uid="uid://3s50auw2x11h" path="res://Objetos/Pistola/item_pistola.tres" id="16_datos_pistola"]
-[ext_resource type="PackedScene" path="res://Objetos/Municion/Municion_Tirador.tscn" id="17_municion_tirador"]
-[ext_resource type="PackedScene" path="res://Objetos/Municion/Municion_Asalto.tscn" id="18_municion_asalto"]
-[ext_resource type="PackedScene" path="res://Objetos/Municion/Municion_Escopeta.tscn" id="19_municion_escopeta"]
-[ext_resource type="PackedScene" path="res://Objetos/Municion/Municion_Pistola.tscn" id="20_municion_pistola"]
+[ext_resource type="PackedScene" uid="uid://cx2xhjsowqbns" path="res://Objetos/Municion/Municion_Tirador.tscn" id="17_municion_tirador"]
+[ext_resource type="PackedScene" uid="uid://vltsrbjvjpij" path="res://Objetos/Municion/Municion_Asalto.tscn" id="18_municion_asalto"]
+[ext_resource type="PackedScene" uid="uid://bhkt1r1bweg5l" path="res://Objetos/Municion/Municion_Escopeta.tscn" id="19_municion_escopeta"]
+[ext_resource type="PackedScene" uid="uid://ccu7ahwn4fkl1" path="res://Objetos/Municion/Municion_Pistola.tscn" id="20_municion_pistola"]
+[ext_resource type="PackedScene" uid="uid://bpc8i65w2pva2" path="res://Objetos/Consumibles/PiernaPollo.tscn" id="21_pierna_pollo"]
+[ext_resource type="PackedScene" uid="uid://gxdtcu108gxy" path="res://Estructuras/Mapa/Mapa.tscn" id="21_vbkrb"]
+[ext_resource type="Resource" uid="uid://dwrpg7axgwe2x" path="res://Objetos/Consumibles/item_pierna_pollo.tres" id="22_datos_pierna"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pffs1"]
 albedo_color = Color(3.4774469e-06, 0.48971814, 0.034885168, 1)
@@ -39,6 +40,7 @@ polygons = [PackedInt32Array(0, 1, 2, 3)]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=841530535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031749606, -0.009014249, -0.0001308918)
+visible = false
 mesh = SubResource("PlaneMesh_pffs1")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2064692256]
@@ -53,13 +55,7 @@ navigation_mesh = SubResource("NavigationMesh_pradera")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=693258930]
 transform = Transform3D(1, 0, 0, 0, 0.8525998, 0.5225644, 0, -0.5225644, 0.8525998, 0, 8.494347, 19.629906)
 
-[node name="Pinos" parent="." unique_id=1169630474 instance=ExtResource("2_lquwl")]
-transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, -169.35306, -8.583069e-06, 99.67363)
-
-[node name="Arboles y rocas" parent="." unique_id=585186905 instance=ExtResource("3_7mycd")]
-transform = Transform3D(0.6925823, 0, 0.72133887, 0, 1, 0, -0.72133887, 0, 0.6925823, -81.791306, 0, -13.558857)
-
-[node name="Root Scene" parent="." unique_id=2116013075 instance=ExtResource("4_272bh")]
+[node name="Casas" parent="." unique_id=2116013075 instance=ExtResource("4_272bh")]
 transform = Transform3D(-4.7650747, 0, -8.791704, 0, 10, 0, 8.791704, 0, -4.7650747, 50.92399, 0, 31.680801)
 
 [node name="Bat" parent="." unique_id=2096302621 instance=ExtResource("6_7mycd")]
@@ -77,17 +73,21 @@ datos_item = ExtResource("10_katana")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.1, -2.1)
 datos_item = ExtResource("16_datos_pistola")
 
-[node name="MunicionTirador" parent="." instance=ExtResource("17_municion_tirador")]
-position = Vector3(-4.5, 0.2, 3)
+[node name="PiernaPollo" parent="." unique_id=219172498 instance=ExtResource("21_pierna_pollo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.1, -2.1)
+datos_item = ExtResource("22_datos_pierna")
 
-[node name="MunicionAsalto" parent="." instance=ExtResource("18_municion_asalto")]
-position = Vector3(-1.5, 0.2, 3)
+[node name="MunicionTirador" parent="." unique_id=1856329781 instance=ExtResource("17_municion_tirador")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.2, 3)
 
-[node name="MunicionEscopeta" parent="." instance=ExtResource("19_municion_escopeta")]
-position = Vector3(1.5, 0.2, 3)
+[node name="MunicionAsalto" parent="." unique_id=1706303968 instance=ExtResource("18_municion_asalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.2, 3)
 
-[node name="MunicionPistola" parent="." instance=ExtResource("20_municion_pistola")]
-position = Vector3(4.5, 0.2, 3)
+[node name="MunicionEscopeta" parent="." unique_id=1562159686 instance=ExtResource("19_municion_escopeta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.2, 3)
+
+[node name="MunicionPistola" parent="." unique_id=1388730045 instance=ExtResource("20_municion_pistola")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.2, 3)
 
 [node name="Arana" parent="." unique_id=747844899 instance=ExtResource("11_sm886")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.092754, 0.6078639, -14.1435175)
@@ -113,3 +113,5 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 8.7638855, 0, -13.56177
 
 [node name="Jaula4" parent="." unique_id=184848486 instance=ExtResource("14_mi28v")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 36.51816, 0, -13.561773)
+
+[node name="Mapa" parent="." unique_id=740648724 instance=ExtResource("21_vbkrb")]

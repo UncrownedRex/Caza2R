@@ -55,6 +55,8 @@ func _run() -> void:
 	comprobar(hud.mensajes.get_child_count() == 10 and not hud.tiene_mensaje("Mensaje 0"), "El HUD debe mostrar como máximo diez mensajes sin superponerlos.")
 	hud.limpiar_mensajes()
 	comprobar(jugador.agregar_item(datos), "Se debe recoger el bate en el primer espacio.")
+	comprobar(jugador.inventario.obtener_item_activo() != datos and jugador.inventario.obtener_item_activo().id_item == datos.id_item, "La unidad recogida debe conservar su identidad con datos propios.")
+	datos = jugador.inventario.obtener_item_activo()
 	comprobar(jugador.inventario.obtener_item_activo() == datos, "El componente de inventario debe conservar el objeto recogido en el espacio activo.")
 	var equipado := jugador.objeto_equipado_actual as ItemMundo
 	comprobar(equipado != null and equipado.datos_item == datos, "El bate equipado debe conservar sus datos.")
@@ -72,12 +74,15 @@ func _run() -> void:
 	variante.posicion_mano = Vector3(0.1, 0.2, 0.3)
 	variante.rotacion_mano_grados = Vector3(10, 20, 30)
 	variante.escala_mano = Vector3.ONE * 0.5
-	jugador.barra_herramientas[0] = variante
+	jugador.inventario.quitar_item(0)
+	jugador.agregar_item(variante)
 	jugador.equipar_item_actual()
 	var otro_ajuste := jugador.objeto_equipado_actual as ItemMundo
 	comprobar(otro_ajuste.position.is_equal_approx(variante.posicion_mano) and otro_ajuste.rotation_degrees.is_equal_approx(variante.rotacion_mano_grados) and otro_ajuste.scale.is_equal_approx(variante.escala_mano), "Otro objeto debe poder configurar su propio ajuste de mano.")
 	comprobar(datos.posicion_mano != variante.posicion_mano, "Configurar otro objeto no debe modificar los datos del bate.")
-	jugador.barra_herramientas[0] = datos
+	jugador.inventario.quitar_item(0)
+	jugador.agregar_item(datos)
+	datos = jugador.inventario.obtener_item_activo()
 	jugador.equipar_item_actual()
 
 	# Una tecla distinta prueba que la selección utiliza InputMap.
@@ -193,7 +198,7 @@ func _run() -> void:
 	tirado._on_body_entered(jugador)
 	enviar_accion(&"ui_accionar")
 	enviar_accion(&"ui_accionar", false)
-	comprobar(jugador.barra_herramientas[0] == datos, "Debe ser posible volver a recoger el objeto.")
+	comprobar(jugador.barra_herramientas[0].id_item == datos.id_item and jugador.barra_herramientas[0].peso == datos.peso, "Debe ser posible volver a recoger el objeto con sus datos.")
 	comprobar(tirado.is_queued_for_deletion() != bate.is_queued_for_deletion(), "Una pulsación debe recoger un solo objeto cercano.")
 
 	mundo.queue_free()

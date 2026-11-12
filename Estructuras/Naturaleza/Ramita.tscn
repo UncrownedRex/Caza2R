@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://fm7fyycify7p"]
+
+[ext_resource type="PackedScene" uid="uid://bnxacwphljubt" path="res://Assets/Naturaleza/Ramitas.glb" id="1_05h3x"]
+
+[node name="Ramita" type="Node3D" unique_id=248159845]
+
+[node name="Ramitas" parent="." unique_id=175635744 instance=ExtResource("1_05h3x")]
+transform = Transform3D(0.05, 0, 0, 0, 0.05, 0, 0, 0, 0.05, 0, -1.1710408, 0)

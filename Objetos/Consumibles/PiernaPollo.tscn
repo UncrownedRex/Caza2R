@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bpc8i65w2pva2"]
+
+[ext_resource type="PackedScene" uid="uid://bicu02scx0wy5" path="res://Assets/Objetos/PiernaPollo.glb" id="1_7k0ns"]
+[ext_resource type="Script" path="res://Objetos/Consumibles/Consumible.gd" id="2_consumible"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 0.084668
+height = 0.295093
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_recogida"]
+radius = 1.0
+
+[node name="PiernaPollo" type="RigidBody3D" unique_id=1165155467]
+script = ExtResource("2_consumible")
+
+[node name="Malla" parent="." unique_id=432343971 instance=ExtResource("1_7k0ns")]
+scale = Vector3(0.3, 0.3, 0.3)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1916972161]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.03694311, 0, -0.00008731484)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="Area3D" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+shape = SubResource("SphereShape3D_recogida")

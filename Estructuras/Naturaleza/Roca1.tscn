@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://b8rfpviriecdj"]
+
+[ext_resource type="PackedScene" uid="uid://dkd2cerdyt0x0" path="res://Assets/Naturaleza/Roca1.glb" id="1_vyeqp"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_vyeqp"]
+radius = 1.1694336
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_v0ik2"]
+height = 1.184082
+radius = 0.69433594
+
+[node name="Roca1" type="StaticBody3D" unique_id=2109549878]
+
+[node name="Root Scene" parent="." unique_id=423676198 instance=ExtResource("1_vyeqp")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1532488946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19652313, 0.94677734, 0.84168243)
+shape = SubResource("CylinderShape3D_vyeqp")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=769448781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95389944, 0.5996822, 0.12575066)
+shape = SubResource("CylinderShape3D_v0ik2")
