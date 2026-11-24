@@ -24,7 +24,7 @@ func comprobar(condicion: bool, descripcion: String) -> void:
 
 
 func _run() -> void:
-	var mundo := load("res://Mapa/main.tscn").instantiate() as Node3D
+	var mundo := preload("res://tests/MundoPrueba.gd").crear()
 	# El origen global no es cero: también prueba el umbral relativo de vacío.
 	mundo.position = Vector3(10, 20, 30)
 	root.add_child(mundo)

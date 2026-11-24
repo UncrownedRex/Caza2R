@@ -23,6 +23,7 @@ size = Vector3(5.0, 0.2, 9.0)
 
 [node name="Triceratops" type="CharacterBody3D" unique_id=390143329]
 script = ExtResource("2_triceratops")
+atraviesa_obstaculos_ambientales = true
 tabla_botin = ExtResource("3_botin")
 radio_botin = 3.4
 vida_maxima = 350.0

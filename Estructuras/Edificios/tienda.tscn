@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://xd8ak5lxud6t" path="res://Assets/Estructuras/Tienda.glb" id="1_k64ye"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_v0ik2"]
-size = Vector3(7.722412, 5.6360474, 6.4907837)
+size = Vector3(8.530457, 6.364044, 6.7743073)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_l7hni"]
 size = Vector3(0.3, 4, 0.3)
@@ -14,7 +14,7 @@ size = Vector3(0.3, 4, 0.3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.0021086, 0)
 
 [node name="ColisionTienda" type="CollisionShape3D" parent="." unique_id=263901215]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.020874023, 2.7618713, -0.15499878)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051239014, 3.1258698, -0.15016937)
 shape = SubResource("BoxShape3D_v0ik2")
 
 [node name="ColisionPoste" type="CollisionShape3D" parent="." unique_id=914104078]

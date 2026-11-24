@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Mapa/CreatureSpawnManager.gd" id="1_spawn"]
+[ext_resource type="Script" path="res://Mapa/CreatureActivationManager.gd" id="2_actividad"]
+[ext_resource type="Script" path="res://Mapa/EspecieCriatura.gd" id="3_especie"]
+[ext_resource type="Script" path="res://Mapa/ZonaPeligro.gd" id="zona_tipo"]
+[ext_resource type="Resource" path="res://Mapa/ZonasPeligro/bajo.tres" id="zona_bajo"]
+[ext_resource type="Resource" path="res://Mapa/ZonasPeligro/medio.tres" id="zona_medio"]
+[ext_resource type="Resource" path="res://Mapa/ZonasPeligro/alto.tres" id="zona_alto"]
+[ext_resource type="Resource" path="res://Animales/Alpaca/spawn_alpaca.tres" id="4_especie"]
+[ext_resource type="Resource" path="res://Animales/Vaca/spawn_vaca.tres" id="5_especie"]
+[ext_resource type="Resource" path="res://Animales/Venado/spawn_venado.tres" id="6_especie"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Brontosaurio/spawn_brontosaurio.tres" id="7_especie"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Estegosaurio/spawn_estegosaurio.tres" id="8_especie"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Parasaurio/spawn_parasaurio.tres" id="9_especie"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Reno/spawn_reno.tres" id="10_especie"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Toro/spawn_toro.tres" id="11_especie"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Triceratops/spawn_triceratops.tres" id="12_especie"]
+[ext_resource type="Resource" path="res://Dinosaurios/Carnivoros/Rex/spawn_rex.tres" id="13_especie"]
+[ext_resource type="Resource" path="res://Dinosaurios/Carnivoros/Velociraptor/spawn_velociraptor.tres" id="14_especie"]
+[ext_resource type="Resource" path="res://Enemigos/Arana/spawn_arana.tres" id="15_especie"]
+[ext_resource type="Resource" path="res://Enemigos/Avispa/spawn_avispa.tres" id="16_especie"]
+[ext_resource type="Resource" path="res://Enemigos/Zombie/spawn_zombie.tres" id="17_especie"]
+
+[node name="SpawnCriaturas" type="Node3D"]
+script = ExtResource("1_spawn")
+zonas = Array[ExtResource("zona_tipo")]([ExtResource("zona_bajo"), ExtResource("zona_medio"), ExtResource("zona_alto")])
+species = Array[ExtResource("3_especie")]([ExtResource("4_especie"), ExtResource("5_especie"), ExtResource("6_especie"), ExtResource("7_especie"), ExtResource("8_especie"), ExtResource("9_especie"), ExtResource("10_especie"), ExtResource("11_especie"), ExtResource("12_especie"), ExtResource("13_especie"), ExtResource("14_especie"), ExtResource("15_especie"), ExtResource("16_especie"), ExtResource("17_especie")])
+
+[node name="CreatureActivationManager" type="Node" parent="."]
+script = ExtResource("2_actividad")
+

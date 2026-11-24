@@ -34,7 +34,10 @@ func _physics_process(delta: float) -> void:
 	if not impacto.is_empty():
 		var objetivo := impacto.collider as Node
 		if objetivo != null and objetivo.has_method("recibir_danio"):
-			objetivo.recibir_danio(dano)
+			if objetivo.has_method("recibir_danio_desde"):
+				objetivo.recibir_danio_desde(dano, emisor if is_instance_valid(emisor) else null)
+			else:
+				objetivo.recibir_danio(dano)
 		queue_free()
 		return
 	global_position = siguiente

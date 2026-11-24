@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://cerxjg8dtbhq6"]
+
+[ext_resource type="PackedScene" uid="uid://cick53j0hs2ie" path="res://Assets/Enemigos/Avispa.glb" id="1_xtu4o"]
+
+[ext_resource type="Script" path="res://Enemigos/Avispa/avispa.gd" id="2_conducta"]
+[ext_resource type="Resource" path="res://Enemigos/Arana/botin_arana.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 0.15527344
+height = 0.89733887
+
+[node name="Avispa" type="CharacterBody3D" unique_id=251028941]
+script = ExtResource("2_conducta")
+tabla_botin = ExtResource("3_botin")
+ruta_animador = NodePath("Root Scene/AnimationPlayer")
+posicion_barra_vida = Vector3(0, 1.5, 0)
+animacion_quieto = &"WaspArmature|Wasp_Flying"
+animacion_caminar = &"WaspArmature|Wasp_Flying"
+animacion_correr = &"WaspArmature|Wasp_Flying"
+animacion_atacar = &"WaspArmature|Wasp_Attack"
+animacion_morir = &"WaspArmature|Wasp_Death"
+vida_maxima = 500.0
+distancia_vision = 30.0
+distancia_oido = 17.5
+velocidad_caminar = 2.5
+radio_deambulacion = 35.0
+limite_persecucion = 45.0
+dano_ataque = 15.0
+altura_vision = 0.8
+
+[node name="Root Scene" parent="." unique_id=985206834 instance=ExtResource("1_xtu4o")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=480687485]
+transform = Transform3D(0.75425285, 0.656584, 0, -0.656584, 0.75425285, 0, 0, 0, 1, 0.14016753, 0.8034056, 0)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[editable path="Root Scene"]
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8

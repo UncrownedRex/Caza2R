@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://rcufmx7k168"]
+
+[ext_resource type="PackedScene" uid="uid://srfm6bf0dblu" path="res://Assets/Estructuras/ParedRepisa.glb" id="1_xsnal"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(1.2009277, 1.5206299, 0.19970703)
+
+[node name="ParedRepisa" type="StaticBody3D" unique_id=1256485289]
+
+[node name="Root Scene" parent="." unique_id=33032012 instance=ExtResource("1_xsnal")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0.5785092)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1891014784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00036621094, 0.78804725, -0.0690918)
+shape = SubResource("BoxShape3D_pffs1")

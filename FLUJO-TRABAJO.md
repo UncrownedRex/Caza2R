@@ -1,106 +1,136 @@
-# Recomendaciones — beta jugable de Caza2R
+# Flujo de trabajo — Caza2R
 
-Plan propuesto desde el **8 de octubre hasta el 18 de noviembre de 2026**: seis sprints de siete días. Basado en el análisis del repositorio; las metas son propuestas, no funciones ya implementadas. Su viabilidad depende del tiempo disponible: si hay retrasos, reducir variedad y decoración antes que eliminar sistemas esenciales.
+## Validación pendiente antes de la fase 5
 
-## Objetivo y alcance de la beta
+- [ ] Recorrer pueblo, bosque y límites de peligro, incluyendo cruces durante el desvanecimiento.
+- [ ] Revisar desde el editor la interacción E con caballo y granjero desde ambos lados del puesto.
+- [ ] Evaluar legibilidad nocturna, sombras, niebla distante y estética en Forward Plus durante un ciclo completo.
+- [ ] Revisar apariciones en la periferia de la cámara y medir tiempos de fotograma durante recorridos largos.
 
-Completar este ciclo: **iniciar o cargar partida → salir del pueblo → combatir → recoger botín → regresar → vender y comprar → dormir → ver el resumen del día → repetir**.
 
-Alcance recomendado: un jugador, un mapa continuo con pueblo y tres zonas de peligro, casa para descansar, dos tiendas sencillas, tres ranuras de guardado, vida y stamina, tres espacios de acceso rápido y mochila por peso. Contenido inicial: bate, pistola y arco; un consumible de curación; carne, piel y huesos como recursos; un animal, un monstruo y un dinosaurio. Uno de los enemigos tendrá ataque de proyectil. Los modelos existentes sirven como punto de partida.
+Actualización de rendimiento del 21 de noviembre: objetivo de **60 criaturas**, generación más repartida, percepción/rutas reutilizadas y culling visual sin retirar colisiones. Audio protegido contra administradores o voces musicales duplicados; AmbienteBosque continúa junto a una sola pista. Clips configurados aislados sin copiar todo el catálogo de animaciones. Resultados ejecutados y medición posterior en [PROGRESO.md](PROGRESO.md). Las cifras anteriores conservan su fecha.
 
-El mapa debe sentirse amplio mediante recorridos y zonas diferenciadas; empezar con un terreno sencillo y ampliarlo después de probar navegación y rendimiento. Posponer multijugador, construcción, domesticación, fabricación compleja, mundo procedural y catálogo completo de criaturas. Son expansiones posteriores a esta beta.
+**Revisión del 22 de noviembre de 2026.** La fase 4 alcanzó el cierre técnico en Godot 4.6.1 Mono. Queda la aceptación humana del ciclo de juego, incluida la escucha al pasar del menú al mundo y a la pausa. [Estado de fase 4](Fase4.md) · [Pruebas](pruebas.md)
 
-## Reutilización de código recomendada
+El calendario original del 8 de octubre al 18 de noviembre queda como referencia histórica, no como una fecha de beta confirmada. La prioridad dedicada al mapa cambió el orden del desarrollo: parte del antiguo sprint 4 avanzó antes de terminar la economía del sprint 3. Las fases siguientes se cierran por entregas verificables; no se asignan nuevas fechas sin estimar el trabajo pendiente.
 
-Conservar el trabajo del bate como base de recogida, equipamiento y lanzamiento. Separar progresivamente esas responsabilidades del ataque específico y del script del jugador.
+## Objetivo de la beta
 
-| Sistema | Código compartido | Diferencias por datos o comportamiento |
+Completar el ciclo **iniciar o cargar → salir del pueblo → cazar → recoger → volver → vender/comprar → descansar → consultar el resumen → repetir**.
+
+Ya se puede combatir, recoger recursos, administrar 23 casillas y 30 kg, consumir PiernaPollo y recuperar pertenencias tras morir. Comercio, tres zonas de peligro, reposición/renovación de encuentros y descanso con resumen diario están implementados. La carga tras cerrar el proceso está verificada en Godot 4.6.1 .NET. Falta la aceptación humana del ciclo completo.
+
+Mantener un jugador y el mapa continuo actual. Bate, katana y pistola, araña, venado, Triceratops y Rex permiten validar la arquitectura existente. Los nuevos modelos de armas pueden integrarse después de cerrar el ciclo; el arco y el resto del catálogo no son requisitos para la primera beta. Multijugador, fabricación compleja, construcción, domesticación y mundo procedural quedan fuera de este alcance.
+
+## Estado real y evidencia
+
+| Área | Estado al revisar | Siguiente cierre |
 | --- | --- | --- |
-| Objetos | Ampliar `ItemData` con ID estable, categoría, peso, precio y máximo por pila; conservar `ItemMundo` para recoger y tirar. | Modelo, icono, peso y tamaño visual en recursos `.tres`. Cantidad y estado de cada ejemplar separados de la definición compartida. |
-| Armas y utilizables | Base con una operación común de uso, requisitos, tiempo entre usos y señales de resultado. | Ataque cuerpo a cuerpo, disparo y consumible implementan esa operación. Daño, alcance, munición y transformación en la mano se configuran por objeto. |
-| Enemigos | Base con vida, detección, estados de IA, navegación, muerte y botín. | Recurso de especie para modelo, escala, colisión, velocidad y estadísticas; comportamiento de ataque intercambiable para mordida, ácido o piedra. |
-| Jugador | Componentes pequeños para salud, stamina e inventario; HUD actualizado mediante señales. | El controlador conserva movimiento y cámara, y consulta los componentes para restricciones y acciones. |
-| Partida | Gestores de guardado, día y aparición con responsabilidades separadas. | Catálogos de objetos, zonas y tiendas configurados mediante datos. |
+| Movimiento, vida, stamina, armas y botín | Implementados; regresiones actuales aprobadas en PROGRESO.md | Ajustar equilibrio con el ciclo económico. |
+| Inventario, peso, cofre de muerte y curación | Implementados; recorrido actual 28/28 | Partida manual de recogida, carga, muerte y recuperación. |
+| Terrain3D y composición del mapa | Fase 1 cerrada: relieve, colisiones, rutas, capturas y rendimiento comprobados | Mantener pruebas al modificar el mapa. |
+| Colisiones de vegetación y rocas | Verificadas 68/68; 5,828 formas y 911 cuerpos | Mantener pruebas al editar obstáculos. |
+| Pueblo y personajes | NPC comerciales, casa/checkpoint y zona segura implementados | Partida manual y equilibrio del ciclo. |
+| Navegación y apariciones | Mallas sobre terreno/obstáculos y tres zonas con renovación gradual | Aceptación manual de recorridos y dificultad. |
+| Economía | Catálogos y transacciones atómicas; 135/135 en batería integrada | Aceptación manual y equilibrio de precios. |
+| Días y descanso | Implementados con resumen por eventos y renovación gradual | Aceptación manual de dos días y equilibrio de zonas. |
+| Menú completo y guardado | Implementados y probados en 4.6.1 .NET | Aceptación manual y beta exportada. |
+| Beta exportada | Sin validación registrada | Rendimiento medido, exportación y sesión completa. |
 
-Usar polimorfismo cuando cambie la conducta; usar datos cuando solo cambien estadísticas o apariencia. Evitar un script por especie y grandes condicionales por nombre. No hace falta construir un framework: primero dos variantes funcionales que demuestren que la base se reutiliza.
+Los resultados anteriores de otros sistemas conservan sus fechas. No equivalen a una nueva ejecución de toda la batería sobre Terrain3D. Véanse [PROGRESO.md](PROGRESO.md), [pruebas.md](pruebas.md) y [COLISIONES-TERRAIN3D.md](COLISIONES-TERRAIN3D.md).
 
-Decisión implementada el 16 de octubre: un único `Inventario` con 23 casillas (3 rápidas + 20 de mochila), una unidad por casilla y capacidad de 30 kg. El peso incluye la unidad equipada una sola vez. Las armas pueden pasar entre secciones; los recursos solo ocupan mochila. Menos de 24 kg permite velocidad normal; desde 24 hasta 30 se aplica un factor lineal a caminar y correr, conservando su diferencia. A 30 kg no hay desplazamiento voluntario ni salto, pero siguen cámara, gravedad e inventario. Se rechaza cualquier recogida que supere 30 kg. Las reservas de munición no usan casillas ni peso y conservan sus límites actuales. Las pilas quedan pospuestas por indicación del propietario.
+## Organización que debe conservar el trabajo siguiente
 
-## Sprints semanales
+- `Interfaz/Menu/MenuPrincipal.tscn` abre el juego. `Mapa/main.tscn` instancia jugador, criaturas, objetos, personajes y `Estructuras/Mapa/Mapa.tscn`.
+- `Estructuras/Mapa/Mapa.tscn`: terreno, entorno, luz, pueblo y generador de colisiones de instancias.
+- `Estructuras/Mapa/DataMap/`: 16 regiones binarias de Terrain3D. Son contenido del mapa, no caché descartable.
+- `Estructuras/Mapa/TerrainAssets.tres`: catálogo de 15 meshes y seis superficies. Los IDs enlazan las instancias persistidas; conservar su correspondencia al editar.
+- `Estructuras/Edificios/`: 17 escenas reutilizables de estructuras; `Estructuras/Naturaleza/`: escenas de vegetación y rocas. La tienda está ahora en `Estructuras/Edificios/tienda.tscn`.
+- `Personajes/Granjero.tscn` y `Personajes/Traficante.tscn`: cuerpos estáticos con área de proximidad, script comercial y catálogos integrados en fase 2.
+- `addons/terrain_3d/` y `demo/`: complemento Terrain3D 1.1.0 y sus ejemplos. Los ejemplos, incluidos scripts C#, no son sistemas propios de la partida.
 
-### Sprint 1 · 8–14 de octubre — base reutilizable y jugador
+Conservar las bases reutilizables: `ItemData`/`ItemMundo`, `ArmaBlanca`, `ArmaFuego`, `Consumible`, `Inventario`, `EstadisticasVitales` y `Enemigo`. Modelos, iconos, pesos y estadísticas van en datos; una conducta nueva justifica una clase derivada. Las futuras interfaces comerciales deben usar `player.abrir_interfaz()` y `cerrar_interfaz()`.
 
-- [x] Corregir iconos del HUD, asignación de `datos_item` al equipar y bandera `esta_equipado`; mover el ajuste de mano a datos de cada objeto.
-- [x] Usar acciones de entrada para los tres espacios. Al abrir interfaces, liberar el ratón y bloquear ataques y movimiento según corresponda.
-- [x] Incorporar vida, stamina, sus barras y regeneración; correr y atacar consumen stamina. Definir muerte y retorno a la casa con una penalización sencilla, por ejemplo perder parte del dinero. Por ahora la casa es el punto inicial del jugador; caer al vacío también causa muerte.
-- [x] Ampliar los datos de objetos y separar inventario/estadísticas del controlador sin reescribir todo el proyecto.
-- [x] Hacer que el bate aplique daño con alcance y tiempo entre golpes; un mismo golpe no debe dañar varias veces al mismo objetivo. Daño: 20; animación común de armas blancas: `CharacterArmature|Sword_Slash`. Validado con receptores de prueba; los enemigos jugables se incorporarán en el sprint 2.
+`Inventario` es la única fuente de pertenencias: índices 0–2 de barra y 3–22 de mochila. Modificar mediante su API; `items` y `barra_herramientas` son vistas de lectura. Cada unidad ocupa una casilla, sin pilas. Armas y consumibles admiten barra; recursos solo mochila. Capacidad 30 kg; velocidad normal hasta 24 y penalización lineal hasta quedar inmóvil a 30. La mano representa la unidad equipada sin duplicarla. Las reservas de munición son 15/200/30/40 desde fase 3, comienzan vacías y no ocupan casillas ni pesan.
 
-**Entrega verificable:** recoger, equipar, usar y tirar el bate; dañar un objetivo de prueba; agotar y recuperar stamina; morir y reaparecer sin bloquear la partida.
+## Fase 1 — integración del mapa terminada
 
-### Sprint 2 · 15–21 de octubre — combate y enemigos
+**Cerrada el 13 de noviembre de 2026. Siguiente trabajo: fase 2.**
 
-- [x] Crear enemigo base con estados: inactivo/patrulla, persecución, ataque, regreso y muerto. Incorporar navegación y límite de persecución.
-- [x] Integrar un animal, un monstruo y un dinosaurio mediante escenas que reutilicen la base. Las cuatro criaturas cargan y tienen colisiones y distancias propias; falta resolver las rutas entre las jaulas del mapa y los objetivos exteriores.
-- [x] Implementar ataques cuerpo a cuerpo y un ataque de proyectil enemigo. La araña usa un proyectil a distancia y conserva el golpe cercano.
-- [x] Añadir la pistola mediante `ArmaFuego` y `ArmaFuegoData`: disparo inmediato, bala visual compartida, cargador de 8 por ejemplar y recarga automática o con R de 1.2 segundos. Las armas nuevas empiezan descargadas; las reservas limitadas están separadas por categoría y se rellenan con cuatro cajas del spawn. El cañón sigue la mira y el HUD muestra cargador y reserva solo con arma de fuego equipada. Los impactos conservan el aviso de daño; `tests/pistola.gd` pasa 49 comprobaciones.
-- [x] Generar botín físico una sola vez al morir, eliminar cadáveres tras 10 segundos y conservar señales visuales básicas de daño y muerte. Las cantidades por criatura y la dispersión se verifican en `tests/sprint2_cierre.gd`.
-- [x] Implementar la pérdida de pertenencias y mochila física al morir. En el sprint 3, por ampliación del propietario, las armas pasan a guardarse junto a todo el inventario en la mochila recuperable; el dinero perdido conserva su objeto y cálculo originales.
+- [x] Terrain3D, catálogo y pueblo construidos; personajes y escenas naturales preparados.
+- [x] Relieve creado por el propietario, conservado y verificado mediante rango de alturas.
+- [x] Caja plana de 1000 × 1000 eliminada por el propietario; main ya no contiene esa forma.
+- [x] Colisiones de instancias actualizadas y verificadas, incluido cactus: 68/68.
+- [x] Colisión completa del suelo de Terrain3D para criaturas y objetos lejos de la cámara.
+- [x] Navegación horneada sobre relieve, edificios y obstáculos; componente conectado al pueblo, rutas largas con presupuesto de búsqueda suficiente y ataque corregido para pendientes.
+- [x] Inicio y reaparición en el pueblo, mirando a los suministros y salida; cuatro cajas y cuatro objetos iniciales a menos de 9 m.
+- [x] Apariciones ajustadas al suelo; Rex usa sus 55 de daño y visión a altura adecuada.
+- [x] Una sola luz direccional; capturas revisadas de pueblo, bosque y transición nieve/arena.
+- [x] Rutas de ida/regreso, recorrido físico por la salida, botín/cofre en pendiente y vacío: 33/33; criaturas físicas: 27/27; inventario: 87/87; recorrido de consumible: 28/28.
+- [x] Rendimiento medido con renderizado: Ryzen 7 5800X, RTX 3080, D3D12/Forward Plus, 1152 × 720. Tres vistas: medias 164–167 FPS, p95 de fotograma 15.1–15.3 ms, monitor de física 10.5–15.5 ms y memoria estática del motor 245.4–245.6 MiB.
 
-**Entrega verificable:** pasan las pruebas sin ventana de botín, pistola, combate, vida y proyectil. `tests/criaturas_fisica.gd` conserva cuatro fallos de persecución a través de recintos; la integración de navegación del mapa y la revisión visual en partida siguen pendientes. El estado detallado se registra en `PROGRESO.md`.
+**Entrega:** mapa integrado para comenzar la economía. Cierre detallado y regresiones en [PROGRESO.md](PROGRESO.md). La validación combina simulaciones físicas y revisión de capturas; no se afirma haber completado una partida humana de 30–45 minutos. La beta exportada y pruebas prolongadas conservan su fase propia.
 
-### Sprint 3 · 22–28 de octubre — mochila y economía
+**Mantenimiento:** ejecutar `tests/preparar_navegacion.gd` después de cambiar terreno, edificios o colisiones de instancias; conservar y versionar `Estructuras/Mapa/Navegacion.res`. Después ejecutar `terrain_colisiones`, `fase1_mapa` y `criaturas_fisica`. La generación es offline, no al iniciar cada partida. El radio de navegación común es 1 m; ampliar una criatura o estrechar un paso requiere volver a probar su paso físico, especialmente en dinosaurios grandes.
 
-Avance del **16 de octubre de 2026**: terminado y verificado el alcance solicitado de inventario y recuperación. El sprint completo de economía continúa pendiente.
+## Fase 2 — pueblo funcional y economía
 
-- [x] Ampliar `Inventario` a 20 espacios de mochila y 3 rápidos; interfaz con I, cursor, iconos y traslado mediante clic en origen/destino. Una unidad por casilla, sin apilar.
-- [x] Calcular el peso desde los mismos ejemplares, validar espacio/capacidad y mostrar la barra amarilla en el HUD. Pesos configurables en `ItemData` y `.tres`.
-- [x] Aplicar penalización progresiva desde 24 kg y bloqueo de desplazamiento a 30 kg; permitir abrir inventario y soltar con Q para recuperar movilidad.
-- [x] Recoger carne, piel, huesos y oro con E, mira, línea de visión y alcance de 2 m. Mantener el cuerpo si falla la inserción. Conservar recogida de armas por proximidad.
-- [x] Soltar la casilla bajo el cursor usando escenas físicas originales, espacio de aparición comprobado e impulso moderado. Mantener cargador y recarga de cada arma.
-- [x] Guardar las 23 casillas, incluidos huecos, armas y oro, en la mochila de muerte. Abrirla con E y recuperar por clic respetando peso y casillas; conservar dinero y reservas según su lógica previa.
-- [x] Ejecutar pruebas de inventario, armas, combate, vida, botín y criaturas; verificar captura del ratón y Q con ventana. Revisar una captura de ambas cuadrículas.
-- [ ] Completar una partida manual de recolección, carga, muerte y recuperación en el mapa real; revisar legibilidad y dispersión entre obstáculos.
-- [x] Añadir consumible de curación y validar sus existencias y límites de vida. PiernaPollo se recoge con E, se equipa, se tira y se consume manteniendo clic izquierdo un segundo; cura 25 sin superar la vida máxima. Verificado en `tests/sprint3_recorrido.gd`.
-- [ ] Incorporar comercio y catálogos de armas/munición y suministros/compra de botín, con validación de saldo, espacio y peso.
-- [ ] Completar pueblo y casa reutilizando `Estructuras/Tienda/tienda.tscn` y los modelos disponibles.
+- [x] Añadir interacción a los personajes existentes y abrir sus paneles mediante la API del jugador.
+- [x] Definir dos catálogos sencillos: armas/munición y suministros/compra de botín. Asociarlos a puestos o personajes ya colocados, sin exigir más edificios.
+- [x] Validar saldo, precio, casilla compatible y peso antes de confirmar cada compra. Una operación fallida conserva dinero y objetos; una exitosa se aplica una sola vez.
+- [x] Vender recursos y distinguir el oro como objeto del dinero del jugador. Recuperar el dinero físico perdido por su importe exacto mediante mira/E.
+- [x] Definir una casa funcional y una zona segura: la muralla por sí sola no garantiza seguridad frente a la IA.
+- [ ] Completar una salida manual con combate, recogida, carga, curación, muerte y recuperación; revisar la legibilidad de los paneles a varias resoluciones.
 
-**Entrega actual:** recoger recursos, administrar 23 casillas, equipar sin duplicar peso, llegar a la capacidad, soltar objetos, recuperar las pertenencias del cofre tras morir y consumir PiernaPollo para curarse. Resultados y archivos en `PROGRESO.md`. Quedan pendientes comercio, partida manual y guardado; el cofre conserva contenido durante la sesión. La navegación del mapa mantiene cuatro fallos previos entre jaulas y objetivos exteriores.
+**Entrega implementada:** vender botín, comprar suministros y volver a salir. Saldo insuficiente, mochila llena, exceso de peso y clics repetidos verificados automáticamente. Audio ambiental y efectos incorporados; detalles en FASE2-ECONOMIA-AUDIO.md. **Cierre manual pendiente:** completar la salida solicitada, escuchar el balance y aceptar comodidad/equilibrio. Casa6 fija reaparición; dormir y días permanecen en fase 3.
 
-**Flujo de validación de inventario:** importar con Godot; ejecutar `tests/inventario.gd` sin ventana para lógica/físicas y con ventana para captura del ratón y Q bajo el cursor. Ejecutar las regresiones de `sprint1`, `vitales`, `combate`, `pistola`, `enemigos`, `criaturas`, `sprint2_cierre` y `criaturas_fisica` cuando cambien sus sistemas. Modificar el contenido mediante la API de `Inventario`; las vistas `items` y `barra_herramientas` son de lectura. Añadir un objeto mediante sus datos y escena, sin condicionales por nombre en el controlador.
+## Fase 3 — encuentros, descanso y días
 
-### Sprint 4 · 29 de octubre–4 de noviembre — mapa y días
+Actualización del 21 de noviembre: ampliado el spawner existente de **60** criaturas con tres zonas, pesos y renovación por generación deseada. Descanso y estadísticas diarias integrados sin reiniciar el mapa. Véase [FASE3-ENCUENTROS-DIAS.md](FASE3-ENCUENTROS-DIAS.md).
 
-- Ampliar el escenario a un único mapa con pueblo seguro y tres zonas conectadas de dificultad creciente; revisar suelo, obstáculos y navegación.
-- Crear puntos/zonas de aparición con límites de enemigos vivos y distancias mínimas respecto al jugador y al pueblo; evitar apariciones dentro de obstáculos.
-- Mantener activos principalmente los enemigos cercanos y limitar cadáveres, proyectiles y objetos abandonados.
-- Empezar en Día 1. Para esta beta, dormir en casa cierra el día: mostrar bajas, botín obtenido, dinero ganado/gastado y avanzar el contador. La iluminación día/noche es secundaria.
-- Renovar encuentros al cambiar de día y ajustar recompensas para que comprar suministros permita nuevas salidas.
+- [x] Zonas de aparición con presupuesto total 60, separación física, exclusión del pueblo y obstáculos y validación sobre el terreno real.
+- [x] Tres zonas configuradas, encuentros generados y rutas de ida/regreso/locales verificadas en simulación. Aceptación humana de recorridos y dificultad pendiente.
+- [x] Día 1 inicial; dormir en Casa6 cierra el día y muestra bajas, recursos, ingresos, gastos, recuperación monetaria y nuevo contador.
+- [x] Renovación gradual con población acotada, sin duplicar recompensas ni borrar mochilas o botín.
+- [x] Activación 100/110 m, cadáveres temporales y limpieza de proyectiles; paneles ocultos y armas del suelo sin consultas innecesarias. Pertenencias persistentes se conservan durante la sesión, sin caducidad inventada.
+- [ ] Aceptar manualmente dos días completos, equilibrio, escucha y sesión prolongada con combate en las tres zonas.
 
-**Entrega verificable:** completar Día 1 y Día 2, con resumen correcto, pueblo seguro y encuentros renovados; recorrer el mapa sin quedar atrapado por colisiones o navegación.
+**Entrega:** completar dos días con resumen correcto, pueblo seguro y encuentros renovados. Iluminación dinámica día/noche es secundaria frente al avance funcional del día.
 
-### Sprint 5 · 5–11 de noviembre — menú y guardado
+## Fase 4 — menú y guardado
 
-- Crear menú principal con nueva partida, cargar y salir; mostrar tres ranuras con día, fecha y estado vacío/ocupado. Añadir pausa con continuar, guardar y volver al menú.
-- Guardar en `user://` usando IDs estables y versión del formato: día, dinero, vida/stamina, inventario, cantidades, estado de armas y referencias de la barra.
-- Elegir un alcance manejable: guardar desde la casa/pueblo y restaurar allí. Regenerar enemigos y botín temporal del campo al cargar, explicándolo en la interfaz; no intentar serializar cada nodo del mundo para esta beta.
-- Registrar el estado persistente necesario para evitar repetir el resumen diario o entregar recompensas dos veces. Incorporar escritura temporal con reemplazo y copia de respaldo; manejar archivos dañados sin cerrar el juego.
-- Definir el esquema de datos desde el sprint 1, aunque la implementación completa ocurra aquí.
+- [x] Menú principal 3D, tres ranuras con metadatos, mezcla de audio y menú Escape con pausa global.
+- [x] Guardar en `user://` con versión de formato e IDs estables: día, saldo, vida/stamina, contenido y posiciones del inventario, slot activo, cargadores, recargas pendientes y reservas.
+- [x] Guardado en casa/pueblo y restauración segura. Se conservan mochilas y dinero recuperable. La interfaz explica la renovación del campo.
+- [x] Evitar que cargar repita resúmenes o recompensas; usar escritura temporal, reemplazo y copia de respaldo. Un archivo dañado debe producir un mensaje y permitir continuar.
+- [x] Rechazar contenido Variant malformado con huella válida, verificar la reapertura en otro proceso y revisar el cierre de audio.
+- [ ] Aceptación humana del recorrido de comercio, combate, descanso, guardado en el pueblo y reapertura, con comparación del estado y escucha del menú y la pausa.
 
-**Entrega verificable:** crear tres partidas independientes, cerrar el juego y recuperar cada una; conservar dinero, día e inventario sin duplicaciones, y manejar una ranura dañada con un mensaje claro.
+**Entrega:** crear tres partidas independientes, cerrar, recuperar cada una sin duplicaciones y manejar una ranura dañada. La persistencia de Terrain3D es contenido del proyecto; no sustituye al guardado del progreso del jugador.
 
-### Sprint 6 · 12–18 de noviembre — estabilización y beta
+## Fase 5 — estabilización y entrega de beta
 
-- Congelar funciones nuevas y corregir fallos que impidan completar el ciclo de juego.
-- Ajustar daño, stamina, peso, precios, botín y apariciones; incluir indicaciones breves de controles y objetivos.
-- Revisar rendimiento en un equipo objetivo concreto; fijar un presupuesto de enemigos activos y simplificar mapa/efectos si es necesario.
-- Preparar y probar una exportación para Windows fuera del editor; comprobar importaciones y permisos/licencias de los recursos incluidos.
-- Probar una sesión de 30–45 minutos con varios días, muerte, sobrecarga, compras y cargas de partida; pedir a otra persona que complete el ciclo sin ayuda.
+- [ ] Congelar funciones nuevas y resolver bloqueos del ciclo completo.
+- [ ] Ajustar daño, stamina, carga, botín, precios y encuentros con partidas reales; integrar armas adicionales solo si no retrasa este cierre.
+- [ ] Comprobar HUD, controles y objetivo inicial con otra persona que no conozca el proyecto.
+- [ ] Preparar exportación Windows, incluir las bibliotecas necesarias de Terrain3D y revisar licencias de los modelos/texturas. Existe licencia del complemento; no se ha acreditado la de todos los assets.
+- [ ] Probar la exportación fuera del editor y una sesión de 30–45 minutos con al menos tres días, compras, muerte y carga de partida.
 
-**Entrega verificable:** beta exportada que permite iniciar/cargar, cazar, comerciar, descansar y continuar durante al menos tres días sin fallos bloqueantes ni pérdida de progreso.
+**Entrega:** beta exportada que permite iniciar/cargar, cazar, comerciar, descansar y continuar sin bloqueos ni pérdida de progreso.
 
-## Prioridades si falta tiempo
+## Cómo validar cada cambio
 
-Reservar el final de cada sprint para probar su entrega y resolver errores. Mantener como imprescindibles combate, vida/stamina, inventarios, peso, comercio, días, menú y guardado. Reducir primero número de armas/especies, extensión decorada del mapa, animaciones especiales e iluminación avanzada; conservar al menos una variante de animal, monstruo y dinosaurio y un ataque a distancia para demostrar la arquitectura.
+Usar Godot compatible con el proyecto y Terrain3D instalado. En esta revisión se utilizó **Godot 4.7.2 Mono**. Ajustar la ruta local cuando cambie:
 
-Las comprobaciones más valiosas son límites de peso, consumo de munición, transacciones sin saldo, botín único y guardado/carga sin duplicaciones. La beta se considera alcanzada cuando el ciclo completo resulta entendible y repetible, aunque todavía tenga gráficos provisionales y equilibrio pendiente.
+```powershell
+$godotCaza = 'C:/Users/prisp/OneDrive/Documentos/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe'
+& $godotCaza --headless --path . --script res://tests/terrain_colisiones.gd --log-file .godot/terrain-tests.log
+& $godotCaza --headless --path . --script res://tests/sprint3_recorrido.gd --log-file .godot/recorrido-tests.log
+& $godotCaza --headless --path . --quit-after 180 --log-file .godot/main-startup.log
+```
+
+Ejecutar las pruebas que cubran el sistema modificado. Para inventario: `tests/inventario.gd` y recorrido; para armas/vida: `sprint1`, `vitales`, `combate`, `pistola`; para criaturas: `enemigos`, `criaturas`, `criaturas_fisica` y `sprint2_cierre`. Revisar las expectativas que dependen del suelo plano o posiciones antiguas, sin eliminar comprobaciones de comportamiento para obtener un resultado verde.
+
+Tras modificar terreno, catálogo o colisiones, ejecutar `terrain_colisiones`, arrancar main y revisar una partida con el renderizado habitual Forward Plus/D3D12. Para la prueba aislada del ratón en inventario se usó históricamente OpenGL Compatibility; eso no acredita el aspecto ni rendimiento de Terrain3D. Si se cambian instancias durante una partida, llamar a `generate_instance_collisions()` después; el generador no las sondea por fotograma.
+
+Registrar fecha, versión, comprobaciones, fallos y límites en PROGRESO.md/pruebas.md. Conservar las regiones, UID y trabajo existente del propietario. Fases 3 y 4 implementadas. Siguiente cierre pendiente de aceptación manual del ciclo y estabilización de la beta. Mantener navegación y pruebas al editar el contenido.

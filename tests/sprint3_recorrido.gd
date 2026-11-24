@@ -42,7 +42,7 @@ func soltar(accion: StringName) -> void:
 
 
 func _ejecutar() -> void:
-	mundo = (load("res://Mapa/main.tscn") as PackedScene).instantiate()
+	mundo = preload("res://tests/MundoPrueba.gd").crear()
 	root.add_child(mundo)
 	current_scene = mundo
 	jugador = mundo.get_node("Player")
@@ -143,4 +143,4 @@ func _ejecutar() -> void:
 	mundo.queue_free()
 	await process_frame
 	print("Recorrido sprint 3: %d comprobaciones, %d fallos." % [comprobaciones, fallos])
-	quit(1 if fallos else 0)
+	root.get_node("Sesion").salir(1 if fallos else 0)

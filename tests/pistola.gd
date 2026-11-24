@@ -38,7 +38,7 @@ func crear_cuerpo(mundo: Node3D, posicion: Vector3, receptor: bool = true) -> St
 
 
 func _probar() -> void:
-	var mundo := (load("res://Mapa/main.tscn") as PackedScene).instantiate() as Node3D
+	var mundo := preload("res://tests/MundoPrueba.gd").crear()
 	root.add_child(mundo)
 	current_scene = mundo
 	await physics_frame
@@ -138,7 +138,9 @@ func _probar() -> void:
 	comprobar(jugador.state_machine.get_current_node() == &"CharacterArmature|Idle_Gun_Pointing", "Al terminar el disparo debe volver al reposo de pistola.")
 	var pared := crear_cuerpo(mundo, origen + direccion * 2.5, false)
 	await physics_frame
-	await create_timer(0.4).timeout
+	# La cadencia usa reloj real; un Timer puede avanzar más deprisa en headless.
+	while Time.get_ticks_usec() < datos.proximo_disparo_usec:
+		await process_frame
 	jugador.usar_item_equipado()
 	comprobar(datos.municion_actual == 6 and receptor.impactos == 1, "La pared debe detener el rayo antes del receptor.")
 	comprobar(get_nodes_in_group("NumerosDanio").size() == 1, "La pared no debe mostrar números de daño.")

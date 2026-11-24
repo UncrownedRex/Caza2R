@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://ixi4v50rn6ih"]
 
+[ext_resource type="Script" path="res://Interfaz/Menu/Menu.gd" id="menu_pausa"]
+
 [ext_resource type="Script" uid="uid://b7vxhtady12n8" path="res://Personajes/Player/player.gd" id="1_onrkg"]
 [ext_resource type="PackedScene" uid="uid://jxwr64byi74i" path="res://Assets/Personaje/PersonajeMasculino.glb" id="2_i3pqv"]
 [ext_resource type="Script" uid="uid://c77ei5bl3sdd6" path="res://Personajes/EstadisticasVitales.gd" id="3_estadisticas"]
@@ -8,6 +10,10 @@
 [ext_resource type="Script" path="res://Personajes/MunicionJugador.gd" id="6_municion"]
 [ext_resource type="PackedScene" path="res://Personajes/Player/ui_inventario.tscn" id="7_ui_inventario"]
 [ext_resource type="Script" path="res://Personajes/Player/InteraccionRecursos.gd" id="8_interaccion"]
+[ext_resource type="Script" path="res://Personajes/Player/mira_telescopica.gd" id="9_mira_telescopica"]
+[ext_resource type="Script" path="res://Personajes/ComercioJugador.gd" id="10_comercio"]
+[ext_resource type="Script" path="res://Personajes/Player/ui_comercio.gd" id="11_ui_comercio"]
+[ext_resource type="Script" path="res://Personajes/Player/ui_casa.gd" id="12_ui_casa"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_peso"]
 bg_color = Color(0.95, 0.78, 0.16, 1)
@@ -159,6 +165,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_hud")
+
+[node name="MiraTelescopica" type="Control" parent="CanvasLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_mira_telescopica")
 
 [node name="Mira" type="Control" parent="CanvasLayer/HUD"]
 layout_mode = 1
@@ -432,55 +449,21 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Fondo" type="ColorRect" parent="CanvasLayer/MenuJuego" unique_id=1550713618]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 0.5)
-
-[node name="Panel" type="Panel" parent="CanvasLayer/MenuJuego" unique_id=2025435902]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -80.0
-offset_right = 160.0
-offset_bottom = 80.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/MenuJuego/Panel" unique_id=1010752180]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 20.0
-offset_right = -24.0
-offset_bottom = -20.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 16
-alignment = 1
-
-[node name="Titulo" type="Label" parent="CanvasLayer/MenuJuego/Panel/VBoxContainer" unique_id=1208543881]
-layout_mode = 2
-text = "Caza2R"
-horizontal_alignment = 1
-
-[node name="Continuar" type="Button" parent="CanvasLayer/MenuJuego/Panel/VBoxContainer" unique_id=70709534]
-layout_mode = 2
-text = "Volver al juego"
+script = ExtResource("menu_pausa")
+es_pausa = true
 
 [node name="UIInventario" parent="CanvasLayer" instance=ExtResource("7_ui_inventario")]
+
+[node name="UIComercio" type="Control" parent="CanvasLayer"]
+visible = false
+script = ExtResource("11_ui_comercio")
+
+[node name="UICasa" type="Control" parent="CanvasLayer"]
+visible = false
+script = ExtResource("12_ui_casa")
+
+[node name="ComercioJugador" type="Node" parent="."]
+script = ExtResource("10_comercio")
 
 [node name="BarraConsumo" type="ProgressBar" parent="CanvasLayer/HUD"]
 visible = false

@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://ctawkiv8q853g"]
+
+[ext_resource type="PackedScene" uid="uid://beup0cxatng71" path="res://Assets/Armas/Escopeta.glb" id="1_1uywq"]
+[ext_resource type="Script" path="res://Objetos/ArmaFuego.gd" id="2_arma_fuego"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_v0ik2"]
+radius = 1.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v0ik2"]
+size = Vector3(1.4232788, 0.16418457, 0.04711914)
+
+[node name="Escopeta" type="RigidBody3D" unique_id=1017069344]
+script = ExtResource("2_arma_fuego")
+
+[node name="BocaCanon" type="Marker3D" parent="."]
+position = Vector3(0.74, 0.04, 0)
+
+[node name="Area3D" type="Area3D" parent="." unique_id=914747871]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1414282889]
+shape = SubResource("SphereShape3D_v0ik2")
+
+[node name="Root Scene" parent="." unique_id=1545706531 instance=ExtResource("1_1uywq")]
+transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, -0.31741923, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=792323987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0362854, 0.006286621, 0.005493164)
+shape = SubResource("BoxShape3D_v0ik2")

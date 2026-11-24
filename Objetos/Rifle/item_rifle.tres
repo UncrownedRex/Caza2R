@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ArmaFuegoData" format=3]
+
+[ext_resource type="Script" path="res://Objetos/ArmaFuegoData.gd" id="1_datos"]
+[ext_resource type="PackedScene" path="res://Objetos/Rifle/Rifle.tscn" id="2_escena"]
+[ext_resource type="Texture2D" path="res://Objetos/Rifle/Rifle_Icono.png" id="3_icono"]
+
+[resource]
+script = ExtResource("1_datos")
+id_item = &"rifle"
+nombre = "Rifle"
+categoria = 2
+peso = 4.5
+precio = 900
+icono = ExtResource("3_icono")
+escena_mundo = ExtResource("2_escena")
+danio = 100.0
+alcance = 400.0
+capacidad_cargador = 1
+categoria_municion = 0
+tiempo_entre_disparos = 1.3
+tiempo_recarga = 2.8
+punto_empunadura = Vector3(-0.55, 0.02, -0.02)
+rotacion_apuntado_grados = Vector3(0, 90, 0)
+escala_mano = Vector3(0.01, 0.01, 0.01)
+mira_telescopica = true
+fov_mira = 18.0
+desplazamiento_mira = Vector2(-0.00625, 0)
+

@@ -142,6 +142,19 @@ func trasladar_a_mochila_muerte(destino: Inventario) -> bool:
 	return true
 
 
+# La sesión prepara y valida las unidades antes de publicar el cambio completo.
+func restaurar_casillas(unidades: Array[ItemData], activo: int) -> void:
+	for item in _items:
+		if item != null:
+			item.changed.disconnect(_notificar)
+	_items = unidades
+	slot_activo = activo
+	for item in _items:
+		if item != null:
+			item.changed.connect(_notificar)
+	_notificar()
+
+
 func multiplicador_movimiento() -> float:
 	var inicio := capacidad_peso * 0.8
 	return clampf((capacidad_peso - peso_total) / (capacidad_peso - inicio), 0.0, 1.0)
@@ -158,6 +171,10 @@ func cambiar_slot_activo(nuevo_slot: int) -> bool:
 func _notificar() -> void:
 	contenido_cambiado.emit()
 	peso_cambiado.emit(peso_total, capacidad_peso)
+
+
+func notificar_cambios() -> void:
+	_notificar()
 
 
 static func formatear_peso(valor: float) -> String:

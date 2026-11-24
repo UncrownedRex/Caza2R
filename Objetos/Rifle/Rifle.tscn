@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://4kgqf27u0l6x"]
+
+[ext_resource type="PackedScene" uid="uid://btgxw64yjragt" path="res://Assets/Armas/Rifle.glb" id="1_1m1xk"]
+[ext_resource type="Script" path="res://Objetos/ArmaFuego.gd" id="2_arma_fuego"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_v0ik2"]
+radius = 1.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v0ik2"]
+size = Vector3(2.0041504, 0.11773682, 0.09350586)
+
+[node name="Rifle" type="RigidBody3D" unique_id=1548469417]
+script = ExtResource("2_arma_fuego")
+
+[node name="BocaCanon" type="Marker3D" parent="."]
+position = Vector3(1.08, 0.09, -0.02)
+
+[node name="Rifle" parent="." unique_id=95748732 instance=ExtResource("1_1m1xk")]
+transform = Transform3D(0.17, 0, 0, 0, 0.17, 0, 0, 0, 0.17, -0.077141106, 0, 0)
+
+[node name="Area3D" type="Area3D" parent="." unique_id=2011367461]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1851619447]
+shape = SubResource("SphereShape3D_v0ik2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=39204462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0670166, 0.07144165, -0.021118164)
+shape = SubResource("BoxShape3D_v0ik2")

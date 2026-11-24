@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://blq72hk47l8mv"]
+
+[ext_resource type="PackedScene" uid="uid://d8wakkioo0jw" path="res://Assets/Estructuras/Barracas.glb" id="1_2us82"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(1.6430054, 2.1230469, 1.7227783)
+
+[node name="Barracas" type="StaticBody3D" unique_id=1742482366]
+
+[node name="Root Scene" parent="." unique_id=458042126 instance=ExtResource("1_2us82")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=384815473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03286743, 1.033309, 0.01763916)
+shape = SubResource("BoxShape3D_pffs1")

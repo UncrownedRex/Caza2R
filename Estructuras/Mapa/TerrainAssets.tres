@@ -1,0 +1,221 @@
+[gd_resource type="Terrain3DAssets" format=3 uid="uid://csw07yyw5wmqc"]
+
+[ext_resource type="PackedScene" uid="uid://cemq066usxs6i" path="res://Estructuras/Naturaleza/Arbol2.tscn" id="1_luq46"]
+[ext_resource type="PackedScene" uid="uid://bpe2l1nd1rfrg" path="res://Estructuras/Naturaleza/ArbolMuerto.tscn" id="2_4cprx"]
+[ext_resource type="PackedScene" uid="uid://ci7p8o54vhcyq" path="res://Estructuras/Naturaleza/Palmera.tscn" id="3_dcoku"]
+[ext_resource type="PackedScene" uid="uid://cqgmib0w6ibbf" path="res://Estructuras/Naturaleza/Planta1.tscn" id="4_2g5ka"]
+[ext_resource type="PackedScene" uid="uid://cmd4logm7tkf5" path="res://Estructuras/Naturaleza/Cactus.tscn" id="4_od3er"]
+[ext_resource type="PackedScene" uid="uid://dleh30t5uxsdc" path="res://Estructuras/Naturaleza/Planta2.tscn" id="5_od3er"]
+[ext_resource type="PackedScene" uid="uid://b3u2o1xwyogy0" path="res://Estructuras/Naturaleza/Planta3.tscn" id="6_at5aw"]
+[ext_resource type="PackedScene" uid="uid://b8rfpviriecdj" path="res://Estructuras/Naturaleza/Roca1.tscn" id="7_6ig00"]
+[ext_resource type="PackedScene" uid="uid://c56mu0lurayem" path="res://Estructuras/Naturaleza/Roca2.tscn" id="8_pkwfm"]
+[ext_resource type="PackedScene" uid="uid://bsaktccyshej5" path="res://Estructuras/Naturaleza/Roca3.tscn" id="9_lo3l2"]
+[ext_resource type="PackedScene" uid="uid://cu4pftjvrhimr" path="res://Estructuras/Naturaleza/Pino1.tscn" id="10_wh015"]
+[ext_resource type="PackedScene" uid="uid://basrxwnwi6uf7" path="res://Estructuras/Naturaleza/Tocon.tscn" id="11_jd8lm"]
+[ext_resource type="PackedScene" uid="uid://nrh8mtsnn1oa" path="res://Assets/Naturaleza/Pasto2.glb" id="12_mlf0u"]
+[ext_resource type="PackedScene" uid="uid://dhog5f4hwqv2x" path="res://Estructuras/Naturaleza/CaminoRoca.tscn" id="13_2g5ka"]
+[ext_resource type="Texture2D" uid="uid://bo2yvhxeakdti" path="res://Estructuras/Mapa/Texturas/Pasto/Poliigon_GrassPatchyGround_4585_BaseColor.jpg" id="13_jr0lj"]
+[ext_resource type="Texture2D" uid="uid://dphfvhheco5ee" path="res://Estructuras/Mapa/Texturas/Pasto/Poliigon_GrassPatchyGround_4585_Normal.png" id="14_1towe"]
+[ext_resource type="Texture2D" uid="uid://bjh55b8thmg6b" path="res://Estructuras/Mapa/Texturas/Tierra/GroundDirtRocky020_COL_1K.jpg" id="15_rwac7"]
+[ext_resource type="Texture2D" uid="uid://t8g01xlmcb3g" path="res://Estructuras/Mapa/Texturas/Tierra/GroundDirtRocky020_NRM_1K.jpg" id="16_batjw"]
+[ext_resource type="Texture2D" uid="uid://bwgdn72piftv4" path="res://Estructuras/Mapa/Texturas/Piedras/StoneBricksSplitface001_COL_1K.jpg" id="17_cpj2i"]
+[ext_resource type="Texture2D" uid="uid://xdnuqrxy0u5y" path="res://Estructuras/Mapa/Texturas/Piedras/StoneBricksSplitface001_NRM_1K.jpg" id="18_in4x6"]
+[ext_resource type="Texture2D" uid="uid://5u2gefjoca3f" path="res://Estructuras/Mapa/Texturas/Arenas/GroundSand005_COL_1K.jpg" id="19_ml10g"]
+[ext_resource type="Texture2D" uid="uid://cfdfr6f4trsfl" path="res://Estructuras/Mapa/Texturas/Arenas/GroundSand005_NRM_1K.jpg" id="20_7owpj"]
+[ext_resource type="Texture2D" uid="uid://cf3hst5tc3yd3" path="res://Estructuras/Mapa/Texturas/Roca1/seaside_rock_diff_1k.jpg" id="21_okbk2"]
+[ext_resource type="Texture2D" uid="uid://dp2208nw6s1xh" path="res://Estructuras/Mapa/Texturas/Nieve/snow_02_diff_1k.jpg" id="22_icqge"]
+[ext_resource type="Texture2D" path="res://Estructuras/Mapa/Texturas/Roca1/normal_terrain.res" id="23_roca_normal"]
+[ext_resource type="Texture2D" path="res://Estructuras/Mapa/Texturas/Nieve/normal_terrain.res" id="24_nieve_normal"]
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_jxxus"]
+name = "Arbol2"
+scene_file = ExtResource("1_luq46")
+density = 10.0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_ivhy4"]
+name = "ArbolMuerto"
+id = 1
+scene_file = ExtResource("2_4cprx")
+density = 0.1
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_0bg22"]
+name = "Palmera"
+id = 2
+scene_file = ExtResource("3_dcoku")
+density = 0.67
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_ci7bu"]
+name = "Cactus"
+id = 3
+scene_file = ExtResource("4_od3er")
+density = 0.01
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_imrth"]
+name = "Planta1"
+id = 4
+scene_file = ExtResource("4_2g5ka")
+density = 10.0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_djsp0"]
+name = "Planta2"
+id = 5
+scene_file = ExtResource("5_od3er")
+density = 5.5900106
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_ik1gt"]
+name = "Planta3"
+id = 6
+scene_file = ExtResource("6_at5aw")
+density = 0.1
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_at5aw"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_6ig00"]
+id = 7
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_at5aw")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_0sqsr"]
+name = "Roca1"
+id = 8
+scene_file = ExtResource("7_6ig00")
+density = 0.36314335
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_trndq"]
+name = "Roca2"
+id = 9
+scene_file = ExtResource("8_pkwfm")
+density = 0.07
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_hdm64"]
+name = "Roca3"
+id = 10
+scene_file = ExtResource("9_lo3l2")
+density = 0.01
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_q6f7m"]
+name = "Pino1"
+id = 11
+scene_file = ExtResource("10_wh015")
+density = 0.028695865
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_5sugd"]
+name = "Tocon"
+id = 12
+scene_file = ExtResource("11_jd8lm")
+height_offset = 0.4
+density = 0.5
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_al7o5"]
+name = "Ramita"
+id = 13
+scene_file = ExtResource("12_mlf0u")
+density = 1.575
+cast_shadows = 0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_od3er"]
+name = "CaminoRoca"
+id = 14
+scene_file = ExtResource("13_2g5ka")
+density = 1.0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_icmpm"]
+name = "Poliigon_GrassPatchyGround_4585_BaseColor"
+albedo_texture = ExtResource("13_jr0lj")
+normal_texture = ExtResource("14_1towe")
+uv_scale = 0.2
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_0n05l"]
+name = "GroundDirtRocky020_GLOSS_1K"
+id = 1
+albedo_texture = ExtResource("15_rwac7")
+normal_texture = ExtResource("16_batjw")
+uv_scale = 0.3
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_711bv"]
+name = "GroundDirtRocky020_GLOSS_1K"
+id = 2
+albedo_texture = ExtResource("17_cpj2i")
+normal_texture = ExtResource("18_in4x6")
+uv_scale = 1.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_nweh8"]
+name = "BrownRock09_1K_AO"
+id = 3
+albedo_texture = ExtResource("19_ml10g")
+normal_texture = ExtResource("20_7owpj")
+uv_scale = 0.5
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_a2s1u"]
+name = "seaside_rock_diff_1k"
+id = 4
+albedo_texture = ExtResource("21_okbk2")
+normal_texture = ExtResource("23_roca_normal")
+uv_scale = 0.09
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_hjxku"]
+name = "snow_02_diff_1k"
+id = 5
+albedo_texture = ExtResource("22_icqge")
+normal_texture = ExtResource("24_nieve_normal")
+uv_scale = 0.05
+
+[resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_jxxus"), SubResource("Terrain3DMeshAsset_ivhy4"), SubResource("Terrain3DMeshAsset_0bg22"), SubResource("Terrain3DMeshAsset_ci7bu"), SubResource("Terrain3DMeshAsset_imrth"), SubResource("Terrain3DMeshAsset_djsp0"), SubResource("Terrain3DMeshAsset_ik1gt"), SubResource("Terrain3DMeshAsset_6ig00"), SubResource("Terrain3DMeshAsset_0sqsr"), SubResource("Terrain3DMeshAsset_trndq"), SubResource("Terrain3DMeshAsset_hdm64"), SubResource("Terrain3DMeshAsset_q6f7m"), SubResource("Terrain3DMeshAsset_5sugd"), SubResource("Terrain3DMeshAsset_al7o5"), SubResource("Terrain3DMeshAsset_od3er")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_icmpm"), SubResource("Terrain3DTextureAsset_0n05l"), SubResource("Terrain3DTextureAsset_711bv"), SubResource("Terrain3DTextureAsset_nweh8"), SubResource("Terrain3DTextureAsset_a2s1u"), SubResource("Terrain3DTextureAsset_hjxku")])

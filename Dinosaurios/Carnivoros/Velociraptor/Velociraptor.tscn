@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://doaqd5ue32xtb"]
+
+[ext_resource type="PackedScene" uid="uid://c6vgm2y05up8w" path="res://Assets/Animales/Velociraptor.glb" id="1_nf2sy"]
+
+[ext_resource type="Script" path="res://Dinosaurios/Carnivoros/Carnivoro.gd" id="2_conducta"]
+[ext_resource type="Resource" path="res://Dinosaurios/Carnivoros/Rex/botin_rex.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 0.3876953
+height = 1.6188965
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l7hni"]
+radius = 0.21875
+height = 0.9099121
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_apoyo"]
+size = Vector3(0.5, 0.2, 1.0)
+
+[node name="Velociraptor" type="CharacterBody3D" unique_id=1187119932]
+script = ExtResource("2_conducta")
+tabla_botin = ExtResource("3_botin")
+ruta_animador = NodePath("Root Scene/AnimationPlayer")
+posicion_barra_vida = Vector3(0, 2.5, 0)
+animacion_quieto = &"Armature|Velociraptor_Idle"
+animacion_caminar = &"Armature|Velociraptor_Walk"
+animacion_correr = &"Armature|Velociraptor_Run"
+animacion_atacar = &"Armature|Velociraptor_Attack"
+animacion_morir = &"Armature|Velociraptor_Death"
+vida_maxima = 650.0
+color_barra_vida = Color(0.95, 0.8, 0.1, 1)
+distancia_vision = 40.0
+distancia_oido = 28.0
+velocidad_caminar = 3.5
+velocidad_correr = 9.0
+radio_deambulacion = 40.0
+limite_persecucion = 80.0
+dano_ataque = 55.0
+alcance_ataque = 2.2
+
+[node name="Root Scene" parent="." unique_id=1423582005 instance=ExtResource("1_nf2sy")]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1543589694]
+transform = Transform3D(1, 0, 0, 0, 0.18658678, -0.9824385, 0, 0.9824385, 0.18658678, 0, 1.121793, 0.30519718)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1567220824]
+transform = Transform3D(1, 0, 0, 0, 0.7877884, -0.6159459, 0, 0.6159459, 0.7877884, -1.1920929e-07, 1.5551194, 1.2050014)
+shape = SubResource("CapsuleShape3D_l7hni")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=991301073]
+transform = Transform3D(1, 0, 0, 0, -0.18462762, -0.9828085, 0, 0.9828085, -0.18462762, 0, 1.7885317, 1.6313263)
+shape = SubResource("CapsuleShape3D_l7hni")
+
+[editable path="Root Scene"]
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+
+[node name="ColisionSuelo" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, 0)
+shape = SubResource("BoxShape3D_apoyo")

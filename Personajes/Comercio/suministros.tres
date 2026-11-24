@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CatalogoComercial" format=3]
+
+[ext_resource type="Script" path="res://Personajes/CatalogoComercial.gd" id="1"]
+[ext_resource type="Script" path="res://Personajes/OfertaComercial.gd" id="2"]
+[ext_resource type="Script" path="res://Objetos/ItemData.gd" id="3"]
+[ext_resource type="Resource" path="res://Objetos/Consumibles/item_pierna_pollo.tres" id="pollo"]
+[ext_resource type="Resource" path="res://Objetos/Recursos/item_carne.tres" id="carne"]
+[ext_resource type="Resource" path="res://Objetos/Recursos/item_hueso.tres" id="hueso"]
+[ext_resource type="Resource" path="res://Objetos/Recursos/item_piel.tres" id="piel"]
+
+[ext_resource type="Resource" path="res://Objetos/Recursos/item_oro.tres" id="oro"]
+
+[sub_resource type="Resource" id="pollo"]
+script = ExtResource("2")
+id = &"pierna_pollo"
+item = ExtResource("pollo")
+
+[resource]
+script = ExtResource("1")
+titulo = "Granjero — Suministros y botín"
+compras = Array[ExtResource("2")]([SubResource("pollo")])
+ventas = Array[ExtResource("3")]([ExtResource("carne"), ExtResource("hueso"), ExtResource("piel"), ExtResource("oro")])

@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://dutqtwyugnnmk"]
+
+[ext_resource type="PackedScene" uid="uid://cdmmh6earho8r" path="res://Assets/Animales/Vaca.glb" id="1_qfgp1"]
+
+[ext_resource type="Script" path="res://Animales/AnimalPasivo.gd" id="2_conducta"]
+[ext_resource type="Resource" path="res://Animales/Venado/botin_venado.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pffs1"]
+radius = 0.38232422
+height = 1.624939
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_7lf3c"]
+radius = 0.20361328
+height = 0.8718262
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_apoyo"]
+size = Vector3(0.5, 0.2, 1.0)
+
+[node name="Vaca" type="CharacterBody3D" unique_id=1971210929]
+script = ExtResource("2_conducta")
+tabla_botin = ExtResource("3_botin")
+ruta_animador = NodePath("Root Scene/AnimationPlayer")
+posicion_barra_vida = Vector3(0, 2, 0)
+animacion_quieto = &"AnimalArmature|Idle"
+animacion_caminar = &"AnimalArmature|Walk"
+animacion_correr = &"AnimalArmature|Gallop"
+animacion_atacar = &"AnimalArmature|Attack_Headbutt"
+animacion_morir = &"AnimalArmature|Death"
+vida_maxima = 80.0
+color_barra_vida = Color(0.1, 0.75, 0.2, 1)
+distancia_vision = 10.0
+distancia_oido = 16.0
+velocidad_caminar = 2.2
+velocidad_huida = 8.0
+radio_deambulacion = 18.0
+limite_persecucion = 40.0
+animacion_huir = &"AnimalArmature|Gallop"
+animacion_comer = &"AnimalArmature|Eating"
+
+[node name="Root Scene" parent="." unique_id=1774700755 instance=ExtResource("1_qfgp1")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=499133711]
+transform = Transform3D(1, 0, 0, 0, -0.0145141, 0.9998947, 0, -0.9998947, -0.0145141, 0, 0.98157734, 0.006255446)
+shape = SubResource("CapsuleShape3D_pffs1")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1406301763]
+transform = Transform3D(1, 0, 0, 0, 0.08463256, -0.9964122, 0, 0.9964122, 0.08463256, 0, 1.0986751, 0.9637419)
+shape = SubResource("CapsuleShape3D_7lf3c")
+
+[editable path="Root Scene"]
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+
+[node name="ColisionSuelo" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, 0)
+shape = SubResource("BoxShape3D_apoyo")

@@ -34,9 +34,13 @@ const ESCENA_MOCHILA := preload("res://Objetos/Mochila/Mochila.tscn")
 @onready var estadisticas: EstadisticasVitales = $EstadisticasVitales
 @onready var inventario: Inventario = $Inventario
 @onready var ui_inventario: Control = $CanvasLayer/UIInventario
+@onready var ui_comercio: Control = $CanvasLayer/UIComercio
+@onready var ui_casa: Control = $CanvasLayer/UICasa
+@onready var comercio: Node = $ComercioJugador
 @onready var interaccion: Node = $InteraccionRecursos
 @onready var municion: MunicionJugador = $MunicionJugador
 @onready var hud: Control = $CanvasLayer/HUD
+@onready var mira_telescopica: Control = $CanvasLayer/HUD/MiraTelescopica
 
 # Referencias visuales a los 3 slots del HUD
 @onready var slots_ui: Array[Control] = [
@@ -65,6 +69,7 @@ var slot_activo: int:
 
 var objeto_equipado_actual: Node3D = null
 var interfaz_activa: Control = null
+var _hud_antes_de_pausa := true
 var salto_solicitado: bool = false
 var esta_muerto: bool = false
 var carrera_agotada: bool = false
@@ -85,6 +90,7 @@ var disparo_en_curso: bool = false
 var _tiempo_disparo: float = 0.0
 var _duracion_disparo: float = 0.0
 var _espera_ruido: float = 0.0
+var _distancia_pasos: float = 0.0
 var dinero: int = 0:
 	set(valor):
 		dinero = maxi(valor, 0)
@@ -94,6 +100,7 @@ var dinero: int = 0:
 
 func _ready() -> void:
 	add_to_group("Jugador")
+	mira_telescopica.configurar(self)
 	transform_inicial = global_transform
 	ultima_posicion_suelo = global_position
 	inclinacion_camara = pivote_camara.rotation.x
@@ -111,12 +118,15 @@ func _ready() -> void:
 	hud.actualizar_peso(inventario.peso_total, inventario.capacidad_peso)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-	$CanvasLayer/MenuJuego/Panel/VBoxContainer/Continuar.pressed.connect(cerrar_interfaz)
+	menu_juego.configurar_pausa(self)
 	actualizar_ui()
 	actualizar_hud_municion()
+	get_node("/root/AudioMundo").registrar_jugador(self)
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_released("ui_apuntar"):
+		mira_telescopica.cancelar()
 	if esta_muerto or event.is_echo():
 		return
 	if event.is_action_pressed("ui_inventario"):
@@ -192,11 +202,16 @@ func abrir_interfaz(interfaz: Control) -> void:
 	if interfaz_activa != null:
 		cerrar_interfaz()
 	interfaz_activa = interfaz
+	mira_telescopica.cancelar()
 	if objeto_equipado_actual is Consumible:
 		objeto_equipado_actual.cancelar_consumo()
 	_cancelar_golpe()
 	_cancelar_disparo()
 	interfaz.show()
+	if interfaz == menu_juego:
+		_hud_antes_de_pausa = hud.visible
+		hud.hide()
+		get_node("/root/Sesion").pausar(true)
 	interfaz.visibility_changed.connect(_al_cambiar_visibilidad_interfaz)
 	interfaz.tree_exiting.connect(cerrar_interfaz)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -214,6 +229,9 @@ func cerrar_interfaz() -> void:
 	interfaz.visibility_changed.disconnect(_al_cambiar_visibilidad_interfaz)
 	interfaz.tree_exiting.disconnect(cerrar_interfaz)
 	interfaz.hide()
+	if interfaz == menu_juego:
+		hud.visible = _hud_antes_de_pausa
+		get_node("/root/Sesion").pausar(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -227,8 +245,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
+		rotate_y(-event.relative.x * mouse_sensitivity * mira_telescopica.multiplicador_sensibilidad())
 		_inclinar_camara(event.relative.y)
+
+	if event.is_action_pressed("ui_apuntar"):
+		mira_telescopica.establecer_apuntado(true)
+		get_viewport().set_input_as_handled()
+		return
 
 	for i in range(ACCIONES_SLOTS.size()):
 		if event.is_action_pressed(ACCIONES_SLOTS[i]):
@@ -257,7 +280,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		usar_item_equipado()
 
 func _inclinar_camara(desplazamiento_vertical: float) -> void:
-	inclinacion_camara = clampf(inclinacion_camara - desplazamiento_vertical * mouse_sensitivity, deg_to_rad(-80), deg_to_rad(80))
+	inclinacion_camara = clampf(inclinacion_camara - desplazamiento_vertical * mouse_sensitivity * mira_telescopica.multiplicador_sensibilidad(), deg_to_rad(-80), deg_to_rad(80))
 	pivote_camara.rotation.x = inclinacion_camara
 
 
@@ -339,7 +362,9 @@ func _physics_process(delta: float) -> void:
 		current_anim = target_anim
 		state_machine.travel(current_anim)
 
+	var posicion_antes := global_position
 	move_and_slide()
+	_actualizar_pasos(posicion_antes, is_running)
 	if is_on_floor():
 		ultima_posicion_suelo = global_position
 	_emitir_ruido_movimiento(is_running)
@@ -353,6 +378,18 @@ func _emitir_ruido_movimiento(corriendo: bool) -> void:
 	# Correr se oye más lejos; el pulso evita emitir un evento por cada frame.
 	SistemaRuido.emitir(self, 16.0 if corriendo else 8.0)
 	_espera_ruido = 0.3
+
+
+func _actualizar_pasos(anterior: Vector3, corriendo: bool) -> void:
+	var distancia := Vector2(global_position.x - anterior.x, global_position.z - anterior.z).length()
+	if not controles_juego_habilitados() or not is_on_floor() or distancia < 0.001:
+		_distancia_pasos = 0.0
+		get_node("/root/AudioMundo").pasos.stop()
+		return
+	_distancia_pasos += distancia
+	if _distancia_pasos >= (1.9 if corriendo else 1.45):
+		_distancia_pasos = 0.0
+		get_node("/root/AudioMundo").paso()
 
 
 func _animacion_reposo() -> String:
@@ -444,6 +481,11 @@ func recibir_danio(cantidad: float) -> void:
 		estadisticas.recibir_danio(cantidad)
 
 
+func recibir_danio_desde(cantidad: float, _atacante: Node3D) -> void:
+	if not ZonaSegura.protegida(get_tree(), global_position):
+		recibir_danio(cantidad)
+
+
 func morir() -> void:
 	recibir_danio(estadisticas.vida_maxima)
 
@@ -452,6 +494,7 @@ func _al_morir() -> void:
 	if esta_muerto:
 		return
 	esta_muerto = true
+	mira_telescopica.cancelar()
 	_cancelar_golpe()
 	_cancelar_disparo()
 	_tiempo_reaparicion = maxf(demora_reaparicion, animation_player.get_animation(ANIMACION_MUERTE).length)
@@ -561,6 +604,9 @@ func cambiar_slot_activo(nuevo_slot: int) -> void:
 
 
 func _limpiar_mano() -> void:
+	mira_telescopica.cancelar()
+	if objeto_equipado_actual is ArmaFuego:
+		objeto_equipado_actual.detener_audio_recarga()
 	if objeto_equipado_actual is Consumible:
 		objeto_equipado_actual.cancelar_consumo()
 	_cancelar_golpe()
@@ -608,6 +654,8 @@ func equipar_item_actual() -> void:
 				elif hijo is Area3D:
 					hijo.monitoring = false
 					hijo.monitorable = false
+					hijo.collision_layer = 0
+					hijo.collision_mask = 0
 			
 		mano_jugador.add_child(objeto_equipado_actual)
 		

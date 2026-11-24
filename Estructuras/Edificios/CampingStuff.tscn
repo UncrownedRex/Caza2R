@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://habg2g04qmy8"]
+
+[ext_resource type="PackedScene" uid="uid://dqbca78tdfy6p" path="res://Assets/Estructuras/CampingStuff.glb" id="1_j0cqj"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pffs1"]
+height = 0.55859375
+radius = 0.15234375
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_7lf3c"]
+height = 0.50720215
+radius = 0.23095703
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(0.36297607, 0.37854004, 0.3395996)
+
+[node name="CampingStuff" type="StaticBody3D" unique_id=753002174]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=262850442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.103231125, 0.26795357, -0.51656055)
+shape = SubResource("CylinderShape3D_pffs1")
+
+[node name="CampingStuff" parent="." unique_id=1120619114 instance=ExtResource("1_j0cqj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4289053, 0)
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=2042713821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15392435, 0.27337658, 0.31733173)
+shape = SubResource("CylinderShape3D_7lf3c")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1620704428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09573364, 0.2053833, -0.15393066)
+shape = SubResource("BoxShape3D_pffs1")

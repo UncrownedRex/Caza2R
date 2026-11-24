@@ -25,9 +25,9 @@ var _consumo_visible := false
 func _process(_delta: float) -> void:
 	if _consumo_visible:
 		return
-	if _arma_mostrada != null and _arma_mostrada.recarga_hasta_usec > Time.get_ticks_usec():
+	if _arma_mostrada != null and _arma_mostrada.recarga_hasta_usec > ArmaFuegoData.RELOJ.ahora():
 		texto_accion.text = "Recargando..."
-		barra_consumo.value = clampf(1.0 - float(_arma_mostrada.recarga_hasta_usec - Time.get_ticks_usec()) / (_arma_mostrada.tiempo_recarga * 1000000.0), 0.0, 1.0)
+		barra_consumo.value = clampf(1.0 - float(_arma_mostrada.recarga_hasta_usec - ArmaFuegoData.RELOJ.ahora()) / (_arma_mostrada.tiempo_recarga * 1000000.0), 0.0, 1.0)
 		barra_consumo.show()
 	else:
 		barra_consumo.hide()
@@ -131,7 +131,12 @@ func mostrar_mensaje(texto: String, clave: StringName = &"", persistente: bool =
 	if clave != &"":
 		mensaje.set_meta("clave_mensaje", clave)
 		_mensajes_por_clave[clave] = mensaje
-	if not persistente:
+	if clave == &"zona_peligro":
+		var fade := mensaje.create_tween()
+		fade.tween_interval(3.0)
+		fade.tween_property(mensaje, "modulate:a", 0.0, 1.0)
+		fade.tween_callback(_eliminar_mensaje.bind(mensaje))
+	elif not persistente:
 		var temporizador := Timer.new()
 		temporizador.wait_time = 4.0
 		temporizador.one_shot = true
@@ -160,7 +165,7 @@ func limpiar_mensajes() -> void:
 func _eliminar_mensaje(mensaje: Label) -> void:
 	if not is_instance_valid(mensaje):
 		return
-	if mensaje.has_meta("clave_mensaje"):
+	if mensaje.has_meta("clave_mensaje") and _mensajes_por_clave.get(mensaje.get_meta("clave_mensaje")) == mensaje:
 		_mensajes_por_clave.erase(mensaje.get_meta("clave_mensaje") as StringName)
 	if mensaje.get_parent() != null:
 		mensaje.get_parent().remove_child(mensaje)

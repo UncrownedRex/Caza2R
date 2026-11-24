@@ -10,6 +10,7 @@ id_item = &"oro"
 nombre = "Barra de oro"
 categoria = 4
 peso = 1.0
+precio = 40
 maximo_pila = 1
 escena_mundo = ExtResource("2")
 icono = ExtResource("3")

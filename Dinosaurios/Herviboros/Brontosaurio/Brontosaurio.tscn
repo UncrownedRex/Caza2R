@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://brmwe2b1rkt4c"]
+
+[ext_resource type="PackedScene" uid="uid://bx01ip8yvqxt0" path="res://Assets/Animales/Apatosaurus.glb" id="1_omarf"]
+
+[ext_resource type="Script" path="res://Dinosaurios/Herviboros/HerbivoroNeutral.gd" id="2_conducta"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Triceratops/botin_triceratops.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 1.6425781
+height = 7.564453
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l7hni"]
+height = 8.929443
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xs5yd"]
+radius = 0.34521484
+height = 3.9777832
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pnm2c"]
+radius = 0.8208008
+height = 4.791992
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lmpxw"]
+radius = 0.30029297
+height = 3.269287
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_apoyo"]
+size = Vector3(1.5, 0.2, 3.0)
+
+[node name="Brontosaurio" type="CharacterBody3D" unique_id=1178733317]
+script = ExtResource("2_conducta")
+tabla_botin = ExtResource("3_botin")
+ruta_animador = NodePath("Root Scene/AnimationPlayer")
+posicion_barra_vida = Vector3(0, 7.5, 0)
+animacion_quieto = &"Armature|Apatosaurus_Idle"
+animacion_caminar = &"Armature|Apatosaurus_Walk"
+animacion_correr = &"Armature|Apatosaurus_Run"
+animacion_atacar = &"Armature|Apatosaurus_Attack"
+animacion_morir = &"Armature|Stegosaurus_Death"
+vida_maxima = 350.0
+color_barra_vida = Color(0.15, 0.45, 0.95, 1)
+velocidad_caminar = 2.8
+velocidad_correr = 7.0
+radio_deambulacion = 25.0
+limite_persecucion = 55.0
+memoria_persecucion = 6.0
+dano_ataque = 30.0
+alcance_ataque = 6
+atraviesa_obstaculos_ambientales = true
+altura_vision = 3.0
+
+[node name="Root Scene" parent="." unique_id=163250888 instance=ExtResource("1_omarf")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=369740133]
+transform = Transform3D(1, 0, 0, 0, -0.0055397903, -0.9999847, 0, 0.9999847, -0.0055397903, 0, 3.9019694, -0.24023068)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=280094]
+transform = Transform3D(1, 0, 0, 0, 0.41530606, -0.90968174, 0, 0.90968174, 0.41530606, 2.3841858e-07, 4.206908, 5.7161727)
+shape = SubResource("CapsuleShape3D_l7hni")
+
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="." unique_id=871914217]
+transform = Transform3D(1, 0, 0, 0, 0.6162957, -0.7875149, 0, 0.7875149, 0.6162957, 0.44043255, 2.7832232, -4.7843275)
+shape = SubResource("CapsuleShape3D_l7hni")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1281823754]
+transform = Transform3D(1, 0, 0, 0, 0.08281435, -0.996565, 0, 0.996565, 0.08281435, -2.3841858e-07, 6.329869, 11.378143)
+shape = SubResource("CapsuleShape3D_xs5yd")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=1598368181]
+transform = Transform3D(1, 0, 0, 0, 0.9836197, -0.18025655, 0, 0.18025655, 0.9836197, -1.4450749, 2.0069087, -2.3149698)
+shape = SubResource("CapsuleShape3D_pnm2c")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=1572427764]
+transform = Transform3D(1, 0, 0, 0, 0.9836197, -0.18025655, 0, 0.18025655, 0.9836197, 1.2212423, 2.0069087, -1.7316337)
+shape = SubResource("CapsuleShape3D_pnm2c")
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=1039570051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6907449, 1.538411, 2.661497)
+shape = SubResource("CapsuleShape3D_lmpxw")
+
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="." unique_id=2022224772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5484669, 1.538411, 2.9095368)
+shape = SubResource("CapsuleShape3D_lmpxw")
+
+[editable path="Root Scene"]
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+
+[node name="ColisionSuelo" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, 0)
+shape = SubResource("BoxShape3D_apoyo")

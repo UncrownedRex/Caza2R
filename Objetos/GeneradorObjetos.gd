@@ -13,8 +13,9 @@ static func crear(escena: PackedScene, contenedor: Node, posicion: Vector3, impu
 		(objeto as ItemMundo).datos_item = datos_item
 	elif objeto is RecursoMundo and datos_item != null:
 		(objeto as RecursoMundo).datos_item = datos_item
+	# Registrar el cuerpo en Jolt directamente en su destino, incluso al cargar dinero.
+	objeto.position = contenedor.to_local(posicion) if contenedor is Node3D else posicion
 	contenedor.add_child(objeto)
-	objeto.global_position = posicion
 	if impulso != Vector3.ZERO:
 		if objeto is RecursoMundo and objeto.tipo != CatalogoRecursos.Tipo.DINERO:
 			var horizontal := Vector3(impulso.x, 0, impulso.z).limit_length(objeto.velocidad_dispersion * objeto.mass)

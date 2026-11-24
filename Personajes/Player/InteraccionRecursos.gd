@@ -23,11 +23,18 @@ func obtener_objetivo() -> Node3D:
 func actualizar_mensaje() -> void:
 	var objetivo := obtener_objetivo() if jugador.controles_juego_habilitados() else null
 	if objetivo is RecursoMundo:
-		jugador.mostrar_mensaje("E — Recoger %s" % objetivo.datos_item.nombre, &"recurso_apuntado", true)
+		var nombre: String = "$%d" % objetivo.cantidad if objetivo.tipo == CatalogoRecursos.Tipo.DINERO else objetivo.datos_item.nombre
+		jugador.mostrar_mensaje("E — Recoger %s" % nombre, &"recurso_apuntado", true)
 	elif objetivo is MochilaMuerte:
 		jugador.mostrar_mensaje("E — Abrir mochila", &"recurso_apuntado", true)
 	else:
-		jugador.ocultar_mensaje(&"recurso_apuntado")
+		var cercano := obtener_interaccion_cercana() if jugador.controles_juego_habilitados() else null
+		if cercano is Comerciante:
+			jugador.mostrar_mensaje("E — %s" % cercano.catalogo.titulo, &"recurso_apuntado", true)
+		elif cercano != null:
+			jugador.mostrar_mensaje("E — Casa del cazador / descansar", &"recurso_apuntado", true)
+		else:
+			jugador.ocultar_mensaje(&"recurso_apuntado")
 
 
 func interactuar() -> bool:
@@ -39,7 +46,22 @@ func interactuar() -> bool:
 	elif objetivo is MochilaMuerte:
 		objetivo.abrir(jugador)
 	else:
-		return false
+		var cercano := obtener_interaccion_cercana()
+		if cercano == null:
+			return false
+		cercano.abrir(jugador)
 	actualizar_mensaje()
 	# Consumir E incluso si falta capacidad: una pulsación solo intenta una interacción.
 	return true
+
+
+func obtener_interaccion_cercana() -> Node3D:
+	var mejor: Node3D = null
+	var distancia := INF
+	for candidato in get_tree().get_nodes_in_group("Comerciante") + get_tree().get_nodes_in_group("CasaFuncional"):
+		if candidato.esta_al_alcance(jugador):
+			var actual: float = candidato.global_position.distance_squared_to(jugador.global_position)
+			if actual < distancia:
+				distancia = actual
+				mejor = candidato
+	return mejor

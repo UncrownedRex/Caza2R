@@ -11,6 +11,7 @@ radius = 0.04
 radius = 1.0
 
 [node name="Katana" type="RigidBody3D" unique_id=585933533]
+continuous_cd = true
 script = ExtResource("2_arma_blanca")
 
 [node name="Katana" parent="." unique_id=731462968 instance=ExtResource("1_xg82d")]

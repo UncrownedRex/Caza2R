@@ -28,12 +28,14 @@ size = Vector3(6.2, 0.2, 4.0)
 
 [node name="Rex" type="CharacterBody3D" unique_id=916735756]
 script = ExtResource("2_rex")
+atraviesa_obstaculos_ambientales = true
 tabla_botin = ExtResource("3_botin")
 radio_botin = 5.0
 vida_maxima = 650.0
 color_barra_vida = Color(0.95, 0.8, 0.1, 1)
 distancia_vision = 40.0
 distancia_oido = 28.0
+altura_vision = 8.0
 velocidad_caminar = 3.5
 velocidad_correr = 9.0
 radio_deambulacion = 40.0

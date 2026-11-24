@@ -1,17 +1,12 @@
 [gd_scene format=3 uid="uid://l3wkc3qab7n2"]
 
+[ext_resource type="Script" path="res://Mapa/SistemaDias.gd" id="fase3_dias"]
+
 [ext_resource type="PackedScene" uid="uid://ixi4v50rn6ih" path="res://Personajes/Player/player.tscn" id="1_ig7tw"]
-[ext_resource type="PackedScene" uid="uid://du042s38jqnmw" path="res://Assets/Estructuras/Casa.glb" id="4_272bh"]
 [ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://Objetos/Bat/bat.tscn" id="6_7mycd"]
 [ext_resource type="Resource" uid="uid://csu8p77al8qtk" path="res://Objetos/Bat/item_bat.tres" id="7_272bh"]
-[ext_resource type="PackedScene" uid="uid://dmxcywcu85vuv" path="res://Estructuras/Tienda/tienda.tscn" id="8_kek77"]
 [ext_resource type="PackedScene" uid="uid://6d3t7vxph1mk" path="res://Objetos/Katana/katana.tscn" id="9_rcyh0"]
 [ext_resource type="Resource" path="res://Objetos/Katana/item_katana.tres" id="10_katana"]
-[ext_resource type="PackedScene" uid="uid://doa7oa3yd4a1a" path="res://Enemigos/Arana/Arana.tscn" id="11_sm886"]
-[ext_resource type="PackedScene" uid="uid://btv1gtmdooh1x" path="res://Animales/Venado/Venado.tscn" id="12_venado"]
-[ext_resource type="PackedScene" uid="uid://bgfq1ftxvpxu6" path="res://Dinosaurios/Herviboros/Triceratops/Triceratops.tscn" id="13_triceratops"]
-[ext_resource type="PackedScene" uid="uid://co2p28y7rscog" path="res://Estructuras/Jaula improvizada/Jaula.tscn" id="14_mi28v"]
-[ext_resource type="PackedScene" uid="uid://co2cskeu5i6v" path="res://Dinosaurios/Carnivoros/Rex/Rex.tscn" id="14_rex"]
 [ext_resource type="PackedScene" uid="uid://krv71ofn2cnn" path="res://Objetos/Pistola/Pistola.tscn" id="15_pistola"]
 [ext_resource type="Resource" uid="uid://3s50auw2x11h" path="res://Objetos/Pistola/item_pistola.tres" id="16_datos_pistola"]
 [ext_resource type="PackedScene" uid="uid://cx2xhjsowqbns" path="res://Objetos/Municion/Municion_Tirador.tscn" id="17_municion_tirador"]
@@ -21,97 +16,95 @@
 [ext_resource type="PackedScene" uid="uid://bpc8i65w2pva2" path="res://Objetos/Consumibles/PiernaPollo.tscn" id="21_pierna_pollo"]
 [ext_resource type="PackedScene" uid="uid://gxdtcu108gxy" path="res://Estructuras/Mapa/Mapa.tscn" id="21_vbkrb"]
 [ext_resource type="Resource" uid="uid://dwrpg7axgwe2x" path="res://Objetos/Consumibles/item_pierna_pollo.tres" id="22_datos_pierna"]
+[ext_resource type="PackedScene" uid="uid://dfgpckql1o5qp" path="res://Personajes/Granjero.tscn" id="22_p2ht5"]
+[ext_resource type="PackedScene" uid="uid://cxbax78wvgy2q" path="res://Personajes/Traficante.tscn" id="23_hgr31"]
+[ext_resource type="NavigationMesh" path="res://Estructuras/Mapa/Navegacion.res" id="24_navegacion"]
+[ext_resource type="NavigationMesh" path="res://Estructuras/Mapa/NavegacionGigantes.res" id="25_navegacion_gigantes"]
+[ext_resource type="Script" path="res://Mapa/NavegacionGigantes.gd" id="26_mapa_gigantes"]
+[ext_resource type="PackedScene" path="res://Mapa/SpawnCriaturas/SpawnCriaturas.tscn" id="27_spawn"]
+[ext_resource type="PackedScene" path="res://Objetos/Escopeta/Escopeta.tscn" id="28_escopeta"]
+[ext_resource type="Resource" path="res://Objetos/Escopeta/item_escopeta.tres" id="29_datos_escopeta"]
+[ext_resource type="PackedScene" path="res://Objetos/AK-47/AK-47.tscn" id="30_ak47"]
+[ext_resource type="Resource" path="res://Objetos/AK-47/item_ak47.tres" id="31_datos_ak47"]
+[ext_resource type="PackedScene" path="res://Objetos/Rifle/Rifle.tscn" id="32_rifle"]
+[ext_resource type="Resource" path="res://Objetos/Rifle/item_rifle.tres" id="33_datos_rifle"]
+[ext_resource type="PackedScene" path="res://Mapa/Pueblo/Pueblo.tscn" id="34_pueblo"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pffs1"]
-albedo_color = Color(3.4774469e-06, 0.48971814, 0.034885168, 1)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_pffs1"]
-material = SubResource("StandardMaterial3D_pffs1")
-size = Vector2(1000, 1000)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_7lf3c"]
-size = Vector3(1000, 0.01, 1000)
-
-[sub_resource type="NavigationMesh" id="NavigationMesh_pradera"]
-vertices = PackedVector3Array(-500, 0, -500, 500, 0, -500, 500, 0, 500, -500, 0, 500)
-polygons = [PackedInt32Array(0, 1, 2, 3)]
-
-[node name="main" type="StaticBody3D" unique_id=310212148]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=841530535]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031749606, -0.009014249, -0.0001308918)
-visible = false
-mesh = SubResource("PlaneMesh_pffs1")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2064692256]
-shape = SubResource("BoxShape3D_7lf3c")
+[node name="main" type="Node3D" unique_id=1850058142]
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=104000758]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1025033, -4.7683716e-07, 0.0015237331)
-navigation_mesh = SubResource("NavigationMesh_pradera")
+navigation_mesh = ExtResource("24_navegacion")
+
+[node name="NavegacionGigantes" type="NavigationRegion3D" parent="."]
+navigation_layers = 2
+navigation_mesh = ExtResource("25_navegacion_gigantes")
+script = ExtResource("26_mapa_gigantes")
 
 [node name="Player" parent="." unique_id=1702347163 instance=ExtResource("1_ig7tw")]
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=693258930]
-transform = Transform3D(1, 0, 0, 0, 0.8525998, 0.5225644, 0, -0.5225644, 0.8525998, 0, 8.494347, 19.629906)
-
-[node name="Casas" parent="." unique_id=2116013075 instance=ExtResource("4_272bh")]
-transform = Transform3D(-4.7650747, 0, -8.791704, 0, 10, 0, 8.791704, 0, -4.7650747, 50.92399, 0, 31.680801)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 0.05, 340)
 
 [node name="Bat" parent="." unique_id=2096302621 instance=ExtResource("6_7mycd")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25701165, 1.0895579, -2.096109)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -162, 1.1, 337)
 datos_item = ExtResource("7_272bh")
-
-[node name="Tienda" parent="." unique_id=1130871554 instance=ExtResource("8_kek77")]
-transform = Transform3D(-0.99291146, 0, 0.11885625, 0, 1, 0, -0.11885625, 0, -0.99291146, 59.209057, -9.536743e-07, 16.899616)
+suministro_id = &"inicio_bat"
 
 [node name="Katana" parent="." unique_id=585933533 instance=ExtResource("9_rcyh0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.90426826, 1.1785307, -2.1191888)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -161, 1.1, 337)
 datos_item = ExtResource("10_katana")
+suministro_id = &"inicio_katana"
 
 [node name="Pistola" parent="." unique_id=1028057963 instance=ExtResource("15_pistola")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.1, -2.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 1.1, 337)
 datos_item = ExtResource("16_datos_pistola")
+suministro_id = &"inicio_pistola"
 
 [node name="PiernaPollo" parent="." unique_id=219172498 instance=ExtResource("21_pierna_pollo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.1, -2.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -159, 1.1, 337)
 datos_item = ExtResource("22_datos_pierna")
+suministro_id = &"inicio_pierna"
 
 [node name="MunicionTirador" parent="." unique_id=1856329781 instance=ExtResource("17_municion_tirador")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.2, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -164, 0.2, 343)
 
 [node name="MunicionAsalto" parent="." unique_id=1706303968 instance=ExtResource("18_municion_asalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.2, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -161, 0.2, 343)
 
 [node name="MunicionEscopeta" parent="." unique_id=1562159686 instance=ExtResource("19_municion_escopeta")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.2, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 0.2, 343)
 
 [node name="MunicionPistola" parent="." unique_id=1388730045 instance=ExtResource("20_municion_pistola")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.2, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -155, 0.2, 343)
 
-[node name="Arana" parent="." unique_id=747844899 instance=ExtResource("11_sm886")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.092754, 0.6078639, -14.1435175)
+[node name="Escopeta" parent="." instance=ExtResource("28_escopeta")]
+position = Vector3(-164, 1.1, 337)
+datos_item = ExtResource("29_datos_escopeta")
+suministro_id = &"inicio_escopeta"
 
-[node name="Venado" parent="." unique_id=579621616 instance=ExtResource("12_venado")]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -6.6190996, 0.63692, -14.834309)
+[node name="AK47" parent="." instance=ExtResource("30_ak47")]
+position = Vector3(-162, 1.1, 335)
+datos_item = ExtResource("31_datos_ak47")
+suministro_id = &"inicio_ak47"
 
-[node name="Triceratops" parent="." unique_id=124927418 instance=ExtResource("13_triceratops")]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 8.89291, 1.1812558, -12.732897)
-
-[node name="Rex" parent="." unique_id=757629384 instance=ExtResource("14_rex")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.827805, 0.7442112, -14.193865)
-dano_ataque = 99.0
-
-[node name="Jaula" parent="." unique_id=1658146762 instance=ExtResource("14_mi28v")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.589857, 0, -13.561773)
-
-[node name="Jaula2" parent="." unique_id=667424836 instance=ExtResource("14_mi28v")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.926609, 0, -13.561773)
-
-[node name="Jaula3" parent="." unique_id=275613238 instance=ExtResource("14_mi28v")]
-transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 8.7638855, 0, -13.561773)
-
-[node name="Jaula4" parent="." unique_id=184848486 instance=ExtResource("14_mi28v")]
-transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 36.51816, 0, -13.561773)
+[node name="Rifle" parent="." instance=ExtResource("32_rifle")]
+position = Vector3(-159, 1.1, 335)
+datos_item = ExtResource("33_datos_rifle")
+suministro_id = &"inicio_rifle"
 
 [node name="Mapa" parent="." unique_id=740648724 instance=ExtResource("21_vbkrb")]
+
+[node name="Pueblo" parent="." instance=ExtResource("34_pueblo")]
+
+[node name="Granjero" parent="." unique_id=1919737996 instance=ExtResource("22_p2ht5")]
+transform = Transform3D(-0.336418, 0, -0.94171274, 0, 1, 0, 0.94171274, 0, -0.336418, -137.71733, 0, 350.9568)
+
+[node name="Traficante" parent="." unique_id=2118413282 instance=ExtResource("23_hgr31")]
+transform = Transform3D(0.30535367, 0, 0.9522389, 0, 1, 0, -0.9522389, 0, 0.30535367, -183.88576, -2.3841858e-07, 353.38712)
+
+[node name="SpawnCriaturas" parent="." node_paths=PackedStringArray("terrain", "player", "navigation_region", "giant_navigation_region") instance=ExtResource("27_spawn")]
+terrain = NodePath("../Mapa/Terrain3D")
+player = NodePath("../Player")
+navigation_region = NodePath("../NavigationRegion3D")
+giant_navigation_region = NodePath("../NavegacionGigantes")
+
+[node name="SistemaDias" type="Node" parent="."]
+script = ExtResource("fase3_dias")

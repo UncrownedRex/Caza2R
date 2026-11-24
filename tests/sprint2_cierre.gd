@@ -33,7 +33,7 @@ func contar_armas(mundo: Node) -> int:
 
 
 func _ejecutar() -> void:
-	var mundo := (load("res://Mapa/main.tscn") as PackedScene).instantiate() as Node3D
+	var mundo := preload("res://tests/MundoPrueba.gd").crear()
 	root.add_child(mundo)
 	current_scene = mundo
 	await physics_frame
@@ -122,7 +122,7 @@ func _ejecutar() -> void:
 		comprobar(jugador.municion.obtener(categoria) == jugador.municion.maximo(categoria), "La caja debe rellenar su reserva hasta el máximo.")
 		caja._unhandled_input(evento)
 		comprobar(jugador.municion.obtener(categoria) == jugador.municion.maximo(categoria) and not caja.is_queued_for_deletion(), "La caja debe permanecer y no superar el máximo.")
-	comprobar(jugador.municion.maximo_tirador == 10 and jugador.municion.maximo_asalto == 120 and jugador.municion.maximo_escopeta == 30 and jugador.municion.maximo_pistola == 40, "Los cuatro máximos deben seguir la tabla del sprint.")
+	comprobar(jugador.municion.maximo_tirador == 15 and jugador.municion.maximo_asalto == 200 and jugador.municion.maximo_escopeta == 30 and jugador.municion.maximo_pistola == 40, "Reservas actualizadas de fase 3; pistola y escopeta conservadas.")
 
 	# El cargador pertenece al ejemplar; la reserva permanece en el jugador.
 	comprobar(jugador.agregar_item(load("res://Objetos/Pistola/item_pistola.tres")), "Debe poder equiparse una pistola nueva.")
@@ -131,7 +131,7 @@ func _ejecutar() -> void:
 	comprobar(datos.municion_actual == 0 and jugador.hud.texto_municion.text == "Balas: 0 / 8 | Reserva: 40", "Un arma nueva debe estar descargada aunque exista reserva.")
 	arma.recargar()
 	comprobar(datos.esta_recargando() and datos.cartuchos_recargando == 8 and jugador.municion.obtener(3) == 32, "La recarga debe consumir ocho cartuchos de pistola de su reserva.")
-	comprobar(jugador.municion.obtener(0) == 10 and jugador.municion.obtener(1) == 120 and jugador.municion.obtener(2) == 30, "Recargar la pistola no debe consumir otras categorías.")
+	comprobar(jugador.municion.obtener(0) == 15 and jugador.municion.obtener(1) == 200 and jugador.municion.obtener(2) == 30, "Recargar la pistola no debe consumir otras categorías.")
 	datos.recarga_hasta_usec = Time.get_ticks_usec() - 1
 	jugador.actualizar_hud_municion()
 	datos.tiempo_entre_disparos = 0.0
@@ -159,7 +159,13 @@ func _ejecutar() -> void:
 			tirada = hijo
 	comprobar(tirada != null and tirada.datos_item.municion_actual == 5, "Al soltar la pistola deben conservarse cinco balas.")
 	if tirada != null:
-		tirada._on_body_entered(jugador)
+		jugador.global_position = tirada.global_position + Vector3(0.35, -0.75, 0)
+		for paso in range(12):
+			await physics_frame
+			await process_frame
+			if tirada.jugador_en_rango == jugador:
+				break
+		comprobar(tirada.jugador_en_rango == jugador, "Jolt confirma el alcance antes de recuperar el arma soltada.")
 		var recoger := InputEventAction.new()
 		recoger.action = &"ui_accionar"
 		recoger.pressed = true
@@ -170,7 +176,8 @@ func _ejecutar() -> void:
 	# Sprint 3: las armas se transfieren a las mismas casillas de la mochila de muerte.
 	jugador.agregar_item(load("res://Objetos/Bat/item_bat.tres"))
 	jugador.agregar_item(load("res://Objetos/Katana/item_katana.tres"))
-	jugador.global_position = Vector3(10, 0.5, 5)
+	var altura_suelo: float = mundo.get_node("Mapa/Terrain3D").data.get_height(Vector3(10,0,5))
+	jugador.global_position = Vector3(10, altura_suelo + 0.5, 5)
 	jugador.dinero = 101
 	var armas_antes := contar_armas(mundo)
 	var dinero_antes := recursos_en(mundo).size()
@@ -180,7 +187,7 @@ func _ejecutar() -> void:
 	for hijo in mundo.get_children():
 		if hijo is MochilaMuerte:
 			mochila = hijo
-	comprobar(mochila != null and mochila.get_parent() == mundo and Vector2(mochila.global_position.x, mochila.global_position.z).distance_to(Vector2(10, 5)) < 0.01 and absf(mochila.global_position.y - 0.15) < 0.3, "La mochila debe quedar sobre el suelo en el lugar exacto de muerte.")
+	comprobar(mochila != null and mochila.get_parent() == mundo and Vector2(mochila.global_position.x, mochila.global_position.z).distance_to(Vector2(10, 5)) < 0.01 and absf(mochila.global_position.y - altura_suelo - 0.15) < 0.3, "La mochila debe quedar sobre el relieve en el lugar exacto de muerte.")
 	var dinero_suelto: RecursoMundo = null
 	comprobar(mochila.inventario.obtener_item(0) is ArmaFuegoData and mochila.inventario.obtener_item(0).municion_actual == 5 and mochila.inventario.obtener_item(1).id_item == &"bat" and mochila.inventario.obtener_item(2).id_item == &"katana", "La mochila debe conservar las tres armas en sus casillas y las cinco balas.")
 	for recurso in recursos_en(mundo):

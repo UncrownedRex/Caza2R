@@ -35,8 +35,8 @@ func _run() -> void:
 	for nombre in ["main.tscn", "player.tscn", "bat.tscn", "tienda.tscn"]:
 		comprobar(not FileAccess.file_exists("res://" + nombre), "No debe existir una copia de %s en la raíz." % nombre)
 	var escena_inicial: String = ProjectSettings.get_setting("application/run/main_scene")
-	comprobar(escena_inicial == "res://Mapa/main.tscn", "El proyecto debe arrancar desde Mapa/main.tscn.")
-	var mundo := load(escena_inicial).instantiate() as Node3D
+	comprobar(escena_inicial == "res://Interfaz/Menu/MenuPrincipal.tscn", "El proyecto debe arrancar desde el menú.")
+	var mundo := preload("res://tests/MundoPrueba.gd").crear()
 	root.add_child(mundo)
 	current_scene = mundo
 	await process_frame
@@ -149,7 +149,7 @@ func _run() -> void:
 	comprobar(not jugador.salto_solicitado, "La interfaz debe bloquear salto.")
 	comprobar(jugador.rotation == giro and jugador.camera_3d.rotation == giro_camara, "La interfaz debe bloquear cámara.")
 
-	jugador.menu_juego.get_node("Panel/VBoxContainer/Continuar").pressed.emit()
+	jugador.menu_juego.continuar.pressed.emit()
 	comprobar(not jugador.menu_juego.visible and jugador.controles_juego_habilitados(), "Continuar debe cerrar el menú y recuperar controles.")
 	enviar_accion(&"ui_atacar")
 	enviar_accion(&"ui_atacar", false)
@@ -162,7 +162,7 @@ func _run() -> void:
 
 	# Aceptar el botón con Espacio no debe solicitar un salto al cerrar.
 	jugador.abrir_interfaz(jugador.menu_juego)
-	jugador.menu_juego.get_node("Panel/VBoxContainer/Continuar").grab_focus()
+	jugador.menu_juego.continuar.grab_focus()
 	var espacio := InputEventKey.new()
 	espacio.keycode = KEY_SPACE
 	espacio.physical_keycode = KEY_SPACE
@@ -204,4 +204,4 @@ func _run() -> void:
 	mundo.queue_free()
 	await process_frame
 	print("Sprint 1: %d comprobaciones, %d fallos." % [comprobaciones, fallos])
-	quit(1 if fallos else 0)
+	root.get_node("Sesion").salir(1 if fallos else 0)

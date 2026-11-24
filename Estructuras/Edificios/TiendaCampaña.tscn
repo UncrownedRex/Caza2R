@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://dc6a3dsj8k0ec"]
+
+[ext_resource type="PackedScene" uid="uid://c6mbysnvtygpg" path="res://Assets/Estructuras/CasaCampaña.glb" id="1_pl46c"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(1.6125488, 1.5048218, 2.5267334)
+
+[node name="TiendaCampaña" type="StaticBody3D" unique_id=871103353]
+
+[node name="Root Scene" parent="." unique_id=1731038900 instance=ExtResource("1_pl46c")]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=500109588]
+transform = Transform3D(0.670823, 0.74161756, 0, -0.74161756, 0.670823, 0, 0, 0, 1, 0.00991907, 0.5346985, 0.020690918)
+shape = SubResource("BoxShape3D_pffs1")

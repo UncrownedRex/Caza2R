@@ -2,12 +2,15 @@ class_name ItemMundo
 extends RigidBody3D
 
 @export var datos_item: ItemData
+@export var suministro_id: StringName = &""
 
 var jugador_en_rango: Node3D = null
 var esta_equipado: bool = false # Bandera para saber si está en la mano o en el suelo
 var portador: Node3D = null
 
 func _ready() -> void:
+	if suministro_id != &"":
+		add_to_group("SuministroInicial")
 	$Area3D.body_entered.connect(_on_body_entered)
 	$Area3D.body_exited.connect(_on_body_exited)
 

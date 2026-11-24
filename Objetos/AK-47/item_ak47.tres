@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ArmaFuegoData" format=3]
+
+[ext_resource type="Script" path="res://Objetos/ArmaFuegoData.gd" id="1_datos"]
+[ext_resource type="PackedScene" path="res://Objetos/AK-47/AK-47.tscn" id="2_escena"]
+[ext_resource type="Texture2D" path="res://Objetos/AK-47/AK-47_Icono.png" id="3_icono"]
+
+[resource]
+script = ExtResource("1_datos")
+id_item = &"ak47"
+nombre = "AK-47"
+categoria = 2
+peso = 4
+precio = 700
+icono = ExtResource("3_icono")
+escena_mundo = ExtResource("2_escena")
+danio = 28.0
+alcance = 150.0
+capacidad_cargador = 30
+categoria_municion = 1
+tiempo_entre_disparos = 0.12
+tiempo_recarga = 2.4
+punto_empunadura = Vector3(-0.29, -0.04, 0)
+desplazamiento_camara = Vector3(0, -0.01, 0)
+rotacion_apuntado_grados = Vector3(0, 90, 0)
+escala_mano = Vector3(0.01, 0.01, 0.01)
+automatico = true
+

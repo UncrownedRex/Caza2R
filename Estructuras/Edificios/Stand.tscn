@@ -1,0 +1,117 @@
+[gd_scene format=3 uid="uid://dhejwkxybq8hg"]
+
+[ext_resource type="PackedScene" uid="uid://dh4nfy5fnjkle" path="res://Assets/Estructuras/Stand.glb" id="1_fvaq7"]
+[ext_resource type="PackedScene" uid="uid://bq4m8f35qoyxr" path="res://Assets/Objetos/Carne.glb" id="2_ftjqx"]
+[ext_resource type="PackedScene" uid="uid://ctcsdfpfh4ik3" path="res://Assets/Estructuras/TablaPicar.glb" id="3_ml1ca"]
+[ext_resource type="PackedScene" uid="uid://37hq5exxio24" path="res://Assets/Animales/Caballo1.glb" id="4_siar8"]
+[ext_resource type="PackedScene" uid="uid://dvo52y7vfnlbo" path="res://Assets/Objetos/Piel.glb" id="5_hhqep"]
+[ext_resource type="PackedScene" uid="uid://bt2nhjcfd1m7j" path="res://Assets/Objetos/Hueso.glb" id="6_yn74b"]
+
+[ext_resource type="Script" path="res://Personajes/Comerciante.gd" id="comerciante"]
+[ext_resource type="Resource" path="res://Personajes/Comercio/oro.tres" id="oro"]
+
+[sub_resource type="SphereShape3D" id="alcance"]
+radius = 2.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v0ik2"]
+size = Vector3(0.44177246, 0.34057617, 1.170044)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pffs1"]
+radius = 0.8095703
+height = 3.9135742
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_7lf3c"]
+radius = 0.083984375
+height = 0.32891846
+
+[node name="Stand" type="StaticBody3D" unique_id=1355325400]
+
+[node name="Root Scene" parent="." unique_id=1983558616 instance=ExtResource("1_fvaq7")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1004018208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006652832, 0.08874512, -0.0072631836)
+shape = SubResource("BoxShape3D_v0ik2")
+
+[node name="Carne" parent="." unique_id=1463074245 instance=ExtResource("2_ftjqx")]
+transform = Transform3D(0.19978105, 0.00427619, -0.0083209025, 0.008630487, -0.015584368, 0.199205, 0.0036108047, -0.199346, -0.01575184, -0.05104348, 0.71444833, 0.41816399)
+
+[node name="Carne2" parent="." unique_id=1911409611 instance=ExtResource("2_ftjqx")]
+transform = Transform3D(0.19978105, 0.00427619, -0.0083209025, 0.008630487, -0.015584368, 0.199205, 0.0036108047, -0.199346, -0.01575184, -0.05104348, 0.71444833, 0.26466212)
+
+[node name="Carne3" parent="." unique_id=1610121990 instance=ExtResource("2_ftjqx")]
+transform = Transform3D(0.19978105, 0.00427619, -0.0083209025, 0.008630487, -0.015584368, 0.199205, 0.0036108047, -0.199346, -0.01575184, -0.05104348, 0.71444833, 0.115931064)
+
+[node name="Carne4" parent="." unique_id=436862556 instance=ExtResource("2_ftjqx")]
+transform = Transform3D(0.19978105, 0.00427619, -0.0083209025, 0.008630487, -0.015584368, 0.199205, 0.0036108047, -0.199346, -0.01575184, -0.05104348, 0.71444833, -0.037570804)
+
+[node name="Carne5" parent="." unique_id=30536680 instance=ExtResource("2_ftjqx")]
+transform = Transform3D(0.19978105, 0.00427619, -0.0083209025, 0.008630487, -0.015584368, 0.199205, 0.0036108047, -0.199346, -0.01575184, -0.05104348, 0.71444833, -0.20923284)
+
+[node name="Carne6" parent="." unique_id=1990284159 instance=ExtResource("2_ftjqx")]
+transform = Transform3D(0.19978105, 0.00427619, -0.0083209025, 0.008630487, -0.015584368, 0.199205, 0.0036108047, -0.199346, -0.01575184, -0.05104348, 0.71444833, -0.3627347)
+
+[node name="TablaPicar" parent="." unique_id=842854912 instance=ExtResource("3_ml1ca")]
+transform = Transform3D(-0.011112671, 0, -0.19969103, 0, 0.19999999, 0, 0.19969103, 0, -0.011112671, -0.08697057, 0.25489536, -0.27446792)
+
+[node name="CompradorOro" type="StaticBody3D" parent="."]
+position = Vector3(0.035691738, 0, 1.2319512)
+scale = Vector3(0.333333, 0.333333, 0.333333)
+script = ExtResource("comerciante")
+catalogo = ExtResource("oro")
+
+[node name="Area3D" type="Area3D" parent="CompradorOro"]
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CompradorOro/Area3D"]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("alcance")
+
+[node name="Caballo" parent="." unique_id=1644582887 instance=ExtResource("4_siar8")]
+transform = Transform3D(-0.06506029, 0, 0.13515605, 0, 0.14999998, 0, -0.13515605, 0, -0.06506029, 0.035691738, -5.9604645e-08, 1.2319512)
+
+[node name="Piel" parent="." unique_id=860246791 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, 0.47640815)
+
+[node name="Piel2" parent="." unique_id=1731747704 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, 0.37476543)
+
+[node name="Piel3" parent="." unique_id=1265128420 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, 0.28752202)
+
+[node name="Piel4" parent="." unique_id=74837776 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, 0.18587929)
+
+[node name="Piel5" parent="." unique_id=1536007226 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, 0.08619416)
+
+[node name="Piel6" parent="." unique_id=1919312453 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, -0.01544857)
+
+[node name="Piel7" parent="." unique_id=774230159 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, -0.10269198)
+
+[node name="Piel8" parent="." unique_id=816698290 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, -0.2043347)
+
+[node name="Piel9" parent="." unique_id=398602813 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, -0.28993028)
+
+[node name="Piel10" parent="." unique_id=1210373472 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, -0.391573)
+
+[node name="Piel11" parent="." unique_id=256480783 instance=ExtResource("5_hhqep")]
+transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, -0.48560044)
+
+[node name="Hueso" parent="." unique_id=1459353494 instance=ExtResource("6_yn74b")]
+transform = Transform3D(-0.23053655, -0.19136576, -0.015232671, -0.0056311036, 0.030535411, -0.2983888, 0.19188848, -0.22901247, -0.027057104, 0.040608227, 0.28411806, 0.22452395)
+
+[node name="Hueso2" parent="." unique_id=1675186255 instance=ExtResource("6_yn74b")]
+transform = Transform3D(-0.11618817, 0.030216413, -0.2749314, 0.2765303, 0.0066576237, -0.11613215, -0.0055956985, -0.29840004, -0.03043098, 0.34673753, 0.1746203, 0.54400736)
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="CompradorOro" unique_id=1144900522]
+transform = Transform3D(-0.173796651, -0.40241325, -0.101773515, -0.19502046, -0.018235224, 0.405135, -0.36641715, 0.20057529, -0.167354889, -0.003438024, 1.24465755, 0.0017136)
+shape = SubResource("CapsuleShape3D_pffs1")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="CompradorOro" unique_id=463948958]
+transform = Transform3D(0.31489956, 2.2069131, 2.007579, -1.70844072, 1.7883555, -1.6979448, -2.44582665, -0.96504879, 1.44451065, 0.830838906, 1.64594865, -0.4219935)
+shape = SubResource("CapsuleShape3D_7lf3c")

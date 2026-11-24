@@ -10,6 +10,7 @@ id_item = &"piel"
 nombre = "Piel"
 categoria = 4
 peso = 0.5
+precio = 6
 maximo_pila = 1
 escena_mundo = ExtResource("2")
 icono = ExtResource("3")

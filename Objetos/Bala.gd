@@ -10,6 +10,7 @@ var _en_vuelo: bool = false
 
 
 func _ready() -> void:
+	add_to_group("BalasVisuales")
 	# La trayectoria es solo visual: ArmaFuego resuelve el impacto inmediatamente.
 	freeze = true
 	gravity_scale = 0.0

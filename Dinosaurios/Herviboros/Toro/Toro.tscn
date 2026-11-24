@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://bnm425jvor55w"]
+
+[ext_resource type="PackedScene" uid="uid://7kvg43j8u6fi" path="res://Assets/Animales/Toro.glb" id="1_6j2e0"]
+
+[ext_resource type="Script" path="res://Dinosaurios/Herviboros/HerbivoroNeutral.gd" id="2_conducta"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Triceratops/botin_triceratops.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 0.38623047
+height = 2.0541992
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l7hni"]
+radius = 0.16796875
+height = 0.746521
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_apoyo"]
+size = Vector3(0.5, 0.2, 1.2)
+
+[node name="Toro" type="CharacterBody3D" unique_id=1847228934]
+script = ExtResource("2_conducta")
+tabla_botin = ExtResource("3_botin")
+ruta_animador = NodePath("Root Scene/AnimationPlayer")
+posicion_barra_vida = Vector3(0, 2.3, 0)
+animacion_quieto = &"AnimalArmature|Idle"
+animacion_caminar = &"AnimalArmature|Walk"
+animacion_correr = &"AnimalArmature|Gallop"
+animacion_atacar = &"AnimalArmature|Attack_Headbutt"
+animacion_morir = &"AnimalArmature|Death"
+vida_maxima = 350.0
+color_barra_vida = Color(0.15, 0.45, 0.95, 1)
+velocidad_caminar = 2.8
+velocidad_correr = 7.0
+radio_deambulacion = 25.0
+limite_persecucion = 55.0
+memoria_persecucion = 6.0
+dano_ataque = 30.0
+alcance_ataque = 2
+
+[node name="Root Scene" parent="." unique_id=52983595 instance=ExtResource("1_6j2e0")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1345066699]
+transform = Transform3D(1, 0, 0, 0, -0.008058743, -0.9999675, 0, 0.9999675, -0.008058743, 0, 1.1750377, 0.07438581)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1686142017]
+transform = Transform3D(1, 0, 0, 0, 0.023127118, -0.99973255, 0, 0.99973255, 0.023127118, -1.1920929e-07, 1.3513405, 1.2820667)
+shape = SubResource("CapsuleShape3D_l7hni")
+
+[editable path="Root Scene"]
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+
+[node name="ColisionSuelo" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, 0)
+shape = SubResource("BoxShape3D_apoyo")

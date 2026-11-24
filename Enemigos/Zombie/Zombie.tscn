@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://hp05qld7y24e"]
+
+[ext_resource type="PackedScene" uid="uid://bu14cwx4815wx" path="res://Assets/Enemigos/Zombie.glb" id="1_diq43"]
+
+[ext_resource type="Script" path="res://Enemigos/Enemigo.gd" id="2_conducta"]
+[ext_resource type="Resource" path="res://Enemigos/Arana/botin_arana.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 0.2626953
+height = 2.2172852
+
+[node name="Zombie" type="CharacterBody3D" unique_id=190324538]
+script = ExtResource("2_conducta")
+tabla_botin = ExtResource("3_botin")
+ruta_animador = NodePath("Root Scene/AnimationPlayer")
+posicion_barra_vida = Vector3(0, 2.5, 0)
+animacion_quieto = &"Armature|Idle"
+animacion_caminar = &"Armature|Walk"
+animacion_correr = &"Armature|Walk"
+animacion_atacar = &"Armature|Attack"
+animacion_morir = &"Armature|Die"
+vida_maxima = 500.0
+distancia_vision = 30.0
+distancia_oido = 17.5
+velocidad_caminar = 2.5
+radio_deambulacion = 35.0
+limite_persecucion = 45.0
+dano_ataque = 15.0
+alcance_ataque = 1.8
+
+[node name="Root Scene" parent="." unique_id=1336542185 instance=ExtResource("1_diq43")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1733638224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18578452, 0.9395507, 0.3701178)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[editable path="Root Scene"]
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8

@@ -79,7 +79,7 @@ func _ejecutar() -> void:
 	arana.queue_free()
 	jugador.queue_free()
 	await process_frame
-	var mundo := load("res://Mapa/main.tscn").instantiate() as Node3D
+	var mundo := preload("res://tests/MundoPrueba.gd").crear()
 	root.add_child(mundo)
 	current_scene = mundo
 	await physics_frame

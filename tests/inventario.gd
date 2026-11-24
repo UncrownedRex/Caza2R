@@ -78,7 +78,7 @@ func _ejecutar() -> void:
 	mundo.queue_free()
 	await process_frame
 	print("Inventario sprint 3: %d comprobaciones, %d fallos." % [comprobaciones, fallos])
-	quit(1 if fallos else 0)
+	root.get_node("Sesion").salir(1 if fallos else 0)
 
 
 func _probar_inventario() -> void:

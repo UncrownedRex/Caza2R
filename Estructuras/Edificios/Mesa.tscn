@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bg5y1kxxosu05"]
+
+[ext_resource type="PackedScene" uid="uid://cbxql12pxga0x" path="res://Assets/Estructuras/Mesa.glb" id="1_ijdv3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(1.0323486, 0.36676025, 0.2800293)
+
+[node name="Mesa" type="StaticBody3D" unique_id=1983224156]
+
+[node name="Mesa" parent="." unique_id=1232043184 instance=ExtResource("1_ijdv3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23423862, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1697900664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1035156e-05, 0.17880249, -0.010864258)
+shape = SubResource("BoxShape3D_pffs1")

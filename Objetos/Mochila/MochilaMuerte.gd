@@ -4,6 +4,10 @@ extends StaticBody3D
 @onready var inventario: Inventario = $Inventario
 
 
+func _ready() -> void:
+	add_to_group("MochilasRecuperables")
+
+
 func guardar_inventario(origen: Inventario) -> bool:
 	return origen.trasladar_a_mochila_muerte(inventario)
 

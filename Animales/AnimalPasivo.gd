@@ -22,10 +22,19 @@ func _ready() -> void:
 	if not SistemaRuido.ruido_emitido.is_connected(_al_escuchar_ruido):
 		SistemaRuido.ruido_emitido.connect(_al_escuchar_ruido)
 	super()
+	for nombre in [animacion_huir, animacion_comer]:
+		_configurar_bucle(nombre, Animation.LOOP_LINEAR)
 
 
 func _exit_tree() -> void:
 	if SistemaRuido.ruido_emitido.is_connected(_al_escuchar_ruido):
+		SistemaRuido.ruido_emitido.disconnect(_al_escuchar_ruido)
+
+
+func _al_cambiar_actividad(activa: bool) -> void:
+	if activa and not SistemaRuido.ruido_emitido.is_connected(_al_escuchar_ruido):
+		SistemaRuido.ruido_emitido.connect(_al_escuchar_ruido)
+	elif not activa and SistemaRuido.ruido_emitido.is_connected(_al_escuchar_ruido):
 		SistemaRuido.ruido_emitido.disconnect(_al_escuchar_ruido)
 
 
@@ -34,7 +43,7 @@ func recibir_danio(cantidad: float) -> float:
 
 
 func recibir_danio_desde(cantidad: float, atacante: Node3D) -> float:
-	var dano: float = super.recibir_danio(cantidad)
+	var dano: float = super.recibir_danio_desde(cantidad, atacante)
 	if dano > 0.0 and estado != Estado.MUERTO:
 		_huir_de(atacante)
 	return dano
@@ -107,7 +116,7 @@ func _mover_huyendo(destino: Vector3, delta: float) -> void:
 
 
 func _al_escuchar_ruido(origen: Node3D, radio: float) -> void:
-	if estado == Estado.MUERTO or origen == self or not is_instance_valid(origen):
+	if congelada_por_distancia or estado == Estado.MUERTO or origen == self or not is_instance_valid(origen):
 		return
 	if _distancia_plana(global_position, origen.global_position) <= radio:
 		_huir_de(origen)

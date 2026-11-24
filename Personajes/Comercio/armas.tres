@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="CatalogoComercial" format=3]
+
+[ext_resource type="Script" path="res://Personajes/CatalogoComercial.gd" id="1"]
+[ext_resource type="Script" path="res://Personajes/OfertaComercial.gd" id="2"]
+[ext_resource type="Resource" path="res://Objetos/Bat/item_bat.tres" id="bat"]
+[ext_resource type="Resource" path="res://Objetos/Katana/item_katana.tres" id="katana"]
+[ext_resource type="Resource" path="res://Objetos/Pistola/item_pistola.tres" id="pistola"]
+[ext_resource type="Resource" path="res://Objetos/Escopeta/item_escopeta.tres" id="escopeta"]
+[ext_resource type="Resource" path="res://Objetos/AK-47/item_ak47.tres" id="ak47"]
+[ext_resource type="Resource" path="res://Objetos/Rifle/item_rifle.tres" id="rifle"]
+
+[sub_resource type="Resource" id="bat"]
+script = ExtResource("2")
+id = &"bat"
+item = ExtResource("bat")
+
+[sub_resource type="Resource" id="katana"]
+script = ExtResource("2")
+id = &"katana"
+item = ExtResource("katana")
+
+[sub_resource type="Resource" id="pistola"]
+script = ExtResource("2")
+id = &"pistola"
+item = ExtResource("pistola")
+
+[sub_resource type="Resource" id="escopeta"]
+script = ExtResource("2")
+id = &"escopeta"
+item = ExtResource("escopeta")
+
+[sub_resource type="Resource" id="ak47"]
+script = ExtResource("2")
+id = &"ak47"
+item = ExtResource("ak47")
+
+[sub_resource type="Resource" id="rifle"]
+script = ExtResource("2")
+id = &"rifle"
+item = ExtResource("rifle")
+
+[sub_resource type="Resource" id="tirador"]
+script = ExtResource("2")
+id = &"municion_tirador"
+nombre_municion = "Munición de Rifle"
+categoria_municion = 0
+cantidad_municion = 5
+precio_municion = 15
+
+[sub_resource type="Resource" id="asalto"]
+script = ExtResource("2")
+id = &"municion_asalto"
+nombre_municion = "Munición de AK-47"
+categoria_municion = 1
+cantidad_municion = 30
+precio_municion = 20
+
+[sub_resource type="Resource" id="cartuchos"]
+script = ExtResource("2")
+id = &"municion_escopeta"
+nombre_municion = "Cartuchos de Escopeta"
+categoria_municion = 2
+cantidad_municion = 6
+precio_municion = 12
+
+[sub_resource type="Resource" id="balas"]
+script = ExtResource("2")
+id = &"municion_pistola"
+nombre_municion = "Munición de Pistola"
+categoria_municion = 3
+cantidad_municion = 8
+precio_municion = 8
+
+[resource]
+script = ExtResource("1")
+titulo = "Traficante — Armas y munición"
+compras = Array[ExtResource("2")]([SubResource("bat"), SubResource("katana"), SubResource("pistola"), SubResource("escopeta"), SubResource("ak47"), SubResource("rifle"), SubResource("tirador"), SubResource("asalto"), SubResource("cartuchos"), SubResource("balas")])

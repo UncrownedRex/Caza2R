@@ -4,9 +4,88 @@
 
 Este archivo reúne el contexto técnico del proyecto para futuros trabajos en este repositorio. Aplica a la carpeta raíz y sus subcarpetas. La sección final queda reservada para las reglas de código que añadirá personalmente el propietario.
 
-Análisis inicial: 8 de octubre de 2026. Actualizado el 16 de octubre de 2026 tras integrar inventario, peso, recogida de recursos y recuperación de la mochila de muerte. La información describe la implementación observada; no constituye una especificación completa del juego. Se verificaron lógica y físicas sin ventana y controles de ratón con una ventana de Godot. La captura de la interfaz se revisó; queda una partida manual completa en el mapa.
+Análisis inicial: 8 de octubre de 2026. Revisión actual: 21 de noviembre de 2026, tras integrar la fase 4 de menú, guardado y pausa. El estado actual y las pruebas nuevas se describen al comienzo; las cifras anteriores conservan su carácter histórico. No se realizó una partida manual completa en esta revisión.
 
 ## Resumen del proyecto
+
+### Fase 4 — menú principal, pausa y tres ranuras
+
+`Interfaz/Menu/MenuPrincipal.tscn` es la entrada del proyecto. `Mapa/main.tscn` conserva el mundo jugable. Ejecutar la edición .NET de Godot y compilar `Caza2R.sln` (SDK Godot 4.6.1, net8.0). `Sesion` es el autoload de las transiciones y delega el disco a `Partidas/ArchivoRanuras.cs`. Las pruebas usan carpetas de usuario independientes.
+
+Formato v1 en `user://partidas`, con verificación de integridad, temporal, reemplazo y respaldo por ranura. Se conservan las 23 posiciones, la recarga pendiente, la jornada abierta, mochilas, dinero recuperable y disponibilidad de suministros iniciales. La pausa usa el árbol y el reloj de simulación de armas. Para el funcionamiento vigente y las pruebas, consultar [FASE4-MENU-GUARDADO.md](FASE4-MENU-GUARDADO.md).
+
+### Fase 3 — zonas, descanso y días — 21 de noviembre de 2026
+
+`CreatureSpawnManager` amplía el sistema existente con tres recursos `ZonaPeligro`: sur Z 160..512 de peligro bajo, centro Z -160..160 medio y norte Z -512..-160 alto, todos X -512..512 y sujetos a terreno/navegación/física reales. Conserva objetivo **60**, tamaños 50/30/20, separación, 0.2 s/1.5 ms, respawn 2 s tras `tree_exited` e histéresis 100/110 m. Pesos de especies por zona y reparto de plazas configurables; HUD avisa de zona sin polling por criatura. `estado_poblacion()` separa vivos, activos, inactivos, cadáveres y pendientes.
+
+`Mapa/SistemaDias.gd`, nodo de main, inicia Día 1. Solo dormir en Casa6 avanza un día, con validación de alcance/visibilidad, estado vivo, interfaz y día esperado, cerrojo y resumen que retira el botón. Eventos reales registran bajas atribuidas al jugador, recursos recogidos, ventas/compras confirmadas y recuperación monetaria separada. Una marca en datos evita contar otra vez un recurso soltado o recuperado. Dormir conserva inventario/saldo/equipo/reservas y no cura adicionalmente. Todo dura la sesión; el guardado sigue en fase 4.
+
+La renovación marca la generación deseada y retira como máximo un vivo lejano por intervalo, sin botín/bajas; los cercanos quedan pendientes hasta alejarse. Después de salir se repone progresivamente en su zona. Descansos sucesivos no acumulan colas. Cadáveres mantienen 10 s configurables; botín y mochilas, incluso vacías, permanecen durante la sesión sin caducidad diaria.
+
+**Nueva indicación del propietario:** Rifle pasa a cargador **1** y reserva máxima/base **15**; AK a reserva **200**, conservando cargador 30 y sus demás estadísticas. Las reservas siguen comenzando vacías; cajas y comercio usan esos máximos canónicos. Pistola/escopeta conservan 40/30. AK baja **0.01 m** en espacio de cámara. Retícula del rifle con zoom se desplaza X -0.00625 del viewport; dibujo, rayo real y orientación comparten referencia. Sin zoom se conserva el disparo central. No modificar cámara, modelos ni escalas para estos ajustes.
+
+Paneles de casa/comercio detienen consultas de alcance ocultos; armas del suelo omiten procesos de orientación/fuego. Se mantienen optimizaciones anteriores de IA/audio. Arquitectura, archivos, evidencia, métricas y límites en [FASE3-ENCUENTROS-DIAS.md](FASE3-ENCUENTROS-DIAS.md), PROGRESO.md y pruebas.md. Motor disponible **4.7.2 Mono**, sin certificación de 4.6.1 ni aceptación humana completa. Las notas anteriores que declaran días pendientes o reservas 10/120 son históricas.
+
+### Optimización y población de 60 — 21 de noviembre de 2026
+
+Por petición del propietario, `CreatureSpawnManager.max_creatures` pasa a **60**, con `spawn_interval = 0.2` y `spawn_time_budget_ms = 1.5`. Mantener las catorce especies, probabilidades, respawn de 2 s tras desaparecer e histéresis 100/110 m. La cifra 120 de los registros anteriores es histórica; las reservas de munición no cambian.
+
+`Enemigo` escalona percepción a 0.12 s y reutiliza rutas (0.25 s para objetivos móviles, destinos fijos sin reasignación y cambios grandes inmediatos). La visión repetida del mismo paso físico se reutiliza; carnívoros descartan candidatos lejanos antes del rayo. Gravedad, movimiento, seguridad e impacto siguen en física. Bibliotecas de animación aisladas por instancia; solo se copian profundamente los clips configurados, evitando clonar el catálogo importado completo. Los modelos gestionados se dibujan hasta 180 m y barras hasta 45 m, con cuerpos físicos conservados.
+
+`AudioMundo` rechaza otra instancia, limita cada reproductor de fondo a una voz, desvincula la canción anterior y bloquea pistas musicales en SFX. El jugador registra su salida desde `_ready`, sin esperar al temporizador. Únicamente AmbienteBosque y una canción simultáneos; efectos siguen independientes. Pruebas de transiciones rápidas, copias de administrador, carga, IA y clips en `tests/optimizacion.gd`; medición reproducible en `tests/rendimiento.gd`. Resultados y límites en PROGRESO.md/pruebas.md. No se afirma una mejora porcentual ni ausencia total de picos de carga; queda evaluación manual.
+
+### Fase 2 y audio — 21 de noviembre de 2026
+
+Implementados Granjero/Traficante comerciales sobre sus escenas existentes, catálogos en `Personajes/Comercio/`, servicio `ComercioJugador` y paneles mediante `abrir_interfaz`/`cerrar_interfaz`. Compras y ventas atómicas; cerrojo por jugador, solicitudes crecientes y espera contra doble clic. Se conserva Inventario (23 casillas/30 kg); munición va a reservas 10/120/30/40 sin casillas/peso y solo se compra el paquete completo. Oro sigue siendo recurso; dinero físico se recoge con mira/E una sola vez por su importe exacto.
+
+`Mapa/Pueblo/Pueblo.tscn` integra `ZonaSegura` (X -198..-125, Z 324..389, Y -8..32), excluye spawn con radio físico, corta persecución y ataques y protege de proyectiles pendientes. No cambiar máscaras/capas para ampliar seguridad. Casa del cazador es la entrada de Casa6, marcador (-172.8,0.05,364): fija reaparición durante la sesión. Dormir, días y guardado no forman parte de esta entrega.
+
+Autoload `AudioMundo` en `Sonidos/AudioMundo.gd`: bosque permanente, cinco pistas exteriores en bolsa sin repetición, castillo en bucle, único reproductor musical con fades, buses y voces acotadas. Disparo y recarga se enlazan a éxitos reales; pasos por desplazamiento real en suelo. **Por indicación del propietario, SonidoVenta.ogg sirve también para compras y recuperación monetaria**; no buscar/generar SonidoMonedaAccion.ogg. Al cambiar arma se detiene su recarga audible sin cancelar datos. Al salir el jugador se liberan voces antes de terminar escena. Alerta tiene API preparada sin conexión a IA para esta fase.
+
+Validación: fase2 135/135 con y sin ventana; regresiones y capturas en PROGRESO.md/pruebas.md. Se revisan paneles a 800×600, 1280×720 y 1920×1080 con Forward Plus/D3D12. Motor disponible 4.7.2 Mono; no certifica 4.6.1. Falta partida manual completa, escucha y equilibrio; fase 2 no se marca aceptada manualmente. Detalle y lista de archivos en [FASE2-ECONOMIA-AUDIO.md](FASE2-ECONOMIA-AUDIO.md). Los registros anteriores conservan su fecha y pueden indicar que el comercio aún estaba pendiente.
+
+### Escopeta, AK-47 y Rifle — 20 de noviembre de 2026
+
+Las tres escenas reutilizan `ArmaFuego`, con datos e iconos en sus carpetas; main asigna `datos_item` y las coloca junto a los suministros. Conservan las formas físicas originales. Escopeta: reserva ESCOPETA, cargador 6, ocho perdigones de daño 12 y dispersión de 4 grados por cartucho. AK-47: ASALTO, cargador 30, daño 28, fuego automático mantenido cada 0.12 s. Rifle: TIRADOR, cargador 5, daño 100. Comienzan descargadas y reutilizan recarga manual/automática, HUD y estado por ejemplar. Los límites de reserva siguen en 10/120/30/40.
+
+`ArmaFuegoData` configura orientación del modelo, modo automático, perdigones, dispersión y mira. Los modelos nuevos apuntan por +X: rotación de apuntado Y = 90 grados y `escala_mano = (0.01, 0.01, 0.01)` para compensar la escala del esqueleto. `BocaCanon` conserva la trayectoria visual desde cada cañón. `Personajes/Player/mira_telescopica.gd` dibuja el visor; mantener clic derecho (`ui_apuntar`) con Rifle reduce FOV a 18 y sensibilidad, oculta arma/cruz normal y conserva el combate. Soltar, abrir interfaces, cambiar/soltar arma, perder foco o morir restaura la vista. No abrir este visor mediante `abrir_interfaz`: es parte del HUD de combate.
+
+Validación con Godot 4.7.2 Mono: armas 79/79, pistola 52/52, inventario 87/87 y sprint1 49/49; main 180 fotogramas. La espera de cadencia de `tests/pistola.gd` ahora consulta el mismo reloj real que el arma. `tests/armas_fuego.gd -- --capturas` genera vistas de las tres armas y del visor; revisadas a 1280 × 720 con Forward Plus/D3D12. No equivale a una partida manual completa.
+
+### Spawn, respawn y congelación — 14 de noviembre de 2026
+
+Main reemplaza las cuatro criaturas manuales por `Mapa/SpawnCriaturas/SpawnCriaturas.tscn`. `CreatureSpawnManager` mantiene un objetivo configurable de 120, incluidas vivas, congeladas y cadáveres; sortea tamaño 50/30/20 y especie uniforme entre 14 recursos `EspecieCriatura`, valida alturas/normales, navegación, huellas y formas físicas originales en las regiones reales. Generación gradual, búsqueda limitada y reintentos; respawn 2 s después de `tree_exited`, nunca al emitir `murio` ni al congelarse.
+
+`CreatureActivationManager` comprueba X/Z cada 0.5 s: activa a 100 m y congela al superar 110 m. `Enemigo.establecer_actividad()` suspende el subárbol y animadores, mantiene colisiones mediante KEEP_ACTIVE y restaura los modos originales. Los pasivos desconectan ruido; impactos pendientes se cancelan al reactivar. Morir descongela el flujo del cadáver para que desaparezca lejos del jugador. Se conservan las excepciones de los cuatro gigantes y el vuelo de Avispa. Configuración, alta de especies y límites en [SPAWN-CRIATURAS.md](SPAWN-CRIATURAS.md).
+
+Las pruebas antiguas usan `tests/MundoPrueba.gd` para sus encuentros fijos; `tests/spawn_criaturas.gd` carga main real. No conservar instancias manuales adicionales en la partida para completar las 50 ni volver a conectar un cálculo de distancia por criatura. Las escenas originales y las dos mallas de navegación permanecen disponibles.
+
+### Ampliación de criaturas — 13 de noviembre de 2026
+
+Diez escenas nuevas configuradas: Alpaca/Vaca pasivas; Brontosaurio/Estegosaurio/Parasaurio/Reno/Toro neutrales según su carpeta; Velociraptor carnívoro; Zombie y Avispa hostiles. Las bases `HerbivoroNeutral`, `Carnivoro` y `EnemigoDistancia` reutilizan las decisiones existentes del Triceratops, Rex y Araña. Sus scripts originales permanecen como adaptadores de animación. No se añadieron apariciones al mapa.
+
+Solo Rex, Triceratops, Brontosaurio y Estegosaurio activan `Enemigo.atraviesa_obstaculos_ambientales`: excepciones RID contra el generador de instancias, conservando suelo, edificios y combate. Main añade una región/mapa de navegación independiente con `NavegacionGigantes.res`, sin vegetación y con edificios. `tests/preparar_navegacion.gd` genera ambas mallas; `-- --gigantes` regenera solo esta última. No renumerar capas ni cambiar filtros globales para habilitar esta capacidad.
+
+Avispa reutiliza el proyectil de Araña y sigue el suelo real a 3 m con oscilación y velocidad vertical suavizadas. Solo utiliza Flying/Attack/Death. El AnimationPlayer de Brontosaurio llama `Armature|Stegosaurus_Death` a su muerte; Zombie usa Walk como alternativa a Run erguido. Detalles, archivos, clips, configuración y límites en [CRIATURAS.md](CRIATURAS.md); resultados en PROGRESO.md y pruebas.md. Validación disponible con Godot 4.7.2 Mono; no se certifica 4.6.1 ni una partida visual.
+
+### Estado vigente — fase 1 cerrada el 13 de noviembre
+
+Relieve y retirada de la caja plana completados por el propietario. Main enlaza `Estructuras/Mapa/Navegacion.res` (61,474 polígonos del componente conectado al pueblo); regenerar offline con `tests/preparar_navegacion.gd` tras editar terreno u obstáculos. Terrain3D usa `collision_mode = 3` para mantener suelo físico en todas las regiones. Inicio/reaparición `(-160,0.05,340)`, suministros próximos y orientación hacia la salida; criaturas apoyadas a sus alturas reales, Rex con daño 55 y altura de visión 8. Solo queda la luz direccional de la escena del mapa.
+
+Enemigo amplía `path_search_max_polygons` a 65,536 y comprueba distancia 3D/línea de visión antes de detenerse a atacar en pendientes. Colisiones 68/68; integración de mapa 33/33; criaturas físicas 27/27; resto de regresiones y rendimiento en el cierre de PROGRESO.md. Se revisaron tres capturas con Forward Plus/D3D12; no una partida humana prolongada. Fase 2 es la siguiente tarea: interacción comercial, catálogos, transacciones y casa funcional. Las reglas del propietario al final se mantienen.
+
+### Registro anterior al cierre: Terrain3D y mapa
+
+- El propietario considera prácticamente terminada la construcción visual del mapa. `Mapa/main.tscn` sigue siendo la entrada e instancia `Estructuras/Mapa/Mapa.tscn`, donde viven Terrain3D, entorno, luz, pueblo y `ColisionesVegetacion`.
+- Terrain3D **1.1.0** está habilitado en `project.godot`; la GDExtension declara Godot mínimo 4.5. En esta revisión se ejecutó Godot **4.7.2 Mono**. Hay código C# del complemento y sus ejemplos, aunque la lógica propia del juego continúa en GDScript.
+- `DataMap/` conserva 16 regiones binarias de 256 muestras con `vertex_spacing = 1`. `TerrainAssets.tres` enlaza 15 Mesh Assets (IDs 0–14) y seis texturas de superficie: pasto, tierra, piedras, arena, roca y nieve. No confundir estos archivos de contenido con la caché `.godot/`.
+- Recuento actual: **30,691 instancias**, **5,151 físicas**, **25,540 sin colisión del generador**, **5,828 formas** y **911 cuerpos** agrupados. El ID 3 ahora es Cactus; ID 7 sigue siendo una tarjeta generada. Las cifras anteriores del 11 de noviembre son históricas.
+- `Terrain3DInstanceColliders.gd` extrae las formas estáticas de las escenas del catálogo y crea cuerpos mediante PhysicsServer3D en celdas de 32 m. Preserva transformaciones y filtros, libera RID al regenerar/salir y admite escenas alternativas por ID. Genera al cargar; cambios de instancias durante una partida requieren regeneración explícita. Véase `COLISIONES-TERRAIN3D.md`.
+- Hay 17 escenas de edificios, 17 escenas de naturaleza y dos personajes nuevos: Granjero y Traficante. Los edificios tienen cuerpos estáticos y formas; los personajes añaden áreas de proximidad, sin script comercial ni diálogo. `PinoNevado.tscn` existe pero no está enlazado al catálogo actual del terreno.
+- Main conserva una colisión plana de 1000 × 1000 y una navegación de cuatro vértices a altura cero: no representan el relieve ni los obstáculos actuales. Permanecen dos luces direccionales entre main y el mapa. La integración de navegación, puntos de inicio y revisión visual/rendimiento sigue pendiente.
+- PiernaPollo ya está implementada: `ConsumibleData`/`Consumible`, peso 0.5 kg, uso mantenido de 1 s, curación de hasta 25 y barra bajo la mira. Los modelos nuevos de armas no implican armas jugables adicionales.
+- Verificación actual: arranque de main 180 fotogramas, recorrido **28/28** y colisiones **64/66**. Los dos fallos de colisiones son expectativas antiguas (ID 3 decorativo y siete tipos físicos). No se actualizaron pruebas ni escenas en esta revisión documental. Las pruebas antiguas de criaturas que suponen `y ≈ 0` necesitan revisión para Terrain3D.
+- Consultar `FLUJO-TRABAJO.md` para el orden de cierre: integración del mapa → economía → encuentros/días → menú/guardado → beta. Las fechas del plan original no acreditan funciones terminadas.
 
 ### Actualización: sprint 3 — inventario y mochila recuperable
 
@@ -19,8 +98,8 @@ Análisis inicial: 8 de octubre de 2026. Actualizado el 16 de octubre de 2026 tr
 - `RecursoMundo` conserva las escenas físicas originales y obtiene sus datos de `CatalogoRecursos.datos()` y los cuatro `item_*.tres`. `GeneradorObjetos` asigna los datos al soltar y limita el impulso del recurso; el frenado y la fricción mantienen una dispersión moderada. La prueba en suelo plano verifica aproximadamente 4 m; pendientes y golpes externos pueden desplazarlo más.
 - Por la ampliación solicitada durante el sprint, al morir **todas las pertenencias de las 23 casillas, incluidas armas, oro y huecos**, pasan a `MochilaMuerte/Inventario` conservando sus posiciones. Las armas ya no aparecen sueltas por muerte. La pérdida de dinero conserva su objeto físico y cálculo previo. Las reservas siguen en el jugador y no ocupan casillas ni pesan.
 - E sobre la mochila abre dos cuadrículas; clic en una pertenencia del cofre la recupera si cabe por espacio y peso. Se intenta su posición original y luego otra compatible. El cofre mantiene el resto, permanece aunque se vacíe y cierra su interfaz si deja de estar al alcance o desaparece. La muerte en el vacío usa el último suelo pisado.
-- La recarga y el cargador se conservan al guardar, equipar, tirar, morir y recuperar. Las capacidades de reservas 10/120/30/40 y las armas existentes no se ampliaron. Comercio, consumibles, pilas y guardado siguen pendientes; el contenido del cofre persiste durante la sesión, sin guardado en disco todavía.
-- Evidencia y resultados actuales: `tests/inventario.gd`, `PROGRESO.md` y `FLUJO-TRABAJO.md`. Continúan los cuatro fallos conocidos de navegación entre jaulas de `tests/criaturas_fisica.gd`.
+- La recarga y el cargador se conservan al guardar, equipar, tirar, morir y recuperar. Las capacidades de reservas 10/120/30/40 y las armas existentes no se ampliaron. Comercio, pilas y guardado siguen pendientes; PiernaPollo ya implementa curación; el contenido del cofre persiste durante la sesión, sin guardado en disco todavía.
+- Evidencia y resultados actuales: `tests/inventario.gd`, `PROGRESO.md` y `FLUJO-TRABAJO.md`. El registro de octubre contiene cuatro fallos entre jaulas; no se repitió esa prueba sobre Terrain3D en esta revisión.
 
 ### Actualización: sprint 2 — criaturas
 
@@ -30,7 +109,7 @@ Análisis inicial: 8 de octubre de 2026. Actualizado el 16 de octubre de 2026 tr
 - El Triceratops pertenece a `DinosaurioNeutral`: solo se vuelve hostil al recibir daño, alerta a los neutrales cercanos y deja de perseguir al perder o alejarse del objetivo. Usa `Armature|Triceratops_` con Idle, Walk, Run, Attack y Death.
 - El Rex pertenece a `DinosaurioCarnivoro`: es hostil al jugador y busca también objetivos vivos del grupo `Presa`, de modo que caza venados y Triceratops. Usa `Armature|TRex_` con Idle, Walk, Run, Attack y Death.
 - Cada escena ajusta sus colisiones, `NavigationAgent3D`, área de detección, alcance y altura de barra a su tamaño. Colores de barra: enemigos rojo, animales verde, herbívoros azul y carnívoros amarillo.
-- La navegación del mapa cubre el suelo de 1000 × 1000 unidades, incluidos los puntos de aparición del venado y el Rex. Los tres personajes tienen una colisión fina a la altura de sus patas que mantiene su raíz cerca de `y = 0` al caminar.
+- La navegación heredada cubre un plano de 1000 × 1000 a altura cero; no sigue el relieve del mapa nuevo. Los tres personajes tienen una colisión fina a la altura de sus patas que mantiene su raíz cerca de `y = 0` al caminar.
 - La base `Enemigo` elige una sola animación de movimiento por fotograma; los dinosaurios usan Walk para deambular y Run para perseguir. Idle, Walk y Run del Triceratops se repiten. El Rex selecciona el objetivo vivo más cercano que puede detectar y alcanzar, descartando presas muertas.
 
 ### Actualización: sprint 2 — pistola
@@ -59,8 +138,8 @@ Análisis inicial: 8 de octubre de 2026. Actualizado el 16 de octubre de 2026 tr
 - Física: `Jolt Physics`.
 - Controlador de renderizado configurado para Windows: `d3d12`.
 - Escena principal configurada: `res://Mapa/main.tscn`; la escena conserva el UID `uid://l3wkc3qab7n2`.
-- Existe una sección `[dotnet]` con `project/assembly_name="Caza2R"`, pero no se encontraron scripts C#, soluciones ni proyectos .NET.
-- `SistemaRuido` es el único autoload declarado; no hay complementos en una carpeta `addons`.
+- Existe una sección `[dotnet]` con `project/assembly_name="Caza2R"`, pero no hay una implementación propia de juego en C#; los scripts C# presentes pertenecen a Terrain3D y sus ejemplos.
+- `SistemaRuido` es el único autoload declarado; Terrain3D está en `addons/terrain_3d/` y habilitado como complemento.
 
 Ya existe botín físico, recogida de recursos, almacenamiento por casillas/peso y recuperación de pertenencias tras morir. Faltan comercio y el ciclo de caza completo.
 
@@ -69,7 +148,14 @@ Ya existe botín físico, recogida de recursos, almacenamiento por casillas/peso
 | Ruta | Contenido y función |
 | --- | --- |
 | `project.godot` | Configuración del motor, escena inicial, entradas, física y renderizado. |
-| `Mapa/main.tscn` | Escenario principal y composición de instancias. |
+| `Mapa/main.tscn` | Entrada del juego; compone jugador, criaturas, objetos, personajes y mapa Terrain3D. |
+| `Estructuras/Mapa/Mapa.tscn`, `DataMap/`, `TerrainAssets.tres` | Terreno, pueblo, 16 regiones persistidas y catálogo de meshes/texturas. |
+| `Estructuras/Mapa/Terrain3DInstanceColliders.gd` | Colisiones físicas de instancias pintadas en Terrain3D. |
+| `Estructuras/Edificios/`, `Estructuras/Naturaleza/` | 17 escenas físicas de edificios y 17 escenas de naturaleza. |
+| `Personajes/Granjero.tscn`, `Personajes/Traficante.tscn` | Personajes estáticos con área, sin lógica de transacciones. |
+| `Objetos/Consumibles/` | Base de consumibles y PiernaPollo con datos, escena e icono. |
+| `addons/terrain_3d/`, `demo/` | Terrain3D 1.1.0, bibliotecas nativas y ejemplos del proveedor. |
+| `tests/terrain_colisiones.gd`, `tests/sprint3_recorrido.gd` | Colisiones de instancias y recorrido de consumo/inventario/muerte. |
 | `Personajes/Player/player.tscn` | Jugador, modelo animado, cámara, colisión, árbol de animación y HUD. |
 | `Personajes/Player/player.gd` | Movimiento, cámara, inventario, equipamiento, lanzamiento y actualización del HUD. |
 | `Personajes/EstadisticasVitales.gd` | Componente reutilizable de vida, stamina, daño, curación y regeneración. |
@@ -93,7 +179,7 @@ Ya existe botín físico, recogida de recursos, almacenamiento por casillas/peso
 | `Objetos/Katana/katana.tscn` | Katana física con el comportamiento reutilizable de armas blancas. |
 | `Objetos/Katana/item_katana.tres` | Datos de la katana: daño 50, stamina 15 e icono propio. |
 | `Objetos/Pistola/Pistola.tscn`, `item_pistola.tres`, `Pistola_Icono.png` | Escena física, datos e icono de la pistola. |
-| `Estructuras/Tienda/tienda.tscn` | Modelo de tienda con cuerpo estático y colisiones. |
+| `Estructuras/Edificios/tienda.tscn` | Modelo de tienda con cuerpo estático y colisiones. |
 | `Objetos/Bat/Bat_Icono.png` | Icono del bate para el inventario. |
 | `tests/sprint1.gd` | Comprobaciones de equipamiento, iconos, acciones de entrada y bloqueo de interfaces. |
 | `tests/vitales.gd` | Comprobaciones de regeneración, consumo, agotamiento, muerte, penalización y vacío. |
@@ -109,28 +195,25 @@ Ya existe botín físico, recogida de recursos, almacenamiento por casillas/peso
 | `*.gd.uid` | Identificadores de los scripts gestionados por Godot. |
 | `*.import` | Configuración de importación de modelos e imágenes. |
 | `.godot/` | Caché local y archivos generados por Godot; ignorados por Git. |
-| `Personajes/Player/Temporales/player.tscn700548706.tmp`, `Personajes/Player/Temporales/player.tscn726921622.tmp` | Archivos temporales existentes, también versionados; no son la escena del jugador activa. |
+| `Personajes/Player/Temporales/player.tscn700548706.tmp`, `Personajes/Player/Temporales/player.tscn726921622.tmp` | Archivos temporales locales actualmente sin seguimiento; no son la escena del jugador activa. |
 
 ## Escenas y relaciones
 
 ### `Mapa/main.tscn`
 
-La raíz es un `StaticBody3D`. Incluye un suelo verde de 1000 × 1000 unidades mediante `PlaneMesh`, una colisión `BoxShape3D`, una región de navegación del mismo tamaño y una luz direccional.
+La raíz sigue siendo `StaticBody3D`, sin la caja plana heredada. `NavigationRegion3D` enlaza la malla horneada `Estructuras/Mapa/Navegacion.res`. Ya no hay un PlaneMesh verde como mapa visible: el terreno se compone mediante la instancia `Mapa` de `Estructuras/Mapa/Mapa.tscn`.
 
-Instancia los siguientes elementos:
+Main instancia Player, bate, katana, pistola, PiernaPollo, las cuatro cajas de munición, araña, venado, Triceratops, Rex, Mapa, Granjero y Traficante. Asigna los datos a los objetos recogibles. No tiene script propio. Player inicia en `(-160, 0.05, 340)`, junto a los suministros. Las criaturas iniciales están ajustadas al terreno y Rex conserva el daño base 55.
 
-- `Player`: `Personajes/Player/player.tscn`.
-- `Pinos`: `Assets/Naturaleza/Pinos.glb`.
-- `Arboles y rocas`: `Assets/Naturaleza/Arboles y rocas.glb`.
-- `Root Scene`: `Assets/Estructuras/Casa.glb`.
-- `Bat`: `Objetos/Bat/bat.tscn`, con `datos_item` asignado a `Objetos/Bat/item_bat.tres` desde esta escena.
-- `Katana`: `Objetos/Katana/katana.tscn`, con `datos_item` asignado a `Objetos/Katana/item_katana.tres` desde esta escena.
-- `Pistola`: `Objetos/Pistola/Pistola.tscn`, con `datos_item` asignado a `Objetos/Pistola/item_pistola.tres` desde esta escena.
-- `Arana`: instancia hostil reutilizable de `Enemigos/Arana/Arana.tscn`.
-- `Venado`, `Triceratops` y `Rex`: instancias de las escenas de criatura del sprint 2; sustituyen al antiguo modelo decorativo `Willy`.
-- `Tienda`: `Estructuras/Tienda/tienda.tscn`.
+La instancia Mapa es `Node3D` con `top_level = true`. Contiene `Ambiente`, la única luz direccional de la partida, Terrain3D y `ColisionesVegetacion`, enlazado mediante `../Terrain3D`. Terrain3D carga `DataMap/` y el catálogo externo. El pueblo se sitúa alrededor de `(-161, 0, 355)`, junto al punto inicial: incluye muralla, herrería, siete instancias de Casa1 (aunque se llamen Casa1–Casa7), dos barracas, dos CampingStuff, dos tiendas de campaña, tres fogatas, Repisa2, MesaArmas, plaza, pozo, fuente y stand.
 
-La escena principal no tiene script propio. La IA del Rex está en `Dinosaurios/Carnivoros/Rex/rex.gd` y reutiliza `Enemigos/Enemigo.gd`.
+Casa2.tscn, Casa3.tscn y tienda.tscn existen como escenas reutilizables, pero no son esas instancias de casas ni una tienda comercial activa en el mapa. Los personajes Granjero y Traficante están en main, junto al pueblo. Sus áreas no ejecutan interacción todavía.
+
+### Catálogo Terrain3D y naturaleza
+
+IDs de meshes actuales: 0 Arbol2, 1 ArbolMuerto, 2 Palmera, 3 Cactus, 4 Planta1, 5 Planta2, 6 Planta3, 7 tarjeta generada, 8 Roca1, 9 Roca2, 10 Roca3, 11 Pino1, 12 Tocon, 13 Ramita y 14 CaminoRoca. No renumerar sin considerar las instancias guardadas. Actualmente los tipos físicos colocados son 0, 1, 3, 8, 9, 10, 11 y 12; Palmera tiene forma pero no instancias colocadas. El resto de las instancias no genera colisiones mediante este componente.
+
+Las seis superficies usan albedos y normales externos con mipmaps. Roca1 y Nieve enlazan `normal_terrain.res` en sus carpetas de texturas. Cactus y PinoNevado tienen escenas físicas propias; solo Cactus está en el catálogo actual. La colisión del suelo Terrain3D, las colisiones de instancias y la navegación de IA son sistemas distintos.
 
 ### `Personajes/Player/player.tscn`
 
@@ -157,7 +240,7 @@ Personaje/RootNode/CharacterArmature/Skeleton3D/BoneAttachment3D
 
 Cambiar la jerarquía afecta a estas referencias. Los estados de locomoción se llaman exactamente `CharacterArmature|Idle`, `CharacterArmature|Walk` y `CharacterArmature|Run`; sus transiciones usan fundidos de 0.2 segundos. El reposo alterna entre Idle, `Idle_Sword` e `Idle_Gun_Pointing` según el arma. `CharacterArmature|Sword_Slash`, `CharacterArmature|Idle_Gun_Shoot` y `CharacterArmature|Death` son estados de acción que el controlador inicia directamente. `AnimationTree` se procesa en física para acompañar el instante de impacto.
 
-### `Objetos/Bat/bat.tscn` y `Estructuras/Tienda/tienda.tscn`
+### `Objetos/Bat/bat.tscn` y `Estructuras/Edificios/tienda.tscn`
 
 El bate tiene raíz `RigidBody3D`, script `Objetos/ArmaBlanca.gd` (derivado de `ItemMundo`), un modelo importado, una colisión cilíndrica de altura 0.99 y radio 0.04, y un `Area3D` con esfera de radio 1 para detectar al jugador.
 
@@ -275,17 +358,19 @@ La selección utiliza el mapa de entradas. El salto se solicita mediante entrada
 
 ## Recursos gráficos disponibles
 
+Se añadieron modelos de armas Asalto, CarcasaArma, Francotirador, MSPD y Pistola2; edificios Barracas, CampingStuff, Casa1–3, CasaCampaña, Casas, Fogata, Fuente, Herreria, Mercado, Mesa, Murallas, ParedRepisa, Stand y TablaPicar; naturaleza Cactus y PinoNevado; personaje Soldado. La presencia de un modelo no acredita lógica jugable. `Assets/Estructuras/Casa.glb` ya no existe en el árbol actual.
+
 Los modelos son principalmente `.glb`; `Arco.fbx` es la excepción. Las texturas son `.png` y `.jpg`, acompañadas de sus archivos `.import`.
 
 - `Assets/Animales`: Alpaca, Apatosaurus, Burro, Caballo1, Caballo2, Hachi, Lobo, Luna, Parasaurolophus, Puerco, Rata, Reno, Stegosaurus, T-Rex, Toro, Triceratops, Vaca, Velociraptor, Venado y Zorro.
-- `Assets/Armas`: Arco, Bat, Flecha, HotDogTactico, Pistola y Rifle.
+- `Assets/Armas`: AK-47, Arco, Asalto, Bat, CarcasaArma, Escopeta, Flecha, Francotirador, HotDogTactico, Katana, MSPD, Pistola, Pistola2 y Rifle.
 - `Assets/Enemigos`: EnemigoArana, EnemigoDemonio, EnemigoHongo y EnemigoPez.
-- `Assets/Estructuras`: Casa, Pozo y Tienda.
-- `Assets/Naturaleza`: Arbol, Arboles y rocas, CaminoRoca, Pasto, Pino, Pinos, Planta1–3, Roca1–3 y Tocon, además de texturas.
+- `Assets/Estructuras`: Barracas, CampingStuff, Casa1–3, CasaCampaña, Casas, Fogata, Fuente, Herreria, Mercado, Mesa, Murallas, ParedRepisa, Pozo, Stand, TablaPicar y Tienda.
+- `Assets/Naturaleza`: Arbol, Arbol2, Arboles y rocas, ArbolMuerto, Cactus, CaminoRoca, Palmera, Pasto, Pasto2, Pino, PinoNevado, Pinos, Planta1–4, Ramitas, Roca1–3 y Tocon, además de texturas.
 - `Assets/Objetos`: Carne, Dingus, Hueso, Piel y Sombrero, además de texturas.
-- `Assets/Personaje`: Granjero, PersonajeFemenino y PersonajeMasculino.
+- `Assets/Personaje`: Granjero, PersonajeFemenino, PersonajeMasculino y Soldado.
 
-La disponibilidad de un modelo no implica que tenga comportamiento de juego. No se encontraron documentos de licencias o atribuciones; los nombres de algunas texturas no bastan para determinar sus condiciones de uso.
+La disponibilidad de un modelo no implica que tenga comportamiento de juego. Terrain3D incluye `addons/terrain_3d/LICENSE.txt`; no se encontraron documentos de licencias o atribuciones para todos los modelos y texturas del juego; los nombres de algunas texturas no bastan para determinar sus condiciones de uso.
 
 ## Configuración y convenciones observadas
 
@@ -370,9 +455,17 @@ Estas comprobaciones manuales siguen siendo una guía para revisión visual; la 
 - Se revisó una captura visual de la pistola equipada y la mira; conviene comprobar en una partida el movimiento del arma y la trayectoria de la bala mientras se apunta y se camina.
 - El bate tiene daño y animación de golpe; sigue pendiente el sonido del impacto.
 - Hay IA básica de criaturas, pero siguen pendientes misiones, guardado, comercio y multijugador; el saldo actual solo permite probar la penalización por muerte.
-- Los dos archivos `.tmp` del jugador están versionados y no aparecen en `.gitignore`.
+- Los dos archivos `.tmp` del jugador son locales sin seguimiento y no aparecen en `.gitignore`.
 
 Resueltos: los puntos del sprint 1, incluido el componente de inventario, los datos ampliados de objetos, el golpe del bate y las animaciones de golpe/muerte.
+
+## Validación actual y documentación
+
+Revisión del 13 de noviembre: main arrancó 180 fotogramas sin errores fuera del sandbox; recorrido 28/28; Terrain3D 64/66 por expectativas desactualizadas del catálogo. Registros locales `.godot/revision-documentacion-main.log`, `.godot/revision-documentacion-recorrido.log` y `.godot/revision-documentacion-terrain.log`. El error de lectura de certificados de Windows apareció dentro del entorno restringido y desapareció al repetir el arranque con acceso autorizado.
+
+Los resultados de octubre anteriores son históricos. Los cuatro fallos de navegación entre jaulas no deben interpretarse como el inventario completo de fallos del relieve actual. Falta navegación sobre Terrain3D, revisión de la caja plana heredada, puntos de inicio/suministros, partida visual y rendimiento. Comercio, descanso/días, encuentros renovables, menú completo y guardado continúan pendientes.
+
+La sección siguiente del propietario se conserva literalmente. Su árbol de ejemplo y la regla que sitúa la lógica del mapa en `Mapa/` preceden a la organización observada `Estructuras/Mapa/` y `Estructuras/Edificios/`; esta revisión documenta esa diferencia sin mover contenido ni cambiar las reglas del propietario.
 
 ## Reglas de código del propietario — espacio reservado
 

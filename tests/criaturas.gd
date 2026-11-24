@@ -16,7 +16,7 @@ func comprobar(condicion: bool, descripcion: String) -> void:
 
 
 func _ejecutar() -> void:
-	var mundo := load("res://Mapa/main.tscn").instantiate() as Node3D
+	var mundo := preload("res://tests/MundoPrueba.gd").crear()
 	root.add_child(mundo)
 	current_scene = mundo
 	var jugador = mundo.get_node("Player")
@@ -87,4 +87,4 @@ func _ejecutar() -> void:
 	mundo.queue_free()
 	await process_frame
 	print("Criaturas: %d comprobaciones, %d fallos." % [comprobaciones, fallos])
-	quit(1 if fallos else 0)
+	root.get_node("Sesion").salir(1 if fallos else 0)

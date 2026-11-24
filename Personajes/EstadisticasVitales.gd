@@ -66,6 +66,13 @@ func actualizar(delta: float, permitir_regeneracion_stamina: bool = true) -> voi
 		_establecer_stamina(stamina_actual + regeneracion_stamina * tiempo_regenerando)
 
 
+func restaurar_partida(vida: float, stamina: float) -> void:
+	_tiempo_sin_danio = 0.0
+	_tiempo_sin_consumo = 0.0
+	_establecer_vida(vida)
+	_establecer_stamina(stamina)
+
+
 func restaurar() -> void:
 	_tiempo_sin_danio = 0.0
 	_tiempo_sin_consumo = 0.0

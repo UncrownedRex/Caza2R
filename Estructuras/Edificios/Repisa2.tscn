@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://d4advx337uyx8"]
+
+[ext_resource type="PackedScene" uid="uid://ded3lrjolbl0g" path="res://Assets/Armas/Francotirador.glb" id="1_dni5f"]
+[ext_resource type="PackedScene" uid="uid://cmtog78hf6lbb" path="res://Assets/Armas/Pistola2.glb" id="2_0ebcj"]
+[ext_resource type="PackedScene" uid="uid://btgxw64yjragt" path="res://Assets/Armas/Rifle.glb" id="3_lmvth"]
+[ext_resource type="PackedScene" uid="uid://beup0cxatng71" path="res://Assets/Armas/Escopeta.glb" id="4_rbhig"]
+[ext_resource type="PackedScene" uid="uid://rcufmx7k168" path="res://Estructuras/Edificios/ParedRepisa.tscn" id="5_1hxnb"]
+[ext_resource type="PackedScene" uid="uid://bd7o16et7r671" path="res://Assets/Armas/Asalto.glb" id="6_btevc"]
+[ext_resource type="PackedScene" uid="uid://4058n0j2pvgb" path="res://Assets/Armas/Katana.glb" id="7_w6a4y"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(0.18237305, 1.5284424, 1.2264404)
+
+[node name="Repisa2" type="StaticBody3D" unique_id=1618197082]
+
+[node name="Francotirador" parent="." unique_id=879515733 instance=ExtResource("1_dni5f")]
+transform = Transform3D(-0.02059894, -5.5879334e-10, 0.14857887, -0.020106142, 0.14862017, -0.0027875106, -0.14721215, -0.020298453, -0.020409461, -0.2713318, 1.0988249, 0.38931274)
+
+[node name="Pistola" parent="." unique_id=1041751179 instance=ExtResource("2_0ebcj")]
+transform = Transform3D(-0.018721044, -0.0097321905, 0.09774868, -0.030030822, 0.09531095, 0.00373791, -0.09352898, -0.028654967, -0.020765863, -0.258667, 0.8109981, 0.31884766)
+
+[node name="Pistola2" parent="." unique_id=434261914 instance=ExtResource("2_0ebcj")]
+transform = Transform3D(0.016258152, 0.008976244, -0.09826035, -0.030030828, 0.095310956, 0.0037379076, 0.093988396, 0.0289007, 0.01819144, -0.35032654, 0.8109981, -0.11911011)
+
+[node name="Rifle" parent="." unique_id=95748732 instance=ExtResource("3_lmvth")]
+transform = Transform3D(-0.0020827693, -0.09643099, 0.026395576, 0.099235654, 0.0012180306, 0.012280127, -0.012163351, 0.026449582, 0.09566857, -0.23562622, 0.51477164, 0.8120117)
+
+[node name="Escopeta" parent="." unique_id=1545706531 instance=ExtResource("4_rbhig")]
+transform = Transform3D(0.02371781, 0, -0.12781806, 0, 0.12999998, 0, 0.12781806, 0, 0.02371781, -0.3224182, 1.37919, -0.10922241)
+
+[node name="ParedRepisa" parent="." unique_id=1256485289 instance=ExtResource("5_1hxnb")]
+transform = Transform3D(-0.18662271, 0, 0.98243177, 0, 1, 0, -0.98243177, 0, -0.18662271, -0.337265, 1.1920929e-07, 0.103302)
+
+[node name="Asalto" parent="." unique_id=813899279 instance=ExtResource("6_btevc")]
+transform = Transform3D(-0.028812988, 0.14045939, 0.044056375, -0.003977492, 0.044133127, -0.14330542, -0.14715295, -0.028695269, -0.004752875, -0.1478424, 0.31867146, 0.35910034)
+
+[node name="Asalto2" parent="." unique_id=36839721 instance=ExtResource("6_btevc")]
+transform = Transform3D(-0.028812988, 0.14045939, 0.044056375, -0.003977492, 0.044133127, -0.14330542, -0.14715295, -0.028695269, -0.004752875, -0.1338501, 0.31867146, 0.43551636)
+
+[node name="Asalto3" parent="." unique_id=2074471819 instance=ExtResource("6_btevc")]
+transform = Transform3D(-0.028812988, 0.14045939, 0.044056375, -0.003977492, 0.044133127, -0.14330542, -0.14715295, -0.028695269, -0.004752875, -0.12348938, 0.31867146, 0.5046997)
+
+[node name="Asalto4" parent="." unique_id=215661910 instance=ExtResource("6_btevc")]
+transform = Transform3D(-0.028812988, 0.14045939, 0.044056375, -0.003977492, 0.044133127, -0.14330542, -0.14715295, -0.028695269, -0.004752875, -0.10951233, 0.31867146, 0.5811157)
+
+[node name="Katana" parent="." unique_id=731462968 instance=ExtResource("7_w6a4y")]
+transform = Transform3D(-0.1282241, -0.07722769, 0.009719239, -0.011058876, 0.0366152, 0.14504147, -0.07704725, 0.123268865, -0.036993355, -0.31297302, 0.76483274, -0.44403076)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=454915562]
+transform = Transform3D(0.9821883, 0, 0.1878995, 0, 1, 0, -0.1878995, 0, 0.9821883, -0.41014695, 0.7835841, 0.10657675)
+shape = SubResource("BoxShape3D_pffs1")

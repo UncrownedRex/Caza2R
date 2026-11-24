@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://ddsrugplqw83r"]
+
+[ext_resource type="PackedScene" uid="uid://3rhfu20g5eu4" path="res://Assets/Estructuras/Casa2.glb" id="1_lovre"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(2.7872314, 1.5831299, 2.5483398)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7lf3c"]
+size = Vector3(0.80651855, 1, 0.10531616)
+
+[node name="Casa2" type="StaticBody3D" unique_id=1098386579]
+
+[node name="Root Scene" parent="." unique_id=2022807565 instance=ExtResource("1_lovre")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1040122545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04901123, 0.7634204, -0.0017089844)
+shape = SubResource("BoxShape3D_pffs1")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=944893465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8969206, 0.4980985, 1.8514903)
+shape = SubResource("BoxShape3D_7lf3c")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=299971347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8582409, 0.4980985, 1.8348124)
+shape = SubResource("BoxShape3D_7lf3c")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=1671379370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.838913, 0.4980985, -1.8198421)
+shape = SubResource("BoxShape3D_7lf3c")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=313734456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88554245, 0.4980985, -1.8198421)
+shape = SubResource("BoxShape3D_7lf3c")

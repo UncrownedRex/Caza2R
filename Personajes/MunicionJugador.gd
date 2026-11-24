@@ -3,8 +3,8 @@ extends Node
 
 signal reserva_cambiada(categoria: int, cantidad: int)
 
-@export_range(0, 9999, 1) var maximo_tirador: int = 10
-@export_range(0, 9999, 1) var maximo_asalto: int = 120
+@export_range(0, 9999, 1) var maximo_tirador: int = 15
+@export_range(0, 9999, 1) var maximo_asalto: int = 200
 @export_range(0, 9999, 1) var maximo_escopeta: int = 30
 @export_range(0, 9999, 1) var maximo_pistola: int = 40
 

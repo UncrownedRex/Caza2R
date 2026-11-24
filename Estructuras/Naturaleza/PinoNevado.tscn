@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://caxogywmukihp"]
+
+[ext_resource type="PackedScene" uid="uid://c038ycgdn6103" path="res://Assets/Naturaleza/PinoNevado.glb" id="1_ub3vf"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pffs1"]
+height = 2.567871
+radius = 0.20751953
+
+[node name="PinoNevado" type="StaticBody3D" unique_id=459320057]
+
+[node name="Root Scene" parent="." unique_id=1204574071 instance=ExtResource("1_ub3vf")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=105385388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03405118, 1.2880368, 0.051698744)
+shape = SubResource("CylinderShape3D_pffs1")

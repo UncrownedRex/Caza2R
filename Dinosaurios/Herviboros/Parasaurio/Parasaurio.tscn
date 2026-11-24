@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://bffvam1lktylh"]
+
+[ext_resource type="PackedScene" uid="uid://b6ra28std7dxj" path="res://Assets/Animales/Parasaurolophus.glb" id="1_w4afs"]
+
+[ext_resource type="Script" path="res://Dinosaurios/Herviboros/HerbivoroNeutral.gd" id="2_conducta"]
+[ext_resource type="Resource" path="res://Dinosaurios/Herviboros/Triceratops/botin_triceratops.tres" id="3_botin"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0ik2"]
+radius = 0.37841797
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_l7hni"]
+radius = 0.28271484
+height = 1.2526855
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xs5yd"]
+radius = 0.2866211
+height = 2.895996
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pnm2c"]
+radius = 0.18603516
+height = 1.2983398
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_apoyo"]
+size = Vector3(0.6, 0.2, 1.3)
+
+[node name="Parasaurio" type="CharacterBody3D" unique_id=1592267003]
+script = ExtResource("2_conducta")
+tabla_botin = ExtResource("3_botin")
+ruta_animador = NodePath("Root Scene/AnimationPlayer")
+posicion_barra_vida = Vector3(0, 3.2, 0)
+animacion_quieto = &"Armature|Parasaurolophus_Idle"
+animacion_caminar = &"Armature|Parasaurolophus_Walk"
+animacion_correr = &"Armature|Parasaurolophus_Run"
+animacion_atacar = &"Armature|Parasaurolophus_Attack"
+animacion_morir = &"Armature|Parasaurolophus_Death"
+vida_maxima = 350.0
+color_barra_vida = Color(0.15, 0.45, 0.95, 1)
+velocidad_caminar = 2.8
+velocidad_correr = 7.0
+radio_deambulacion = 25.0
+limite_persecucion = 55.0
+memoria_persecucion = 6.0
+dano_ataque = 30.0
+alcance_ataque = 2.6
+
+[node name="Root Scene" parent="." unique_id=2108418742 instance=ExtResource("1_w4afs")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=353222156]
+transform = Transform3D(1, 0, 0, 0, 0.19789642, -0.9802229, 0, 0.9802229, 0.19789642, 0, 1.4420702, 0.31420326)
+shape = SubResource("CapsuleShape3D_v0ik2")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1380300937]
+transform = Transform3D(1, 0, 0, 0, 0.79924136, -0.60101014, 0, 0.60101014, 0.79924136, 0, 2.1970172, 1.5671029)
+shape = SubResource("CapsuleShape3D_l7hni")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1168933161]
+transform = Transform3D(1, 0, 0, 0, 0.24788749, 0.9687888, 0, -0.9687888, 0.24788749, 0, 1.4339362, -1.2174456)
+shape = SubResource("CapsuleShape3D_xs5yd")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=1245734685]
+transform = Transform3D(1, 0, 0, 0, 0.9390932, -0.34366265, 0, 0.34366265, 0.9390932, 0.3678931, 0.68616694, -0.031068467)
+shape = SubResource("CapsuleShape3D_pnm2c")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=172249245]
+transform = Transform3D(1, 0, 0, 0, 0.9390932, -0.34366265, 0, 0.34366265, 0.9390932, -0.35279214, 0.68616694, -0.17549196)
+shape = SubResource("CapsuleShape3D_pnm2c")
+
+[editable path="Root Scene"]
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+
+[node name="ColisionSuelo" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1, 0)
+shape = SubResource("BoxShape3D_apoyo")

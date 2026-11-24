@@ -42,7 +42,7 @@ func crear_receptor(mundo: Node3D, posicion: Vector3) -> ReceptorPrueba:
 
 
 func _run() -> void:
-	var mundo := load("res://Mapa/main.tscn").instantiate() as Node3D
+	var mundo := preload("res://tests/MundoPrueba.gd").crear()
 	root.add_child(mundo)
 	current_scene = mundo
 	await physics_frame
@@ -179,4 +179,4 @@ func _run() -> void:
 	mundo.queue_free()
 	await process_frame
 	print("Combate: %d comprobaciones, %d fallos." % [comprobaciones, fallos])
-	quit(1 if fallos else 0)
+	root.get_node("Sesion").salir(1 if fallos else 0)

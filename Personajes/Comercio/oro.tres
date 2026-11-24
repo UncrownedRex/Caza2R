@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CatalogoComercial" format=3]
+[ext_resource type="Script" path="res://Personajes/CatalogoComercial.gd" id="1"]
+[ext_resource type="Script" path="res://Objetos/ItemData.gd" id="3"]
+[ext_resource type="Resource" path="res://Objetos/Recursos/item_oro.tres" id="oro"]
+
+[resource]
+script = ExtResource("1")
+titulo = "Caballo — Compra de oro"
+ventas = Array[ExtResource("3")]([ExtResource("oro")])
+precios_venta = {&"oro": 50}

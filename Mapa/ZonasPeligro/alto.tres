@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ZonaPeligro" format=3]
+
+[ext_resource type="Script" path="res://Mapa/ZonaPeligro.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id_zona = &"alto"
+nombre = "Zona 3 · Frontera norte"
+dificultad = 3
+limites = Rect2(-512, -512, 1024, 352)
+pesos_especies = Dictionary[StringName, float]({&"arana": 1.0, &"zombie": 3.0, &"avispa": 3.0, &"velociraptor": 5.0, &"toro": 1.0, &"reno": 1.0, &"rex": 5.0, &"triceratops": 1.0})

@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://dnsvlh2afakri"]
+
+[ext_resource type="PackedScene" uid="uid://bg5y1kxxosu05" path="res://Estructuras/Edificios/Mesa.tscn" id="1_ft54t"]
+[ext_resource type="PackedScene" uid="uid://b86p515snfdhc" path="res://Assets/Armas/CarcasaArma.glb" id="2_atk1l"]
+[ext_resource type="PackedScene" uid="uid://1qx2wu3yale1" path="res://Assets/Armas/MSPD.glb" id="3_lvg8o"]
+[ext_resource type="PackedScene" uid="uid://cj4lcx8hivf4q" path="res://Assets/Armas/AK-47.glb" id="4_13hmd"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pffs1"]
+size = Vector3(0.3581848, 0.5616455, 1.5385742)
+
+[node name="MesaArmas" type="StaticBody3D" unique_id=526876582]
+
+[node name="Mesa" parent="." unique_id=1983224156 instance=ExtResource("1_ft54t")]
+transform = Transform3D(0.4216513, 0, 1.4395174, 0, 1.5, 0, -1.4395174, 0, 0.4216513, -0.052986503, -3.0994415e-05, -0.06745243)
+
+[node name="CarcasaArma" parent="." unique_id=1081661393 instance=ExtResource("2_atk1l")]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0.091575265, 0.5527857, -0.3090601)
+
+[node name="MSPD" parent="." unique_id=109613386 instance=ExtResource("3_lvg8o")]
+transform = Transform3D(6.15615e-08, 1.408363, -1.42004, 2, -8.742278e-08, 0, -6.207192e-08, -1.42004, -1.408363, -0.12531316, 0.6482922, 0.32173824)
+
+[node name="AK47" parent="." unique_id=663427561 instance=ExtResource("4_13hmd")]
+transform = Transform3D(0.068599984, 0.040811945, 0.12699774, -0.13226573, 0.0022733582, 0.070714995, 0.017315371, -0.14432329, 0.037026487, -0.050316215, 0.5195894, 0.63063717)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1486066452]
+transform = Transform3D(0.9589569, 0, -0.28355187, 0, 1, 0, 0.28355187, 0, 0.9589569, -0.044087872, 0.2567288, -0.063601896)
+shape = SubResource("BoxShape3D_pffs1")

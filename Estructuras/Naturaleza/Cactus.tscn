@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cmd4logm7tkf5"]
+
+[ext_resource type="PackedScene" uid="uid://ccyexsk1lrvbm" path="res://Assets/Naturaleza/Cactus.glb" id="1_s1ayi"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pffs1"]
+height = 1.9576416
+radius = 0.29638672
+
+[node name="Cactus" type="StaticBody3D" unique_id=1883130981]
+
+[node name="Cactus" parent="." unique_id=983652337 instance=ExtResource("1_s1ayi")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1077768264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0079956, 0)
+shape = SubResource("CylinderShape3D_pffs1")

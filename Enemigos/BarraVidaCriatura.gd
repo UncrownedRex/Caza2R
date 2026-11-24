@@ -13,12 +13,16 @@ func _ready() -> void:
 	var malla_fondo := QuadMesh.new()
 	malla_fondo.size = Vector2(2.4, 0.22)
 	fondo.mesh = malla_fondo
+	fondo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fondo.visibility_range_end = 45.0
 	fondo.material_override = _material(Color(0.04, 0.04, 0.04, 0.9))
 	add_child(fondo)
 
 	_relleno = MeshInstance3D.new()
 	_malla_relleno = QuadMesh.new()
 	_relleno.mesh = _malla_relleno
+	_relleno.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_relleno.visibility_range_end = 45.0
 	_material_relleno = _material(Color(0.9, 0.15, 0.15, 1.0))
 	_relleno.material_override = _material_relleno
 	_relleno.position.z = 0.01
