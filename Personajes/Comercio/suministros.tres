@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="CatalogoComercial" format=3]
+[gd_resource type="Resource" script_class="CatalogoComercial" format=3 uid="uid://cjjavlohdcg3a"]
 
-[ext_resource type="Script" path="res://Personajes/CatalogoComercial.gd" id="1"]
-[ext_resource type="Script" path="res://Personajes/OfertaComercial.gd" id="2"]
-[ext_resource type="Script" path="res://Objetos/ItemData.gd" id="3"]
-[ext_resource type="Resource" path="res://Objetos/Consumibles/item_pierna_pollo.tres" id="pollo"]
+[ext_resource type="Script" uid="uid://dcmdhcj2gq1eq" path="res://Personajes/CatalogoComercial.gd" id="1"]
+[ext_resource type="Script" uid="uid://dju2ixirh4v1r" path="res://Personajes/OfertaComercial.gd" id="2"]
+[ext_resource type="Script" uid="uid://ciqfi7gcfpf4w" path="res://Objetos/ItemData.gd" id="3"]
 [ext_resource type="Resource" path="res://Objetos/Recursos/item_carne.tres" id="carne"]
 [ext_resource type="Resource" path="res://Objetos/Recursos/item_hueso.tres" id="hueso"]
-[ext_resource type="Resource" path="res://Objetos/Recursos/item_piel.tres" id="piel"]
-
 [ext_resource type="Resource" path="res://Objetos/Recursos/item_oro.tres" id="oro"]
+[ext_resource type="Resource" path="res://Objetos/Recursos/item_piel.tres" id="piel"]
+[ext_resource type="Resource" uid="uid://dwrpg7axgwe2x" path="res://Objetos/Consumibles/item_pierna_pollo.tres" id="pollo"]
 
 [sub_resource type="Resource" id="pollo"]
 script = ExtResource("2")

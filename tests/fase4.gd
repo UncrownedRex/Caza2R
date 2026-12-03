@@ -108,6 +108,7 @@ func flujo() -> void:
 	pulsar("Ranura 1")
 	await esperar_escena()
 	comprobar(sesion.ranura_actual == 1 and sesion.inspeccionar(1).estado == "válida" and sesion.inspeccionar(2).estado == "vacía","Nueva partida crea solo su ranura.")
+	comprobar(jugador.hud.tiene_mensaje("E — Recoge un arma y sal a cazar."), "Una partida nueva muestra el primer objetivo.")
 	comprobar(jugador.dinero == 100 and jugador.inventario.peso_total == 0 and jugador.municion.reservas == [0,0,0,0],"Valores iniciales del proyecto.")
 	var mundo := current_scene
 	var dias: SistemaDias = mundo.get_node("SistemaDias")
@@ -162,6 +163,7 @@ func flujo() -> void:
 	comprobar(arma.iniciar_recarga(jugador.municion) and arma.cartuchos_recargando == 1,"Un cartucho apartado sin duplicar.")
 	jugador.estadisticas.recibir_danio(25)
 	jugador.estadisticas.consumir_stamina(30)
+	var stamina_guardada: float = jugador.estadisticas.stamina_actual
 	var efecto: AudioStreamPlayer = audio.disparo_arma(3)
 	jugador.abrir_interfaz(menu)
 	var gestor = mundo.get_node("SpawnCriaturas")
@@ -202,7 +204,8 @@ func flujo() -> void:
 		comprobar(false, "Continuar no cargó: " + menu.pagina + " / " + menu.aviso.text)
 		return
 	comprobar(absf(current_scene.get_node("SistemaDias").hora - guardado.datos.estado.hora) < 2.0, "Hora del mundo restaurada.")
-	comprobar(jugador.dinero == 22 and jugador.estadisticas.vida_actual == 75 and jugador.estadisticas.stamina_actual == 70,"Restauración de dinero, vida y stamina.")
+	comprobar(not jugador.hud.tiene_mensaje("E — Recoge un arma y sal a cazar."), "Continuar conserva el progreso sin repetir el primer objetivo.")
+	comprobar(jugador.dinero == 22 and jugador.estadisticas.vida_actual == 75 and is_equal_approx(jugador.estadisticas.stamina_actual, stamina_guardada), "Restauración de dinero, vida y stamina.")
 	comprobar(jugador.slot_activo == 2 and jugador.objeto_equipado_actual.datos_item == jugador.inventario.obtener_item(2) and jugador.inventario.items.count(null) == 21, "Casillas y equipamiento exactos.")
 	arma = jugador.inventario.obtener_item(2)
 	comprobar(arma.municion_actual == 7 and arma.cartuchos_recargando == 1 and arma.esta_recargando() and jugador.municion.obtener(3) == 0,"Recarga pendiente restaurada sin gasto adicional.")

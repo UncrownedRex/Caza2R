@@ -9,11 +9,13 @@ Caza2R permite explorar tres zonas de peligro creciente, combatir, recoger botí
 
 ## 2. Cómo iniciar
 
-Abre `project.godot` con **Godot 4.6.1 .NET** y un SDK .NET compatible con .NET 8. Espera la importación, compila la solución Caza2R y pulsa **F5**. El juego abre su menú principal. Desde la terminal también puedes compilar con `dotnet build Caza2R.sln`.
+En la versión portátil de Windows x64, extrae el ZIP completo y abre **Caza2R.exe**. Conserva el ejecutable y los demás archivos en la misma carpeta.
+
+Para jugar desde el código fuente, abre `project.godot` con **Godot 4.7.2 .NET** y un SDK .NET compatible con .NET 8. Espera la importación, compila la solución Caza2R y pulsa **F5**. El juego abre su menú principal. Desde la terminal también puedes compilar con `dotnet build Caza2R.sln`.
 
 El proyecto incluye Terrain3D 1.1.0 en `addons/terrain_3d/`; conserva el complemento y las regiones del mapa al copiarlo. Usa el renderizado habitual configurado en el proyecto para revisar el terreno. Al entrar, el ratón controla la vista. Empiezas dentro del pueblo en `(-160, 0.05, 340)`, mirando hacia los suministros y la salida. Bate, katana, pistola, Escopeta, AK-47, Rifle, PiernaPollo y las cuatro cajas están a menos de 9 m. Al morir regresas a ese inicio o a la casa si ya la activaste durante esta sesión. Recoge un arma con E cuando estés a su alcance y comprueba el inventario con I.
 
-**Nueva partida** permite elegir una de tres ranuras. La creación guarda el comienzo del Día 1. Elige **Continuar** para abrir la partida válida más reciente, o **Cargar partida** para elegir por día y fecha. Las fechas se muestran en UTC. Una ranura ocupada pide confirmación antes de reemplazarla.
+**Nueva partida** permite elegir una de tres ranuras. La creación guarda el comienzo del Día 1. Al entrar, pulsa **E** cerca de un arma de los suministros y sal del pueblo a cazar. Elige **Continuar** para abrir la partida válida más reciente, o **Cargar partida** para elegir por día y fecha. Las fechas se muestran en UTC. Una ranura ocupada pide confirmación antes de reemplazarla.
 
 Para guardar, regresa al pueblo y abre **Escape → Guardar partida**, o usa **Guardar partida** en Casa6. Confirma el guardado antes de salir. Dormir y guardar son acciones independientes. Si el archivo principal está dañado, **Cargar partida → Recuperar respaldo** muestra el día de la copia disponible y pide confirmación. El progreso posterior a esa copia puede perderse.
 
@@ -140,7 +142,7 @@ El dinero perdido aparece como objeto físico: apúntalo a menos de 2 m y pulsa 
 
 Acércate a **Traficante** para comprar armas y paquetes de munición, o a **Granjero** para comprar PiernaPollo y vender carne, huesos, piel u oro. Pulsa E cuando aparezca la indicación. El panel muestra saldo, carga, precios, contenido disponible y cantidades de venta. Puedes vender varias unidades del mismo recurso con el selector. Los puestos tienen existencias ilimitadas; cada compra entrega una unidad o un paquete de reserva. Si falta dinero, peso o espacio compatible, se conserva todo sin cobrar. La munición se rechaza si no cabe el paquete completo.
 
-Compra de PiernaPollo: $10. Venta por unidad: carne $8, huesos $4, piel $6 y oro $40. El resto de los precios figura en el catálogo. Escape y el botón cierran; I cambia al inventario. Alejarte del NPC cierra el comercio. Un doble clic rápido no procesa dos operaciones.
+La PiernaPollo cuesta $10. El Granjero paga $8 por carne, $4 por huesos, $6 por piel y $40 por oro. El puesto del caballo compra únicamente oro y paga $50 por barra. El resto de los precios figura en el catálogo. Escape y el botón cierran el panel. I cambia al inventario. Alejarte del NPC cierra el comercio. Un doble clic rápido no procesa dos operaciones.
 
 La zona segura cubre el interior de la muralla, incluidos suministros, puestos y casas. Allí las criaturas dejan de perseguirte y no pueden dañarte, incluso con proyectiles ya lanzados. Al salir vuelve el peligro habitual. No dependas de esta protección fuera del pueblo.
 

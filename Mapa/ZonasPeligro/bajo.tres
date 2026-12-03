@@ -7,5 +7,6 @@ script = ExtResource("1")
 id_zona = &"bajo"
 nombre = "Zona 1 · Praderas del pueblo"
 dificultad = 1
+multiplicadores_tamano = Vector3(1.5, 0.6666667, 0.25)
 limites = Rect2(-512, 160, 1024, 352)
 pesos_especies = Dictionary[StringName, float]({&"arana": 1.0, &"alpaca": 3.0, &"vaca": 3.0, &"venado": 3.0, &"reno": 1.0, &"brontosaurio": 1.0, &"estegosaurio": 1.0})

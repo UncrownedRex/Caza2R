@@ -210,7 +210,8 @@ func probar_casa_seguridad() -> void:
 		comprobar(zona.contiene(punto), "Zona cubre inicio, puestos y casa: " + str(punto))
 	comprobar(not zona.contiene(Vector3(-160, 0, 310)), "Campo exterior fuera del refugio.")
 	var spawn: CreatureSpawnManager = mundo.get_node("SpawnCriaturas")
-	comprobar(not spawn._separado(casa.global_position, 1) and not spawn._separado(Vector3(-160, 0, 320), 5), "Spawn excluye pueblo y huella junto al límite.")
+	for temporal in [false, true]:
+		comprobar(not spawn._separado(casa.global_position, 1, temporal) and not spawn._separado(Vector3(-160, 0, 320), 5, temporal), "Spawn excluye pueblo y huella junto al límite (temporal: %s)." % temporal)
 	for ruta in ["res://Enemigos/Arana/Arana.tscn", "res://Dinosaurios/Carnivoros/Rex/Rex.tscn", "res://Dinosaurios/Herviboros/Triceratops/Triceratops.tscn"]:
 		var enemigo := (load(ruta) as PackedScene).instantiate() as Enemigo
 		enemigo.position = Vector3(-160, 0.1, 322)

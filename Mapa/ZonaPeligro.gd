@@ -7,7 +7,9 @@ extends Resource
 @export_range(1, 3) var dificultad: int = 1
 @export var limites: Rect2
 @export_range(0.0, 10.0, 0.1) var peso_poblacion: float = 1.0
-## Pesos relativos dentro de cada tamaño; los tamaños conservan 50/30/20.
+## Multiplicadores de los pesos base para tamaños pequeño, mediano y grande.
+@export var multiplicadores_tamano: Vector3 = Vector3.ONE
+## Pesos relativos de las especies dentro de cada tamaño.
 @export var pesos_especies: Dictionary[StringName, float] = {}
 
 

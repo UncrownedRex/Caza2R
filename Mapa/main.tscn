@@ -1,7 +1,5 @@
 [gd_scene format=3 uid="uid://l3wkc3qab7n2"]
 
-[ext_resource type="Script" path="res://Mapa/SistemaDias.gd" id="fase3_dias"]
-
 [ext_resource type="PackedScene" uid="uid://ixi4v50rn6ih" path="res://Personajes/Player/player.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://b2tuo7empqduh" path="res://Objetos/Bat/bat.tscn" id="6_7mycd"]
 [ext_resource type="Resource" uid="uid://csu8p77al8qtk" path="res://Objetos/Bat/item_bat.tres" id="7_272bh"]
@@ -20,24 +18,25 @@
 [ext_resource type="PackedScene" uid="uid://cxbax78wvgy2q" path="res://Personajes/Traficante.tscn" id="23_hgr31"]
 [ext_resource type="NavigationMesh" path="res://Estructuras/Mapa/Navegacion.res" id="24_navegacion"]
 [ext_resource type="NavigationMesh" path="res://Estructuras/Mapa/NavegacionGigantes.res" id="25_navegacion_gigantes"]
-[ext_resource type="Script" path="res://Mapa/NavegacionGigantes.gd" id="26_mapa_gigantes"]
+[ext_resource type="Script" uid="uid://icppt7l4mm6c" path="res://Mapa/NavegacionGigantes.gd" id="26_mapa_gigantes"]
 [ext_resource type="PackedScene" path="res://Mapa/SpawnCriaturas/SpawnCriaturas.tscn" id="27_spawn"]
-[ext_resource type="PackedScene" path="res://Objetos/Escopeta/Escopeta.tscn" id="28_escopeta"]
+[ext_resource type="PackedScene" uid="uid://ctawkiv8q853g" path="res://Objetos/Escopeta/Escopeta.tscn" id="28_escopeta"]
 [ext_resource type="Resource" path="res://Objetos/Escopeta/item_escopeta.tres" id="29_datos_escopeta"]
-[ext_resource type="PackedScene" path="res://Objetos/AK-47/AK-47.tscn" id="30_ak47"]
+[ext_resource type="PackedScene" uid="uid://bd4j5jbkesji4" path="res://Objetos/AK-47/AK-47.tscn" id="30_ak47"]
 [ext_resource type="Resource" path="res://Objetos/AK-47/item_ak47.tres" id="31_datos_ak47"]
-[ext_resource type="PackedScene" path="res://Objetos/Rifle/Rifle.tscn" id="32_rifle"]
+[ext_resource type="PackedScene" uid="uid://4kgqf27u0l6x" path="res://Objetos/Rifle/Rifle.tscn" id="32_rifle"]
 [ext_resource type="Resource" path="res://Objetos/Rifle/item_rifle.tres" id="33_datos_rifle"]
 [ext_resource type="PackedScene" path="res://Mapa/Pueblo/Pueblo.tscn" id="34_pueblo"]
+[ext_resource type="Script" uid="uid://ykrgug2v6vxa" path="res://Mapa/SistemaDias.gd" id="fase3_dias"]
 
 [node name="main" type="Node3D" unique_id=1850058142]
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=104000758]
 navigation_mesh = ExtResource("24_navegacion")
 
-[node name="NavegacionGigantes" type="NavigationRegion3D" parent="."]
-navigation_layers = 2
+[node name="NavegacionGigantes" type="NavigationRegion3D" parent="." unique_id=824797537]
 navigation_mesh = ExtResource("25_navegacion_gigantes")
+navigation_layers = 2
 script = ExtResource("26_mapa_gigantes")
 
 [node name="Player" parent="." unique_id=1702347163 instance=ExtResource("1_ig7tw")]
@@ -75,24 +74,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158, 0.2, 343)
 [node name="MunicionPistola" parent="." unique_id=1388730045 instance=ExtResource("20_municion_pistola")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -155, 0.2, 343)
 
-[node name="Escopeta" parent="." instance=ExtResource("28_escopeta")]
-position = Vector3(-164, 1.1, 337)
+[node name="Escopeta" parent="." unique_id=1110491592 instance=ExtResource("28_escopeta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -164, 1.1, 337)
 datos_item = ExtResource("29_datos_escopeta")
 suministro_id = &"inicio_escopeta"
 
-[node name="AK47" parent="." instance=ExtResource("30_ak47")]
-position = Vector3(-162, 1.1, 335)
+[node name="AK47" parent="." unique_id=1175513644 instance=ExtResource("30_ak47")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -162, 1.1, 335)
 datos_item = ExtResource("31_datos_ak47")
 suministro_id = &"inicio_ak47"
 
-[node name="Rifle" parent="." instance=ExtResource("32_rifle")]
-position = Vector3(-159, 1.1, 335)
+[node name="Rifle" parent="." unique_id=1352791076 instance=ExtResource("32_rifle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -159, 1.1, 335)
 datos_item = ExtResource("33_datos_rifle")
 suministro_id = &"inicio_rifle"
 
 [node name="Mapa" parent="." unique_id=740648724 instance=ExtResource("21_vbkrb")]
 
-[node name="Pueblo" parent="." instance=ExtResource("34_pueblo")]
+[node name="Pueblo" parent="." unique_id=653734144 instance=ExtResource("34_pueblo")]
 
 [node name="Granjero" parent="." unique_id=1919737996 instance=ExtResource("22_p2ht5")]
 transform = Transform3D(-0.336418, 0, -0.94171274, 0, 1, 0, 0.94171274, 0, -0.336418, -137.71733, 0, 350.9568)
@@ -100,11 +99,16 @@ transform = Transform3D(-0.336418, 0, -0.94171274, 0, 1, 0, 0.94171274, 0, -0.33
 [node name="Traficante" parent="." unique_id=2118413282 instance=ExtResource("23_hgr31")]
 transform = Transform3D(0.30535367, 0, 0.9522389, 0, 1, 0, -0.9522389, 0, 0.30535367, -183.88576, -2.3841858e-07, 353.38712)
 
-[node name="SpawnCriaturas" parent="." node_paths=PackedStringArray("terrain", "player", "navigation_region", "giant_navigation_region") instance=ExtResource("27_spawn")]
+[node name="SpawnCriaturas" parent="." unique_id=774868653 node_paths=PackedStringArray("terrain", "player", "navigation_region", "giant_navigation_region") instance=ExtResource("27_spawn")]
 terrain = NodePath("../Mapa/Terrain3D")
 player = NodePath("../Player")
 navigation_region = NodePath("../NavigationRegion3D")
 giant_navigation_region = NodePath("../NavegacionGigantes")
 
-[node name="SistemaDias" type="Node" parent="."]
+[node name="SistemaDias" type="Node" parent="." unique_id=1710106512]
 script = ExtResource("fase3_dias")
+
+[editable path="Granjero"]
+[editable path="Granjero/Root Scene"]
+[editable path="Traficante"]
+[editable path="Traficante/Root Scene"]

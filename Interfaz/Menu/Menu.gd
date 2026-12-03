@@ -14,6 +14,7 @@ var panel: MarginContainer
 var columna: VBoxContainer
 var opciones: VBoxContainer
 var titulo: Label
+var logo: TextureRect
 var aviso: Label
 var ornamento: Control
 var fuente := SystemFont.new()
@@ -49,9 +50,21 @@ func _ready() -> void:
 	columna.alignment = BoxContainer.ALIGNMENT_CENTER
 	columna.add_theme_constant_override("separation", 13)
 	scroll.add_child(columna)
+	var cabecera := HBoxContainer.new()
+	cabecera.add_theme_constant_override("separation", 12)
+	columna.add_child(cabecera)
+	logo = TextureRect.new()
+	logo.texture = preload("res://icon.svg")
+	logo.custom_minimum_size = Vector2(64, 64)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	logo.hide()
+	cabecera.add_child(logo)
 	titulo = _etiqueta("", 54)
 	titulo.add_theme_font_override("font", fuente)
-	columna.add_child(titulo)
+	cabecera.add_child(titulo)
 	ornamento = Control.new()
 	ornamento.custom_minimum_size.y = 20
 	ornamento.draw.connect(_dibujar_ornamento)
@@ -113,6 +126,7 @@ func _pagina(id: String, nombre: String) -> void:
 		opciones.remove_child(nodo)
 		nodo.queue_free()
 	titulo.text = nombre
+	logo.visible = id == "inicio" and not es_pausa
 	titulo.add_theme_font_size_override("font_size", 72 if id == "inicio" and not es_pausa else 43)
 	_mensaje("")
 	if transicion != null:

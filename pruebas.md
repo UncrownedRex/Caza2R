@@ -1,5 +1,19 @@
 # Reporte de pruebas básicas de beta test — Caza2R
 
+## Fase 5 · 3 de diciembre de 2026
+
+El propietario dio por aprobada la aceptación humana para la versión 1.0.
+
+La versión 1.0 se exportó con Godot 4.7.2 .NET para Windows x64. El ejecutable extraído del ZIP arrancó fuera del editor, con y sin ventana. El arranque gráfico usó D3D12 y Forward Plus en la GTX 1650. El ZIP incluye los datos del juego, el runtime .NET y la biblioteca de Terrain3D.
+
+Se probó la copia de trabajo con Godot 4.7.2 Mono en Windows. Comercio y seguridad 136/136, encuentros y jornadas 165/165, menú 60/60, guardado y pausa 108/108, reapertura en otro proceso 38/38, mapa 33/33, vitales 43/43, combate 41/41 y spawn/activación 699/699. La prueba de guardado compara la stamina restaurada con la capturada antes de guardar y comprueba que el aviso del primer objetivo aparece al crear partida. La prueba de comercio pasó a comprobar la exclusión del pueblo tanto para criaturas persistentes como temporales. Los diagnósticos de decodificación en las pruebas negativas de guardado corresponden a archivos corruptos creados para ese fin.
+
+Se inyectó la tecla E desde ambos lados del puesto. El catálogo del caballo abrió a 1.8 y 2.4 m, y el del granjero abrió a 1.8 m de cada lado. Se revisaron capturas de amanecer, día, atardecer y noche en la salida del pueblo y en las otras dos zonas. El HUD, los avisos y las siluetas del terreno se distinguían de noche en los puntos muestreados. Son posiciones de cámara controladas.
+
+En Ryzen 5 5600H y GTX 1650, D3D12/Forward Plus a 1280 × 720, la medición de 20 s registró p95 de 16.0 ms y dos fotogramas por encima de 50 ms. La población estacionaria alcanzó 60 en 110.3 s. Otro recorrido de cámara de 72 s cubrió las tres zonas con el generador activo. Registró p95 de 23.8 ms, tres fotogramas por encima de 50 ms y un máximo de 852.3 ms en la muestra. De las 26 apariciones temporales registradas, ninguna quedó dentro del encuadre sin que la tapara el terreno. El recorrido incluyó arranque de la simulación y cambios visuales. Las cifras corresponden a este equipo y trayecto.
+
+Evidencia local en `.godot/beta-*.log`, `.godot/beta-rendimiento.json` y `.godot/beta-vista-*.png`. La aprobación del propietario se registra por separado de estas ejecuciones automatizadas.
+
 ## Previas a la fase 5 · 23 de noviembre
 
 Con Godot 4.7.2 Mono sin ventana, previas_fase5.gd verificó pausa, vuelta del reloj al amanecer al sumar 720 segundos, menor energía nocturna, venta de tres barras en dos operaciones, rechazo del reenvío y opacidad de la notificación tras sustituirla. Cero fallos. La prueba del ciclo adelanta el tiempo de simulación.

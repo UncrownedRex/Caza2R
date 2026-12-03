@@ -33,9 +33,15 @@ sky = SubResource("Sky_pffs1")
 ambient_light_source = 3
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 1.4
-fog_light_color = Color(1, 1, 1, 1)
-fog_light_energy = 0.2
-fog_density = 0.001
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.58, 0.64, 0.68, 1)
+fog_light_energy = 0.8
+fog_density = 0.975
+fog_sky_affect = 0.96
+fog_depth_curve = 1.15
+fog_depth_begin = 48.0
+fog_depth_end = 255.0
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_k4clf"]
 _shader_parameters = {

@@ -11,7 +11,7 @@ signal murio
 @export_range(0.0, 60.0, 0.1) var espera_regeneracion_vida: float = 5.0
 
 @export_group("Stamina")
-@export_range(1.0, 10000.0, 1.0) var stamina_maxima: float = 100.0
+@export_range(1.0, 10000.0, 1.0) var stamina_maxima: float = 200.0
 @export_range(0.0, 1000.0, 0.5) var regeneracion_stamina: float = 20.0
 @export_range(0.0, 60.0, 0.1) var espera_regeneracion_stamina: float = 1.0
 

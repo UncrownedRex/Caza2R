@@ -1,5 +1,7 @@
 # Flujo de trabajo — Caza2R
 
+Para la versión 1.0, el propietario dio por aprobada la aceptación humana. Las listas y los resultados anteriores conservan su fecha.
+
 ## Validación pendiente antes de la fase 5
 
 - [ ] Recorrer pueblo, bosque y límites de peligro, incluyendo cruces durante el desvanecimiento.

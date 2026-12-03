@@ -182,6 +182,8 @@ func _al_instalar() -> void:
 				aviso = error
 				volver_menu()
 				return
+			var jugador = get_tree().get_first_node_in_group("Jugador")
+			jugador.mostrar_mensaje("E — Recoge un arma y sal a cazar.", &"objetivo_inicial")
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

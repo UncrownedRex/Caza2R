@@ -4,6 +4,9 @@ extends Node3D
 signal criatura_generada(criatura: Enemigo, especie: EspecieCriatura)
 signal poblacion_cambiada(cantidad: int)
 
+const LOTES_MAXIMOS_TEMPORAL := 6
+const LOTES_MAXIMOS_PERSISTENTE := 24
+
 @export_group("Mundo y catálogo")
 @export var enabled: bool = true
 @export var terrain: Terrain3D
@@ -13,12 +16,13 @@ signal poblacion_cambiada(cantidad: int)
 @export var species: Array[EspecieCriatura] = []
 @export var zonas: Array[ZonaPeligro] = []
 @export_range(0, 500, 1) var max_creatures: int = 60
-@export_range(0, 60) var persistentes: int = 50
-@export_range(0, 60) var temporales: int = 10
-@export_range(1, 200) var radio_minimo_temporal: float = 40
-@export_range(1, 200) var radio_maximo_temporal: float = 90
-@export_range(1, 500) var distancia_retirada: float = 120
-@export_range(0.2, 10) var intervalo_revision: float = 2
+@export_range(0, 60) var persistentes: int = 42
+@export_range(0, 60) var temporales: int = 18
+@export_range(1, 200) var radio_minimo_temporal: float = 28
+@export_range(1, 200) var radio_maximo_temporal: float = 88
+@export_range(0.0, 200.0, 1.0) var separacion_temporal: float = 10.0
+@export_range(1, 500) var distancia_retirada: float = 98
+@export_range(0.2, 10) var intervalo_revision: float = 0.5
 var _revision: float = 0
 var _temporales: Dictionary[int, bool] = {}
 @export var random_seed: int = 0
@@ -109,31 +113,58 @@ func renovar_encuentros(nuevo_dia: int) -> void:
 	_dia_encuentros = maxi(_dia_encuentros, nuevo_dia)
 
 
-func _revisar_temporales() -> bool:
+func _revisar_temporales() -> void:
 	if _reloj < _revision or not is_instance_valid(player):
-		return false
+		return
 	_revision = _reloj + intervalo_revision
+	var camara := get_viewport().get_camera_3d()
+	if camara == null:
+		return
+	var retirada: Enemigo
+	var mayor_distancia := 0.0
 	for id in _temporales:
 		var entrada := _registro[id]
 		var criatura: Enemigo = entrada.criatura
 		if criatura.estado == Enemigo.Estado.MUERTO or criatura.interaccion_activa():
 			continue
-		if criatura.global_position.distance_to(player.global_position) > distancia_retirada + float(entrada.radio) and _fuera_de_vista(criatura.global_position, entrada.margen_visual):
-			criatura.queue_free()
-			return true
-	return false
+		var diferencia := criatura.global_position - player.global_position
+		var distancia := Vector2(diferencia.x, diferencia.z).length()
+		if distancia <= maxf(mayor_distancia, distancia_retirada + float(entrada.radio)):
+			continue
+		var punto := criatura.global_position
+		var margen: float = entrada.margen_visual
+		if (camara.global_position.distance_to(punto) > activation_manager.visibility_distance + margen
+				or _fuera_de_vista(camara, punto, margen) or _oculta_por_terreno(camara, punto, margen)):
+			retirada = criatura
+			mayor_distancia = distancia
+	if retirada != null:
+		retirada.queue_free()
 
 
-func _fuera_de_vista(punto: Vector3, margen: float) -> bool:
-	var camara := get_viewport().get_camera_3d()
-	if camara == null:
-		return false
+func _fuera_de_vista(camara: Camera3D, punto: Vector3, margen: float) -> bool:
 	if camara.global_basis.z.dot(punto - camara.global_position) > margen + camara.near:
 		return true
 	for plano in camara.get_frustum():
 		if plano.distance_to(punto) > margen:
 			return true
 	return false
+
+
+func _oculta_por_terreno(camara: Camera3D, punto: Vector3, margen: float) -> bool:
+	# Solo el suelo puede ocultar la aparición en cuadro. Muestrear también
+	# por encima y a los costados evita usar una cresta que solo tape las patas.
+	if not is_instance_valid(terrain) or not terrain.collision.get_rid().is_valid():
+		return false
+	var espacio := get_world_3d().direct_space_state
+	var suelo := terrain.collision.get_rid()
+	var alto := punto + Vector3.UP * margen
+	var lado := camara.global_basis.x * margen
+	var consulta := PhysicsRayQueryParameters3D.create(camara.global_position, alto, terrain.collision_layer)
+	for muestra in [punto, alto, alto - lado, alto + lado]:
+		consulta.to = muestra
+		if espacio.intersect_ray(consulta).get("rid") != suelo:
+			return false
+	return true
 
 
 func zona_en(punto: Vector3, margen: float = 0.0) -> ZonaPeligro:
@@ -171,8 +202,7 @@ func _physics_process(delta: float) -> void:
 	if _acumulado < maxf(spawn_interval, 0.02):
 		return
 	_acumulado = 0.0
-	if _revisar_temporales():
-		return
+	_revisar_temporales()
 	# Nunca recuperar varios intervalos perdidos creando una ráfaga de instancias.
 	_procesar_generacion()
 
@@ -196,18 +226,23 @@ func _procesar_generacion() -> void:
 		return
 	if _celdas.is_empty():
 		_preparar_celdas()
-	var libres := maxi(mini(mini(max_creatures, 60), persistentes + temporales) - cantidad_actual(), 0)
+	var limite := mini(mini(max_creatures, 60), persistentes + temporales)
+	var libres := maxi(limite - cantidad_actual(), 0)
 	if _vacantes.size() > libres:
 		_vacantes.resize(libres)
-	var plazas_fijas := cantidad_actual() - _temporales.size()
+	var cupo_temporal := maxi(limite - persistentes, 0)
+	var plazas_temporales := _temporales.size()
 	for pendiente in _vacantes:
-		plazas_fijas += int(not pendiente.get("temporal", false))
+		plazas_temporales += int(pendiente.temporal)
 	while _vacantes.size() < libres:
-		_vacantes.append({"tiempo": _reloj, "especie": null, "zona": null, "temporal": plazas_fijas >= persistentes})
-		plazas_fijas += 1
+		var temporal := plazas_temporales < cupo_temporal
+		_vacantes.append({"tiempo": _reloj, "especie": null, "zona": null, "temporal": temporal})
+		plazas_temporales += int(temporal)
 	if _vacantes.is_empty():
 		return
-	_vacantes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.tiempo < b.tiempo)
+	_vacantes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.tiempo < b.tiempo if a.tiempo != b.tiempo else a.temporal and not b.temporal
+	)
 	var vacante := _vacantes[0]
 	if vacante.tiempo > _reloj:
 		return
@@ -220,6 +255,7 @@ func _procesar_generacion() -> void:
 			return
 		if actual != zona:
 			vacante.especie = null
+			vacante.lotes_fallidos = 0
 		zona = actual
 		vacante.zona = zona
 	if zona == null and not zonas.is_empty():
@@ -240,10 +276,13 @@ func _procesar_generacion() -> void:
 	if colocacion.is_empty():
 		failed_spawn_batches += 1
 		vacante.tiempo = _reloj + maxf(retry_delay, 0.1)
-		# Reintentar la especie sorteada evita favorecer especies fáciles de colocar.
-		# Un recurso inválido no debe inmovilizar permanentemente la vacante.
-		if perfil.is_empty() or perfil.formas.is_empty():
+		# Conservar el sorteo durante varios lotes, con más margen para buscar
+		# por toda la zona que para una plaza que debe seguir al jugador.
+		vacante.lotes_fallidos = int(vacante.get("lotes_fallidos", 0)) + 1
+		var limite_lotes := LOTES_MAXIMOS_TEMPORAL if temporal else LOTES_MAXIMOS_PERSISTENTE
+		if perfil.is_empty() or perfil.formas.is_empty() or vacante.lotes_fallidos >= limite_lotes:
 			vacante.especie = null
+			vacante.lotes_fallidos = 0
 		return
 	var criatura := especie.escena.instantiate() as Enemigo
 	criatura.name = "%s_%s" % [especie.id_especie, generated_count + 1]
@@ -284,10 +323,10 @@ func _elegir_zona() -> ZonaPeligro:
 		if zona == null or zona.peso_poblacion <= 0.0:
 			continue
 		var ocupadas := 0
-		for entrada in _registro.values():
-			ocupadas += int(entrada.zona == zona)
+		for id in _registro:
+			ocupadas += int(not _temporales.has(id) and _registro[id].zona == zona)
 		for vacante in _vacantes:
-			ocupadas += int(vacante.get("zona") == zona)
+			ocupadas += int(not vacante.temporal and vacante.zona == zona)
 		var carga := float(ocupadas) / zona.peso_poblacion
 		if carga < menor:
 			menor = carga
@@ -302,6 +341,9 @@ func seleccionar_especie(zona: ZonaPeligro = null) -> EspecieCriatura:
 			if not grupos[especie.tamano].has(especie):
 				grupos[especie.tamano].append(especie)
 	var pesos := [maxf(small_spawn_weight, 0.0), maxf(medium_spawn_weight, 0.0), maxf(large_spawn_weight, 0.0)]
+	if zona != null:
+		for i in range(pesos.size()):
+			pesos[i] *= maxf(zona.multiplicadores_tamano[i], 0.0)
 	var total := 0.0
 	for i in range(3):
 		if grupos[i].is_empty():
@@ -406,6 +448,14 @@ func obtener_perfil(especie: EspecieCriatura) -> Dictionary:
 func buscar_posicion(especie: EspecieCriatura, perfil: Dictionary, zona: ZonaPeligro = null, temporal: bool = false) -> Dictionary:
 	if perfil.is_empty() or perfil.formas.is_empty():
 		return {}
+	var camara := get_viewport().get_camera_3d() if temporal else null
+	var distancia_minima := radio_minimo_temporal + float(perfil.radio)
+	if temporal and (camara == null or distancia_minima > radio_maximo_temporal):
+		return {}
+	var rumbo := 0.0
+	if temporal:
+		var frente := -camara.global_basis.z
+		rumbo = Vector2(frente.x, frente.z).angle()
 	var inicio := Time.get_ticks_usec()
 	for intento in range(max_spawn_attempts):
 		if intento > 0 and Time.get_ticks_usec() - inicio >= spawn_time_budget_ms * 1000.0:
@@ -413,11 +463,14 @@ func buscar_posicion(especie: EspecieCriatura, perfil: Dictionary, zona: ZonaPel
 		var indice := -1
 		var punto := Vector3.ZERO
 		if temporal:
-			var offset := Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(radio_minimo_temporal, radio_maximo_temporal)
+			# Probar primero a los lados del rumbo, sin perder el resto del anillo.
+			var apertura := PI if intento % 3 == 1 else deg_to_rad(100.0)
+			var angulo := rumbo + rng.randf_range(-apertura, apertura)
+			var distancia := lerpf(distancia_minima, radio_maximo_temporal, pow(rng.randf(), 1.4))
+			var offset := Vector2.from_angle(angulo) * distancia
 			punto = player.global_position + Vector3(offset.x, 0, offset.y)
 			if zona != null and not zona.contiene(punto, perfil.radio):
 				continue
-			indice = -1
 			for i in _celdas.size():
 				if _celdas[i].has_point(Vector2(punto.x, punto.z)):
 					indice = i
@@ -433,10 +486,13 @@ func buscar_posicion(especie: EspecieCriatura, perfil: Dictionary, zona: ZonaPel
 				celda = celda.intersection(zona.limites)
 			punto = Vector3(rng.randf_range(celda.position.x, celda.end.x), 0.0, rng.randf_range(celda.position.y, celda.end.y))
 		var giro := Basis(Vector3.UP, rng.randf_range(-PI, PI))
-		var transformacion := validar_posicion(especie, perfil, punto, giro)
+		var transformacion := validar_posicion(especie, perfil, punto, giro, temporal)
 		if not transformacion.is_empty():
-			if temporal and not _fuera_de_vista(transformacion.transform.origin, (perfil.limites as AABB).size.length()):
-				continue
+			if temporal:
+				var origen: Vector3 = transformacion.transform.origin
+				var margen := (perfil.limites as AABB).size.length()
+				if not _fuera_de_vista(camara, origen, margen) and not _oculta_por_terreno(camara, origen, margen):
+					continue
 			return {"transform": transformacion.transform, "celda": indice}
 		# Una región inaccesible no debe acaparar todos los intentos futuros.
 		if not temporal:
@@ -444,7 +500,7 @@ func buscar_posicion(especie: EspecieCriatura, perfil: Dictionary, zona: ZonaPel
 	return {}
 
 
-func validar_posicion(especie: EspecieCriatura, perfil: Dictionary, punto: Vector3, giro: Basis) -> Dictionary:
+func validar_posicion(especie: EspecieCriatura, perfil: Dictionary, punto: Vector3, giro: Basis, temporal: bool = false) -> Dictionary:
 	var altura := terrain.data.get_height(punto)
 	if not is_finite(altura):
 		return {}
@@ -454,7 +510,7 @@ func validar_posicion(especie: EspecieCriatura, perfil: Dictionary, punto: Vecto
 		var zona := zona_en(punto, radio)
 		if zona == null or zona.peso(especie) <= 0.0:
 			return {}
-	if not _separado(punto, radio):
+	if not _separado(punto, radio, temporal):
 		return {}
 	var region := giant_navigation_region if perfil.gigante else navigation_region
 	var navegable := NavigationServer3D.region_get_closest_point(region.get_rid(), punto)
@@ -498,19 +554,21 @@ func validar_posicion(especie: EspecieCriatura, perfil: Dictionary, punto: Vecto
 	return {"transform": raiz}
 
 
-func _separado(punto: Vector3, radio: float) -> bool:
+func _separado(punto: Vector3, radio: float, temporal: bool) -> bool:
 	if ZonaSegura.protegida(get_tree(), punto, radio):
 		return false
 	if not is_instance_valid(player):
 		return false
-	var distancia_jugador := maxf(min_player_distance, 0.0) + radio
+	var distancia_minima := radio_minimo_temporal if temporal else min_player_distance
+	var distancia_jugador := maxf(distancia_minima, 0.0) + radio
 	if Vector2(punto.x - player.global_position.x, punto.z - player.global_position.z).length_squared() < distancia_jugador * distancia_jugador:
 		return false
+	var separacion := separacion_temporal if temporal else min_creature_distance
 	for entrada in _registro.values():
 		var criatura: Enemigo = entrada.criatura
 		if not is_instance_valid(criatura):
 			continue
-		var distancia := maxf(min_creature_distance, radio + float(entrada.radio) + ground_clearance)
+		var distancia := maxf(separacion, radio + float(entrada.radio) + ground_clearance)
 		if Vector2(punto.x - criatura.global_position.x, punto.z - criatura.global_position.z).length_squared() < distancia * distancia:
 			return false
 	return true

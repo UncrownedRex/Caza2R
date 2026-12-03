@@ -6,15 +6,14 @@
 [ext_resource type="PackedScene" uid="uid://37hq5exxio24" path="res://Assets/Animales/Caballo1.glb" id="4_siar8"]
 [ext_resource type="PackedScene" uid="uid://dvo52y7vfnlbo" path="res://Assets/Objetos/Piel.glb" id="5_hhqep"]
 [ext_resource type="PackedScene" uid="uid://bt2nhjcfd1m7j" path="res://Assets/Objetos/Hueso.glb" id="6_yn74b"]
-
-[ext_resource type="Script" path="res://Personajes/Comerciante.gd" id="comerciante"]
+[ext_resource type="Script" uid="uid://bx1neh3q6bsos" path="res://Personajes/Comerciante.gd" id="comerciante"]
 [ext_resource type="Resource" path="res://Personajes/Comercio/oro.tres" id="oro"]
-
-[sub_resource type="SphereShape3D" id="alcance"]
-radius = 2.5
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_v0ik2"]
 size = Vector3(0.44177246, 0.34057617, 1.170044)
+
+[sub_resource type="SphereShape3D" id="alcance"]
+radius = 2.5
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pffs1"]
 radius = 0.8095703
@@ -53,21 +52,96 @@ transform = Transform3D(0.19978105, 0.00427619, -0.0083209025, 0.008630487, -0.0
 [node name="TablaPicar" parent="." unique_id=842854912 instance=ExtResource("3_ml1ca")]
 transform = Transform3D(-0.011112671, 0, -0.19969103, 0, 0.19999999, 0, 0.19969103, 0, -0.011112671, -0.08697057, 0.25489536, -0.27446792)
 
-[node name="CompradorOro" type="StaticBody3D" parent="."]
-position = Vector3(0.035691738, 0, 1.2319512)
-scale = Vector3(0.333333, 0.333333, 0.333333)
+[node name="CompradorOro" type="StaticBody3D" parent="." unique_id=804602772]
+transform = Transform3D(0.333333, 0, 0, 0, 0.333333, 0, 0, 0, 0.333333, 0.035691738, 0, 1.2319512)
 script = ExtResource("comerciante")
 catalogo = ExtResource("oro")
+ruta_animador = NodePath("../Caballo/AnimationPlayer")
+animacion_reposo = &"AnimalArmature|Idle"
+animacion_comer = &"AnimalArmature|Eating"
 
-[node name="Area3D" type="Area3D" parent="CompradorOro"]
+[node name="Area3D" type="Area3D" parent="CompradorOro" unique_id=2110197268]
 collision_layer = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CompradorOro/Area3D"]
-position = Vector3(0, 0.85, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CompradorOro/Area3D" unique_id=2007923355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("alcance")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="CompradorOro" unique_id=1144900522]
+transform = Transform3D(-0.17379665, -0.40241325, -0.101773515, -0.19502047, -0.018235223, 0.405135, -0.36641714, 0.20057529, -0.16735488, -0.003438024, 1.2446575, 0.0017136)
+shape = SubResource("CapsuleShape3D_pffs1")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="CompradorOro" unique_id=463948958]
+transform = Transform3D(0.31489956, 2.206913, 2.007579, -1.7084407, 1.7883555, -1.6979448, -2.4458268, -0.9650488, 1.4445107, 0.8308389, 1.6459486, -0.4219935)
+shape = SubResource("CapsuleShape3D_7lf3c")
 
 [node name="Caballo" parent="." unique_id=1644582887 instance=ExtResource("4_siar8")]
 transform = Transform3D(-0.06506029, 0, 0.13515605, 0, 0.14999998, 0, -0.13515605, 0, -0.06506029, 0.035691738, -5.9604645e-08, 1.2319512)
+
+[node name="Skeleton3D" parent="Caballo/RootNode/AnimalArmature" parent_id_path=PackedInt32Array(1644582887, 902289455) index="0" unique_id=1760078055]
+bones/0/position = Vector3(0, -1.7489509e-05, 0.009120702)
+bones/0/rotation = Quaternion(0.7071069, 0, 0, 0.70710677)
+bones/5/rotation = Quaternion(0.26825014, 1.6056003e-06, -8.654969e-07, 0.9633494)
+bones/6/rotation = Quaternion(0.015077488, -9.957148e-09, -1.8644982e-08, 0.99988633)
+bones/7/rotation = Quaternion(0.0019098513, -1.0535607e-08, 1.8626487e-09, 0.9999982)
+bones/8/rotation = Quaternion(-0.69151884, 8.940697e-08, 1.0120675e-06, 0.7223585)
+bones/10/rotation = Quaternion(-0.08511657, 0.6943489, 0.06468264, 0.71165365)
+bones/11/rotation = Quaternion(0.0645161, 0.008232269, -0.07950264, 0.9947107)
+bones/14/rotation = Quaternion(-0.085116506, -0.69434893, -0.06468271, 0.71165365)
+bones/15/rotation = Quaternion(0.06451613, -0.008232322, 0.07950262, 0.9947107)
+bones/17/position = Vector3(-0.0022147708, 0.0127005, -0.003972008)
+bones/18/rotation = Quaternion(0.7516874, 0.6592013, 0.013504848, 0.015403151)
+bones/19/rotation = Quaternion(1.311237e-07, 0.99679, 0.080061845, 1.8807484e-06)
+bones/20/position = Vector3(0.0022144385, 0.0127005, -0.003972193)
+bones/21/rotation = Quaternion(0.75168705, -0.65920174, -0.0135075, 0.0154025955)
+bones/22/rotation = Quaternion(-1.3164338e-07, 0.99678934, 0.08007011, -2.0143793e-06)
+bones/23/position = Vector3(0.0008888118, 0.0024989806, 0.0010972433)
+bones/23/rotation = Quaternion(0.611611, 0.5592228, 0.38284037, -0.4082097)
+bones/24/rotation = Quaternion(0.72256, 0.6677392, 0.12146901, 0.13144107)
+bones/25/rotation = Quaternion(0.54599583, 1.7753338e-08, -1.0766475e-07, 0.8377879)
+bones/26/rotation = Quaternion(-5.4241283e-08, 0.9168747, -0.39917532, 7.497656e-07)
+bones/27/rotation = Quaternion(0.61161035, -0.5592233, -0.38284174, -0.4082088)
+bones/28/rotation = Quaternion(0.72256017, -0.66773915, -0.12146928, 0.13144009)
+bones/29/rotation = Quaternion(0.5459961, -2.7896025e-08, 3.847887e-08, 0.8377878)
+bones/30/rotation = Quaternion(5.7836097e-08, 0.9168746, -0.39917567, -7.5133005e-07)
+bones/33/rotation = Quaternion(-0.3001635, 1.00062316e-07, 5.2263882e-08, 0.95388776)
+bones/34/rotation = Quaternion(-0.19788153, 1.2200329e-07, -3.313436e-08, 0.98022604)
+bones/35/rotation = Quaternion(0.019453349, -1.2527707e-07, 8.384987e-09, 0.99981076)
+bones/36/rotation = Quaternion(0.06845456, -6.5296795e-09, 6.9341533e-09, 0.99765426)
+bones/37/rotation = Quaternion(0.21248905, -7.9656015e-09, 7.878094e-09, 0.9771635)
+
+[node name="Ear4_L" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="0" unique_id=819198645]
+transform = Transform3D(-0.061570246, 0.19061442, -0.9797323, -0.95023316, -0.31153852, -0.0008957723, -0.30539513, 0.9309184, 0.20030954, 0.0023354525, -0.026106138, 0.046518296)
+
+[node name="Ear4_R" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="1" unique_id=2082851928]
+transform = Transform3D(-0.061570093, -0.19061452, 0.97973186, 0.9502331, -0.31153807, -0.0008959322, 0.30539486, 0.93091834, 0.20030962, -0.0023354583, -0.026106128, 0.046518277)
+
+[node name="FrontLowerLeg_L" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="2" unique_id=680096362]
+transform = Transform3D(-0.9999997, 3.2665139e-06, 8.525357e-06, -8.159454e-06, 0.11904025, -0.9928898, -4.224067e-06, -0.99288905, -0.11904003, 0.0041948203, -0.014070256, 0.01178487)
+
+[node name="FrontLowerLeg_R" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="3" unique_id=528406312]
+transform = Transform3D(-1, -4.817729e-06, -4.5646993e-06, 4.0213517e-06, 0.119053684, -0.9928878, 5.0998597e-06, -0.99288785, -0.11905396, -0.0041948315, -0.014070289, 0.0117848525)
+
+[node name="BackLowerLeg_L" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="4" unique_id=1301981172]
+transform = Transform3D(-0.9999271, 0.0029835673, 0.011666387, -0.011743953, -0.02746132, -0.9995543, -0.0026620335, -0.99961686, 0.027494878, 0.004162031, 0.018487934, 0.013252714)
+
+[node name="BackLowerLeg_R" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="5" unique_id=2142008004]
+transform = Transform3D(-0.9999275, -0.0029840884, -0.011664889, 0.011742482, -0.027460068, -0.99955386, 0.0026625618, -0.9996175, 0.02749312, -0.004162052, 0.01848796, 0.0132527165)
+
+[node name="Tail7" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="6" unique_id=1894510067]
+transform = Transform3D(0.99999994, -2.340012e-08, -1.4989036e-08, 2.478642e-08, 0.5070255, 0.8619333, -1.257416e-08, -0.86194265, 0.50702065, -2.5200578e-11, 0.020697039, 0.016649984)
+
+[node name="PoleTargetBack_L" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="7" unique_id=1037575922]
+transform = Transform3D(1, -1.2924697e-26, 2.384186e-07, 2.3841855e-07, -2.3841858e-07, -1, 5.6843412e-14, 1, -2.3841858e-07, 0.004189858, -0.037887298, 0.009010248)
+
+[node name="PoleTarget_L" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="8" unique_id=1719503376]
+transform = Transform3D(1, 0, 0, 0, -2.3841855e-07, -1, 0, 0.9999999, -2.3841858e-07, 0.004194775, -0.03232619, 0.009047971)
+
+[node name="PoleTargetBack_R" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="9" unique_id=1822580892]
+transform = Transform3D(1, 1.2924697e-26, -2.384186e-07, -2.3841855e-07, -2.3841858e-07, -1, -5.6843412e-14, 1, -2.3841858e-07, -0.004189858, -0.037887298, 0.009010248)
+
+[node name="PoleTarget_R" parent="Caballo/RootNode/AnimalArmature/Skeleton3D" index="10" unique_id=643612861]
+transform = Transform3D(1, 0, 0, 0, -2.3841855e-07, -1, 0, 0.9999999, -2.3841858e-07, -0.004194775, -0.03232619, 0.009047971)
 
 [node name="Piel" parent="." unique_id=860246791 instance=ExtResource("5_hhqep")]
 transform = Transform3D(0.0059973076, 6.6119765e-06, -0.00017960052, -0.0001796885, 0.00010460756, -0.0059963963, -3.476745e-06, 0.005999085, 0.000104758605, -0.47588426, 0.6255254, 0.47640815)
@@ -108,10 +182,4 @@ transform = Transform3D(-0.23053655, -0.19136576, -0.015232671, -0.0056311036, 0
 [node name="Hueso2" parent="." unique_id=1675186255 instance=ExtResource("6_yn74b")]
 transform = Transform3D(-0.11618817, 0.030216413, -0.2749314, 0.2765303, 0.0066576237, -0.11613215, -0.0055956985, -0.29840004, -0.03043098, 0.34673753, 0.1746203, 0.54400736)
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="CompradorOro" unique_id=1144900522]
-transform = Transform3D(-0.173796651, -0.40241325, -0.101773515, -0.19502046, -0.018235224, 0.405135, -0.36641715, 0.20057529, -0.167354889, -0.003438024, 1.24465755, 0.0017136)
-shape = SubResource("CapsuleShape3D_pffs1")
-
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="CompradorOro" unique_id=463948958]
-transform = Transform3D(0.31489956, 2.2069131, 2.007579, -1.70844072, 1.7883555, -1.6979448, -2.44582665, -0.96504879, 1.44451065, 0.830838906, 1.64594865, -0.4219935)
-shape = SubResource("CapsuleShape3D_7lf3c")
+[editable path="Caballo"]

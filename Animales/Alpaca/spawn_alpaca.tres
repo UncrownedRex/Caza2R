@@ -7,6 +7,6 @@
 script = ExtResource("1_especie")
 id_especie = &"alpaca"
 escena = ExtResource("2_escena")
-tamano = 1
+tamano = 0
 escala = 1
 

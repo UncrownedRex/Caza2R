@@ -36,8 +36,8 @@ func _run() -> void:
 	var estadisticas := jugador.estadisticas as EstadisticasVitales
 	var hud = jugador.hud
 
-	comprobar(estadisticas.vida_actual == 100 and estadisticas.stamina_actual == 100, "La partida debe comenzar con vida y stamina llenas.")
-	comprobar(hud.barra_vida.value == 100 and hud.barra_stamina.value == 100, "Las barras deben mostrar los valores iniciales.")
+	comprobar(estadisticas.vida_actual == 100 and estadisticas.stamina_actual == 200, "La partida debe comenzar con vida y stamina llenas.")
+	comprobar(hud.barra_vida.value == 100 and hud.barra_stamina.value == 200, "Las barras deben mostrar los valores iniciales.")
 	comprobar(jugador.dinero == 100 and hud.texto_dinero.text == "Dinero: $100", "El dinero inicial debe verse en el HUD.")
 	jugador.recibir_danio(40)
 	comprobar(estadisticas.vida_actual == 60 and hud.barra_vida.value == 60, "El daño debe reducir vida y actualizar la barra.")
@@ -58,10 +58,10 @@ func _run() -> void:
 	# Simular pasos deterministas para comprobar consumo por segundo y agotamiento.
 	Input.action_press("ui_correr")
 	jugador._physics_process(0.5)
-	comprobar(estadisticas.stamina_actual == 100, "Mantener Shift quieto no debe gastar stamina.")
+	comprobar(estadisticas.stamina_actual == 200, "Mantener Shift quieto no debe gastar stamina.")
 	Input.action_press("ui_up")
 	jugador._physics_process(0.5)
-	comprobar(is_equal_approx(estadisticas.stamina_actual, 91), "Correr medio segundo debe gastar 9 de stamina.")
+	comprobar(is_equal_approx(estadisticas.stamina_actual, 191), "Correr medio segundo debe gastar 9 de stamina.")
 	comprobar(is_equal_approx(Vector2(jugador.velocity.x, jugador.velocity.z).length(), jugador.run_speed), "Con stamina se debe usar la velocidad de carrera.")
 	estadisticas.consumir_stamina(estadisticas.stamina_actual)
 	jugador._physics_process(0.016)
@@ -82,8 +82,8 @@ func _run() -> void:
 	jugador.objeto_equipado_actual = espia
 	estadisticas.restaurar()
 	jugador.usar_item_equipado()
-	comprobar(espia.usos == 1 and estadisticas.stamina_actual == 85, "Usar el bate debe gastar su costo de 15.")
-	estadisticas.consumir_stamina(80)
+	comprobar(espia.usos == 1 and estadisticas.stamina_actual == 185, "Usar el bate debe gastar su costo de 15.")
+	estadisticas.consumir_stamina(180)
 	jugador.usar_item_equipado()
 	comprobar(espia.usos == 1 and estadisticas.stamina_actual == 5, "Sin stamina suficiente no debe ejecutar ni gastar el ataque.")
 	comprobar(hud.tiene_mensaje("Stamina insuficiente."), "Debe mostrar por qué no pudo atacar.")
@@ -128,7 +128,7 @@ func _run() -> void:
 	comprobar(not jugador.esta_muerto and jugador.controles_juego_habilitados(), "Reaparecer debe recuperar los controles.")
 	comprobar(jugador.global_transform.is_equal_approx(jugador.transform_inicial) and is_equal_approx(jugador.pivote_camara.rotation.x, jugador.inclinacion_camara_inicial), "Debe volver a la posición y orientación iniciales.")
 	comprobar(jugador.velocity == Vector3.ZERO and not jugador.salto_solicitado, "No debe conservar la velocidad de caída ni un salto pendiente.")
-	comprobar(estadisticas.vida_actual == 100 and estadisticas.stamina_actual == 100 and hud.barra_stamina.value == 100, "Reaparecer debe llenar vida, stamina y barras.")
+	comprobar(estadisticas.vida_actual == 100 and estadisticas.stamina_actual == 200 and hud.barra_stamina.value == 200, "Reaparecer debe llenar vida, stamina y barras.")
 	comprobar(jugador.barra_herramientas[0] == null and jugador.objeto_equipado_actual == null, "La muerte debe vaciar el espacio de arma y reaparecer sin equipamiento.")
 
 	jugador.dinero = 0
@@ -154,12 +154,12 @@ func _run() -> void:
 
 func comprobar_consumo_stamina(estadisticas: EstadisticasVitales, hud: Control) -> void:
 	comprobar(estadisticas.consumir_stamina(40), "Un consumo válido debe aceptarse.")
-	comprobar(estadisticas.stamina_actual == 60 and hud.barra_stamina.value == 60, "Consumir debe actualizar stamina y barra.")
-	comprobar(not estadisticas.consumir_stamina(1000) and not estadisticas.consumir_stamina(-1) and estadisticas.stamina_actual == 60, "Consumos inválidos no deben alterar stamina.")
+	comprobar(estadisticas.stamina_actual == 160 and hud.barra_stamina.value == 160, "Consumir debe actualizar stamina y barra.")
+	comprobar(not estadisticas.consumir_stamina(1000) and not estadisticas.consumir_stamina(-1) and estadisticas.stamina_actual == 160, "Consumos inválidos no deben alterar stamina.")
 	estadisticas.actualizar(0.5)
-	comprobar(estadisticas.stamina_actual == 60, "La stamina debe esperar antes de regenerarse.")
+	comprobar(estadisticas.stamina_actual == 160, "La stamina debe esperar antes de regenerarse.")
 	estadisticas.actualizar(1.0)
-	comprobar(estadisticas.stamina_actual == 70, "La regeneración debe respetar el tiempo que cruza la espera.")
+	comprobar(estadisticas.stamina_actual == 170, "La regeneración debe respetar el tiempo que cruza la espera.")
 	estadisticas.actualizar(100)
-	comprobar(estadisticas.stamina_actual == 100 and hud.barra_stamina.value == 100, "La regeneración no debe exceder el máximo.")
+	comprobar(estadisticas.stamina_actual == 200 and hud.barra_stamina.value == 200, "La regeneración no debe exceder el máximo.")
 	estadisticas.restaurar()

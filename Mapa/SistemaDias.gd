@@ -112,5 +112,5 @@ func _process(delta: float) -> void:
 	ambiente.ambient_light_color = cielo.lightened(0.2)
 	ambiente.ambient_light_energy = lerpf(0.38, 1.1, claridad)
 	ambiente.fog_enabled = true
-	ambiente.fog_density = lerpf(0.003, 0.0014, claridad)
+	ambiente.fog_density = lerpf(0.995, 0.975, claridad)
 	ambiente.fog_light_color = horizonte

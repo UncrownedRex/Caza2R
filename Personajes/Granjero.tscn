@@ -15,6 +15,8 @@ radius = 2.3291502
 [node name="Granjero" type="StaticBody3D" unique_id=1919737996]
 script = ExtResource("comerciante")
 catalogo = ExtResource("catalogo")
+ruta_animador = NodePath("Root Scene/AnimationPlayer")
+animacion_reposo = &"CharacterArmature|Idle"
 
 [node name="Root Scene" parent="." unique_id=1720567364 instance=ExtResource("1_oh2yi")]
 

@@ -63,6 +63,11 @@ func _ejecutar() -> void:
 	jugador.set_physics_process(false)
 	probar_probabilidades()
 	await esperar_poblacion(POBLACION_OBJETIVO)
+	if gestor.cantidad_actual() != POBLACION_OBJETIVO:
+		print("Cupos tras agotar la espera: ", gestor.estado_poblacion())
+		mundo.free()
+		quit(1)
+		return
 	comprobar(gestor.cantidad_actual() == POBLACION_OBJETIVO and activacion.cantidad_registrada() == POBLACION_OBJETIVO, "Población objetivo registrada, incluidas las congeladas.")
 	print("POBLACION inicial=", gestor.cantidad_actual(), " regiones=", regiones.size(), " lotes fallidos=", gestor.failed_spawn_batches)
 	comprobar(regiones.size() >= 8, "Distribución en al menos ocho regiones reales.")
@@ -91,7 +96,7 @@ func _ejecutar() -> void:
 	activacion.activation_distance = 100.0
 	activacion.deactivation_distance = 110.0
 	await probar_activacion()
-	comprobar(gestor.estado_poblacion().temporales == 10 and gestor.estado_poblacion().persistentes == 50, "Cupos independientes.")
+	comprobar(gestor.estado_poblacion().temporales == 18 and gestor.estado_poblacion().persistentes == 42, "Cupos independientes.")
 	await probar_respawn()
 	await probar_reintentos()
 	comprobar(gestor.cantidad_actual() == POBLACION_OBJETIVO, "Población final completa.")
@@ -163,10 +168,18 @@ func _al_generar(criatura: Enemigo, especie: EspecieCriatura) -> void:
 		if not criatura.get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty(): espacio_libre = false
 	comprobar(espacio_libre, "Espacio físico libre para todas las formas: " + criatura.name)
 	var distancia := Vector2(criatura.global_position.x - gestor.player.global_position.x, criatura.global_position.z - gestor.player.global_position.z).length()
-	comprobar(distancia >= gestor.min_player_distance, "Distancia mínima respecto al jugador.")
+	if gestor._temporales.has(criatura.get_instance_id()):
+		comprobar(distancia >= gestor.radio_minimo_temporal and distancia <= gestor.radio_maximo_temporal, "La criatura temporal nace en el anillo cercano.")
+		var camara := get_root().get_camera_3d()
+		var margen := (perfil.limites as AABB).size.length()
+		var punto := criatura.global_position
+		comprobar(gestor._fuera_de_vista(camara, punto, margen) or gestor._oculta_por_terreno(camara, punto, margen), "Una aparición cercana queda fuera de cámara u oculta por el terreno.")
+	else:
+		comprobar(distancia >= gestor.min_player_distance, "Distancia mínima de la criatura persistente respecto al jugador.")
 	var separado := true
+	var separacion := gestor.separacion_temporal if gestor._temporales.has(criatura.get_instance_id()) else gestor.min_creature_distance
 	for otra in gestor.criaturas_registradas():
-		if otra != criatura and Vector2(otra.global_position.x - criatura.global_position.x, otra.global_position.z - criatura.global_position.z).length() < gestor.min_creature_distance - 0.01: separado = false
+		if otra != criatura and Vector2(otra.global_position.x - criatura.global_position.x, otra.global_position.z - criatura.global_position.z).length() < separacion - 0.01: separado = false
 	comprobar(separado, "Distancia mínima entre criaturas.")
 
 func probar_activacion() -> void:
@@ -334,12 +347,15 @@ func probar_respawn() -> void:
 func probar_reintentos() -> void:
 	var criatura := gestor.criaturas_registradas()[0]
 	gestor.min_player_distance = 5000.0
+	var radio_temporal_anterior := gestor.radio_minimo_temporal
+	gestor.radio_minimo_temporal = gestor.radio_maximo_temporal
 	gestor.max_spawn_attempts = 2
 	var fallos_antes := gestor.failed_spawn_batches
 	criatura.free()
 	await pasos(170)
 	comprobar(gestor.cantidad_actual() == POBLACION_OBJETIVO - 1 and gestor.failed_spawn_batches > fallos_antes, "Intentos limitados y plaza pendiente si no hay ubicación.")
 	gestor.min_player_distance = 40.0
+	gestor.radio_minimo_temporal = radio_temporal_anterior
 	gestor.max_spawn_attempts = 32
 	await esperar_poblacion(POBLACION_OBJETIVO)
 	comprobar(gestor.cantidad_actual() == POBLACION_OBJETIVO, "La generación fallida se reintenta posteriormente.")

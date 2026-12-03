@@ -31,6 +31,8 @@ func operar(comerciante: Comerciante, id: StringName, cantidad: int, venta: bool
 	var error := _vender(comerciante.catalogo, id, cantidad) if venta else _comprar(comerciante.catalogo, id, cantidad)
 	if error.is_empty():
 		_proxima_operacion = Time.get_ticks_msec() + 300
+		if venta:
+			comerciante.recibir_venta(id)
 		get_node("/root/AudioMundo").efecto(&"venta" if venta else &"moneda")
 	procesando = false
 	return error
